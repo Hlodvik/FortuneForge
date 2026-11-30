@@ -49,8 +49,10 @@ export function verifyCiEmulatorOrder(workflow) {
     const wrapped = step.command.replace(/\\\n/g, ' ').replace(/\s+/g, ' ').match(
       /^firebase emulators:exec --only firestore --project demo-[a-z0-9][a-z0-9-]* --config FortuneForge\.Server\.Tests\/Cards\/TexasHoldem\/Credit\/firebase-emulator\.test\.json '(dotnet test [^']+)'$/,
     )
-    if (!wrapped || !/^dotnet test (?:games\/FortuneForge\.Games\.slnx|FortuneForge\.Server\.Tests\/FortuneForge\.Server\.Tests\.csproj) --configuration Release --no-build(?: --logger "console;verbosity=normal")?$/.test(wrapped[1])) {
-      throw new Error('Required .NET tests must run inside firebase emulators:exec with an explicit demo project and the loopback test configuration; their failures must propagate.')
+    const packageCommand = 'dotnet test games/FortuneForge.Games.slnx --configuration Release --no-build -m:1'
+    const serverCommand = /^dotnet test FortuneForge\.Server\.Tests\/FortuneForge\.Server\.Tests\.csproj --configuration Release --no-build(?: --logger "console;verbosity=normal")?$/
+    if (!wrapped || !(wrapped[1] === packageCommand || serverCommand.test(wrapped[1]))) {
+      throw new Error('Required .NET tests must run inside firebase emulators:exec with an explicit demo project and the loopback test configuration; their failures must propagate. Package tests must use -m:1 to serialize projects against the shared emulator.')
     }
   }
   const frontendInstall = parsed.find(step => /^npm ci\s*$/m.test(step.command))

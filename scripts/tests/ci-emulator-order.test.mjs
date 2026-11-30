@@ -12,7 +12,7 @@ const games = `      - name: Game-package tests
           firebase emulators:exec --only firestore \\
             --project demo-fortuneforge-ci-tests \\
             --config FortuneForge.Server.Tests/Cards/TexasHoldem/Credit/firebase-emulator.test.json \\
-            'dotnet test games/FortuneForge.Games.slnx --configuration Release --no-build'`
+            'dotnet test games/FortuneForge.Games.slnx --configuration Release --no-build -m:1'`
 const server = `      - name: Server tests
         run: |
           firebase emulators:exec --only firestore \\
@@ -43,14 +43,22 @@ test('installing the emulator does not substitute for running game-package tests
   assert.throws(() => verifyCiEmulatorOrder(workflow([setup, games, bareGames, server, frontend])), /must run inside firebase emulators:exec/)
 })
 
+test('serializes package projects without changing the server suite command', () => {
+  for (const changed of [games.replace(' -m:1', ''), games.replace('-m:1', '-m:2'), games.replace('-m:1', '-m')]) {
+    assert.throws(() => verifyCiEmulatorOrder(workflow([setup, changed, server, frontend])), /serialize projects against the shared emulator/)
+  }
+  assert.equal(verifyCiEmulatorOrder(workflow([setup, games, server, frontend])).testSteps.length, 2)
+  assert.equal(verifyCiEmulatorOrder(workflow([setup, games, server.replace("--no-build'", '--no-build --logger "console;verbosity=normal"\''), frontend])).testSteps.length, 2)
+})
+
 test('required test wrappers retain the demo project, loopback configuration and fatal test result', () => {
   for (const changed of [
     games.replace('demo-fortuneforge-ci-tests', 'production-fortuneforge'),
     games.replace('FortuneForge.Server.Tests/Cards/TexasHoldem/Credit/firebase-emulator.test.json', 'firebase.json'),
     games.replace('firebase emulators:exec', 'echo firebase emulators:exec'),
     games + '\n          true',
-    games.replace("--no-build'", "--no-build' || true"),
-    games.replace("--no-build'", "--no-build || true'"),
+    games.replace("-m:1'", "-m:1' || true"),
+    games.replace("-m:1'", "-m:1 || true'"),
   ]) assert.throws(() => verifyCiEmulatorOrder(workflow([setup, changed, server, frontend])), /must run inside firebase emulators:exec/)
 })
 test('rejects the diagnosed test-before-emulator ordering', () => {

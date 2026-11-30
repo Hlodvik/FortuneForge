@@ -1,15 +1,18 @@
 using System.Collections.Concurrent;
+using FortuneForge.Games.Craps;
 using FortuneForge.Games.Dice;
 using FortuneForge.Server.Games.Craps;
+using FortuneForge.Server.Accounts.Storage;
 using Google.Api.Gax;
 using Google.Cloud.Firestore;
 using FortuneForge.Games.Abstractions.Auditing;
 using FortuneForge.Server.RoundAudit;
 using FortuneForge.Server.SecurityAudit;
+using FortuneForge.Server.Tests.Accounts;
 
 // This harness cannot connect to a live wallet. All data lives in a fresh demo
-// project on a required loopback Firestore emulator. Only test account reads are
-// simulated; wagering and wallet writes execute the production paid store.
+// project on a required loopback Firestore emulator. Account reads, wagering and
+// settlement execute the production stores against seeded test funds.
 var endpoint = Environment.GetEnvironmentVariable("FIRESTORE_EMULATOR_HOST");
 if (endpoint is null || !Uri.TryCreate("http://" + endpoint, UriKind.Absolute, out var emulator) || !emulator.IsLoopback)
     throw new InvalidOperationException("A loopback FIRESTORE_EMULATOR_HOST is required.");
@@ -25,14 +28,18 @@ async Task<Fixture> Reset(string id, ResetRequest request)
     var database = new FirestoreDbBuilder { ProjectId = "demo-craps-browser-" + Guid.NewGuid().ToString("N"),
         EmulatorDetection = EmulatorDetection.EmulatorOnly }.Build();
     var sequence = new ConcurrentQueue<int[]>(request.Dice ?? [[2, 2], [3, 6], [1, 3]]);
-    var store = new FirestorePaidCrapsStore(database, () => {
+    var wallet = new GameWalletFirestoreTestClient(database, CrapsModule.Descriptor.Id);
+    var store = new FirestorePaidCrapsStore(database, wallet, wallet, () => {
         if (!sequence.TryDequeue(out var pair)) pair = [1, 6];
         return new(new DieValue(pair[0]), new DieValue(pair[1]));
     });
     var fixture = new Fixture(database, store, id);
     var cents = request.BalanceCents ?? 100000;
-    await database.Collection("userBalances").Document(id + "_slotsCredits").SetAsync(new Dictionary<string, object> {
-        ["available"] = cents / 100, ["availableFractionalCents"] = cents % 100, ["version"] = 1L });
+    await FirestoreWalletDocuments.Balance(database, id, FirestoreWalletDocuments.SlotsCreditsCurrencyId)
+        .SetAsync(new Dictionary<string, object> {
+            ["userId"] = id, ["currencyId"] = FirestoreWalletDocuments.SlotsCreditsCurrencyId,
+            ["available"] = cents / 100, [FirestoreWalletDocuments.AvailableFractionalCentsField] = cents % 100,
+            ["reserved"] = 0L, ["version"] = 1L });
     sessions[id] = fixture;
     return fixture;
 }

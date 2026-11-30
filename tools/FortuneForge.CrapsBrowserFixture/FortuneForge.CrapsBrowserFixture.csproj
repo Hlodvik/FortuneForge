@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../FortuneForge.Server/FortuneForge.Server.csproj" />
+    <Compile Include="../../FortuneForge.Server.Tests/Accounts/GameWalletFirestoreTestClient.cs" Link="TestInfrastructure/GameWalletFirestoreTestClient.cs" />
   </ItemGroup>
 </Project>

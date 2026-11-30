@@ -44,7 +44,7 @@ public sealed class AcceptedGameTransactionWitnessTests
     {
         foreach (var game in AdminManagementCatalog.Games)
         {
-            var witness = AcceptedGameParticipationDocuments.Create("alice", game.Id, Now);
+            var witness = GameParticipationCatalog.Create("alice", game.Id, Now);
             Assert.Equal(AcceptedGameActivityReader.Hash("alice"), witness.DocOwnerKey);
             Assert.Equal(game.Id, witness.GameId);
             Assert.Equal(4, witness.Fields.Count);
@@ -57,12 +57,41 @@ public sealed class AcceptedGameTransactionWitnessTests
             Assert.DoesNotContain("firstPlayedAtUtc", witness.Fields.Keys);
             Assert.True(Assert.Single(FirestorePlayerGameExperienceStore.ReadActivity(game.Id, witness.Fields)).GameId == game.Id);
         }
+        foreach (var historical in AcceptedGameParticipationDocuments.GameIds)
+        {
+            var legacy = AcceptedGameParticipationDocuments.Create("alice", historical, Now);
+            var registered = GameParticipationCatalog.Create("alice", historical, Now);
+            Assert.Equal(legacy.DocOwnerKey, registered.DocOwnerKey);
+            Assert.Equal(legacy.GameId, registered.GameId);
+            Assert.Equal(legacy.Fields, registered.Fields);
+        }
         Assert.NotEqual(AcceptedGameParticipationDocuments.Create("alice", "mines", Now).DocOwnerKey,
             AcceptedGameParticipationDocuments.Create("bob", "mines", Now).DocOwnerKey);
         Assert.Throws<ArgumentException>(() => AcceptedGameParticipationDocuments.Create("alice", "invented", Now));
         Assert.Throws<ArgumentException>(() => AcceptedGameParticipationDocuments.Create("alice", "wukong-journey-v1", Now));
         Assert.Throws<ArgumentException>(() => AcceptedGameParticipationDocuments.Create("alice", "mines", DateTime.SpecifyKind(Now, DateTimeKind.Unspecified)));
         Assert.Throws<ArgumentException>(() => AcceptedGameParticipationDocuments.Create("alice\n", "mines", Now));
+        Assert.Throws<ArgumentException>(() => GameParticipationCatalog.Create("alice", "invented", Now));
+        Assert.Throws<ArgumentException>(() => GameParticipationCatalog.Create("alice", "wukong-journey-v1", Now));
+        Assert.Throws<ArgumentException>(() => GameParticipationCatalog.Create("alice\n", "mines", Now));
+        Assert.Throws<ArgumentException>(() => GameParticipationCatalog.Create("alice", "mines", DateTime.SpecifyKind(Now, DateTimeKind.Unspecified)));
+    }
+
+    [Fact]
+    public void Registered_participation_does_not_grant_untracked_arcades_financial_reporting()
+    {
+        foreach (var game in new[] { "asteroids", "flappy", "snake", "horse-flight" })
+        {
+            Assert.Equal(game, GameParticipationCatalog.Create("alice", game, Now).GameId);
+            Assert.DoesNotContain(game, GameAnalyticsCatalog.GameIds);
+        }
+        foreach (var (runtime, canonical) in GameParticipationCatalog.NativeSlotIds)
+        {
+            Assert.Equal(canonical, GameParticipationCatalog.Create("alice", canonical, Now).GameId);
+            Assert.Throws<ArgumentException>(() => AcceptedGameParticipationDocuments.Create("alice", canonical, Now));
+            Assert.Throws<ArgumentException>(() => GameParticipationCatalog.Create("alice", runtime, Now));
+            Assert.Throws<ArgumentException>(() => GameParticipationCatalog.Create("alice", canonical.ToUpperInvariant(), Now));
+        }
     }
 
     [Fact]

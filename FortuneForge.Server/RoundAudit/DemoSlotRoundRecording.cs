@@ -21,7 +21,7 @@ internal static class DemoSlotRoundRecording
 {
     internal static RoundAuditCapture Capture(DemoSlotAuditEntry entry)
     {
-        var gameId = AcceptedGameActivityReader.SlotIds.TryGetValue(entry.EngineResult.GameId, out var catalogueId)
+        var gameId = AcceptedGameActivityReader.LegacySlotIds.TryGetValue(entry.EngineResult.GameId, out var catalogueId)
             ? catalogueId : entry.EngineResult.GameId;
         var instanceId = "demo:" + entry.EngineResult.SpinId.ToString("N");
         var findings = SlotRoundAudit.Check(entry.EngineResult, entry.ResponseResult.Payout).ToList();

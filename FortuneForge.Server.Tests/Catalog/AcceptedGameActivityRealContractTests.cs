@@ -3,6 +3,7 @@ using System.Text.Json;
 using FortuneForge.Games.AndarBahar.Server;
 using FortuneForge.Games.ArcaneArchives;
 using FortuneForge.Games.ArcaneArchives.Server;
+using FortuneForge.Games.CipherProtocol.Server;
 using FortuneForge.Games.DragonTiger.Server;
 using FortuneForge.Games.Hosting;
 using FortuneForge.Games.HiLo.Server;
@@ -59,7 +60,15 @@ public sealed class AcceptedGameActivityRealContractTests
             Assert.Equal(activity.RoundKey, activity.EventKey);
             Assert.True(canonicalIds.Add(activity.GameId));
         }
-        Assert.Equal(AdminManagementCatalog.Games.Where(game => game.Category == "slots").Select(game => game.Id).Order(), canonicalIds.Order());
+        Assert.Equal(runtimeIds.Select(id => AcceptedGameActivityReader.LegacySlotIds[id]).Order(), canonicalIds.Order());
+        var currentSlots = AdminManagementCatalog.Games.Where(game => game.Category == "slots").Select(game => game.Id).ToHashSet(StringComparer.Ordinal);
+        var supported = canonicalIds.Where(currentSlots.Contains).Concat(GameParticipationCatalog.NativeSlotIds.Values).ToArray();
+        Assert.Equal(20, supported.Length);
+        Assert.Equal(currentSlots.Order(), supported.Order());
+        Assert.Equal(CipherProtocolAnalytics.CanonicalGameId, GameParticipationCatalog.NativeSlotIds[CipherProtocolPaidContract.GameId]);
+        Assert.Null(AcceptedGameActivityReader.Read("slots", JsonSerializer.Serialize(new
+            { gameId = CipherProtocolPaidContract.GameId, spinId = Guid.NewGuid() }), null));
+        Assert.Null(AcceptedGameActivityReader.GameFor("POST", CipherProtocolRoutes.SpinPath));
     }
 
     [Fact]

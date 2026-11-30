@@ -738,13 +738,13 @@ public sealed class AsteroidsEngineTests
     }
 
     [Fact]
-    public void Descriptor_is_an_arcade_free_play_game()
+    public void Descriptor_is_an_arcade_game_with_credit_and_free_play_capabilities()
     {
         var descriptor = AsteroidsModule.Descriptor;
 
         Assert.Equal("asteroids", descriptor.Id);
         Assert.Equal(GameCategory.Arcade, descriptor.Category);
-        Assert.Equal(GameCapability.FreePlay, descriptor.Capabilities);
+        Assert.Equal(GameCapability.Credits | GameCapability.FreePlay, descriptor.Capabilities);
         descriptor.Validate();
     }
 

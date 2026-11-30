@@ -94,12 +94,18 @@ public sealed class PlayerGameExperienceFirestoreTests(BlackjackTableFirestoreEm
     }
 
     [Fact]
-    public async Task Legacy_runtime_slot_ids_cover_all_current_games_and_ignore_the_retired_jungle_identity()
+    public async Task Legacy_and_package_owned_witnesses_cover_all_current_slots_without_inventing_legacy_native_contracts()
     {
         var database = Database(); var batch = database.StartBatch();
-        foreach (var (runtime, canonical) in AcceptedGameActivityReader.SlotIds)
+        foreach (var (runtime, canonical) in AcceptedGameActivityReader.LegacySlotIds)
             batch.Set(database.Collection("slotSpinResults").Document(canonical), new Dictionary<string, object>
             { ["userId"] = "alice", ["gameId"] = runtime, ["spinId"] = "settled-" + canonical, ["createdAt"] = Timestamp.FromDateTime(Now) });
+        foreach (var canonical in GameParticipationCatalog.NativeSlotIds.Values)
+        {
+            var witness = GameParticipationCatalog.Create("alice", canonical, Now);
+            batch.Set(database.Collection("catalogPlayerActivity").Document(witness.DocOwnerKey)
+                .Collection("games").Document(witness.GameId), witness.Fields, SetOptions.MergeAll);
+        }
         batch.Set(database.Collection("slotSpinResults").Document("foreign"), new Dictionary<string, object>
             { ["userId"] = "bob", ["gameId"] = "invented", ["spinId"] = "invalid", ["createdAt"] = Timestamp.FromDateTime(Now) });
         await batch.CommitAsync();
@@ -116,7 +122,8 @@ public sealed class PlayerGameExperienceFirestoreTests(BlackjackTableFirestoreEm
         {
             var game = Game(response, canonical);
             Assert.True(game.HasPlayed); Assert.Equal("partial", game.Coverage); Assert.Null(game.FirstPlayedAtUtc);
-            Assert.Contains("legacy-slotSpinResults", game.Provenance);
+            Assert.Contains(GameParticipationCatalog.NativeSlotIds.Values.Contains(canonical)
+                ? AcceptedGameParticipationDocuments.CaptureVersion : "legacy-slotSpinResults", game.Provenance);
         }
         Assert.DoesNotContain(response.Games, game => game.GameId == "jungle-jackpot");
     }
@@ -132,7 +139,9 @@ public sealed class PlayerGameExperienceFirestoreTests(BlackjackTableFirestoreEm
             { ["K_REVISION"] = "api-current", ["FF_RELEASE_SHA"] = new string('a', 40) }).Build();
         using var store = Store(database, configuration, TimeProvider.System);
         var first = await store.ReadAsync("alice", default);
-        Assert.Equal(20, first.Games.Count(game => game.HasPlayed == false));
+        var legacyCurrentSlots = AcceptedGameActivityReader.LegacySlotIds.Values.Count(PlayerGameExperienceProjection.GameIds.Contains);
+        Assert.Equal(legacyCurrentSlots, first.Games.Count(game => game.HasPlayed == false));
+        Assert.All(GameParticipationCatalog.NativeSlotIds.Values, canonical => Assert.Null(Game(first, canonical).HasPlayed));
         Assert.All(first.Games.Where(game => game.HasPlayed == false), game =>
         { Assert.Equal("complete", game.Coverage); Assert.NotEmpty(game.Provenance); });
         var account = database.Collection("catalogPlayerActivity").Document(AcceptedGameActivityReader.Hash("alice"));
@@ -154,7 +163,7 @@ public sealed class PlayerGameExperienceFirestoreTests(BlackjackTableFirestoreEm
         Assert.Null(Game(observed, "wukong-journey-to-the-west").HasPlayed);
         Assert.Null(Game(observed, "pirates-fortune").HasPlayed);
         Assert.True(Game(observed, "candy-carnival").HasPlayed);
-        Assert.Equal(20, (await store.ReadAsync("bob", default)).Games.Count(game => game.HasPlayed == false));
+        Assert.Equal(legacyCurrentSlots, (await store.ReadAsync("bob", default)).Games.Count(game => game.HasPlayed == false));
 
         // Negative watermark receipts never write hasPlayed=false, including
         // when a genuine positive commits concurrently with a loading request.
@@ -352,8 +361,10 @@ public sealed class PlayerGameExperienceFirestoreTests(BlackjackTableFirestoreEm
         var seeded = (await account.GetSnapshotAsync()).GetValue<Timestamp>("experienceCoverage.canonicalCapture.asOfUtc");
         using var store = Store(database, RuntimeConfiguration(), TimeProvider.System);
         var response = await store.ReadAsync("fresh", default);
-        Assert.Equal(20, response.Games.Count(game => game.HasPlayed == false));
+        Assert.Equal(AcceptedGameActivityReader.LegacySlotIds.Values.Count(PlayerGameExperienceProjection.GameIds.Contains),
+            response.Games.Count(game => game.HasPlayed == false));
         Assert.Null(Game(response, "keno").HasPlayed);
+        Assert.All(GameParticipationCatalog.NativeSlotIds.Values, canonical => Assert.Null(Game(response, canonical).HasPlayed));
         Assert.Contains(AuthoritativeGameExperienceCoverage.SourceVersion, Game(response, "pirates-fortune").Provenance);
         var saved = await account.GetSnapshotAsync();
         Assert.Equal(seeded, saved.GetValue<Timestamp>("experienceCoverage.canonicalCapture.asOfUtc"));

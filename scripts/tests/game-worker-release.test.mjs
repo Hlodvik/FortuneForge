@@ -144,6 +144,40 @@ test('accepts only the selected card game bot-fill policy', async t => {
   assert.equal(other.calls.length, 0)
 })
 
+test('Nightwire permits only its registered single wallet and own paid-admission setting', async t => {
+  const document = {
+    environment: { GameWallet__Url: 'https://wallet.example.test', CipherProtocol__AllowNewPaidRounds: false },
+    secrets: { GameWallet__SigningKey: 'wallet-key:1' },
+  }
+  const registered = await fixture(t, { gameId: 'cipher-protocol', document })
+  await registered.publish({ 'worker-plan': true })
+  assert.equal(registered.calls.length, 0)
+  assert.deepEqual(registered.logs[0].environment, {
+    GameWorker__Mode: 'hosted', GoogleCloud__ProjectId: 'example-project',
+    GameWallet__Url: 'https://wallet.example.test', CipherProtocol__AllowNewPaidRounds: 'false',
+  })
+  assert.deepEqual(registered.logs[0].secrets, document.secrets)
+
+  for (const denied of [
+    { environment: { ...document.environment, JadeDragon__AllowNewPaidRounds: true }, secrets: document.secrets },
+    { environment: { ...document.environment, CipherProtocol__AllowNewPaidRounds: 'yes' }, secrets: document.secrets },
+    { environment: { ...document.environment, GoogleCloud__ProjectId: 'foreign-project' }, secrets: document.secrets },
+    { environment: { ...document.environment, GameWallet__Url: 'http://wallet.example.test' }, secrets: document.secrets },
+    { environment: document.environment, secrets: { ...document.secrets, GameWallet__BatchSigningKey: 'batch-key:2' } },
+    { environment: { ...document.environment, ManagedPlayerRoster__Url: 'https://roster.example.test' },
+      secrets: { ...document.secrets, ManagedPlayerRoster__SigningKey: 'roster-key:3' } },
+  ]) {
+    const rejected = await fixture(t, { gameId: 'cipher-protocol', document: denied })
+    await assert.rejects(rejected.publish({ 'worker-plan': true }))
+    assert.equal(rejected.calls.length, 0)
+  }
+  const unknown = await fixture(t, { gameId: 'unregistered-slot', document: {
+    environment: { GameWallet__Url: 'https://wallet.example.test' }, secrets: document.secrets,
+  } })
+  await assert.rejects(unknown.publish({ 'worker-plan': true }), /not allowed/)
+  assert.equal(unknown.calls.length, 0)
+})
+
 test('rejects protected overrides, unrelated game policy, raw keys, and reused signing secrets before cloud calls', async t => {
   for (const document of [
     { environment: { GameWorker__Mode: 'development' }, secrets: {} },
@@ -243,5 +277,5 @@ test('accepts connection registrations and paid admission names from every actua
     assert.deepEqual(f.logs[0].secrets, secrets, manifest.id)
     checked++
   }
-  assert.equal(checked, 45, 'all packaged release manifests were checked against their source registrations')
+  assert.equal(checked, 46, 'all packaged release manifests were checked against their source registrations')
 })

@@ -38,7 +38,7 @@ export function verifyCiEmulatorOrder(workflow) {
   if (install.index > setup.index) throw new Error('Firebase CLI installation must precede emulator provisioning.')
   const node = parsed.find(step => /uses:\s*actions\/setup-node@/.test(step.lines[0]))
   if (!node || node.index >= install.index) throw new Error('Node setup must precede Firebase CLI installation.')
-  const dotnetTests = parsed.filter(step => /^(?:['"])?dotnet test\b/m.test(step.command))
+  const dotnetTests = parsed.filter(step => /\bdotnet test\b/.test(step.command))
   if (!dotnetTests.some(step => /dotnet test games[\\/]FortuneForge\.Games\.slnx\b/.test(step.command))
     || !dotnetTests.some(step => /dotnet test FortuneForge\.Server\.Tests[\\/]FortuneForge\.Server\.Tests\.csproj\b/.test(step.command))) {
     throw new Error('CI must retain both game-package and server test suites.')
@@ -46,6 +46,12 @@ export function verifyCiEmulatorOrder(workflow) {
   for (const step of dotnetTests) {
     enabled(step, 'Required .NET tests')
     if (step.index <= setup.index) throw new Error('Firestore emulator provisioning must precede every game-package/server test step.')
+    const wrapped = step.command.replace(/\\\n/g, ' ').replace(/\s+/g, ' ').match(
+      /^firebase emulators:exec --only firestore --project demo-[a-z0-9][a-z0-9-]* --config FortuneForge\.Server\.Tests\/Cards\/TexasHoldem\/Credit\/firebase-emulator\.test\.json '(dotnet test [^']+)'$/,
+    )
+    if (!wrapped || !/^dotnet test (?:games\/FortuneForge\.Games\.slnx|FortuneForge\.Server\.Tests\/FortuneForge\.Server\.Tests\.csproj) --configuration Release --no-build(?: --logger "console;verbosity=normal")?$/.test(wrapped[1])) {
+      throw new Error('Required .NET tests must run inside firebase emulators:exec with an explicit demo project and the loopback test configuration; their failures must propagate.')
+    }
   }
   const frontendInstall = parsed.find(step => /^npm ci\s*$/m.test(step.command))
   const navbar = parsed.find(step => /^npm run verify:game-navbar\s*$/m.test(step.command))
@@ -60,5 +66,5 @@ export function verifyCiEmulatorOrder(workflow) {
 
 if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   const result = verifyCiEmulatorOrder(readFileSync(resolve('.github/workflows/ci.yml'), 'utf8'))
-  console.log(`Verified CI emulator provisioning before ${result.testSteps.length} .NET test steps and canonical navbar verification before frontend checks (Firebase CLI ${result.firebaseCli}).`)
+  console.log(`Verified CI provisioning and emulator-wrapped commands for ${result.testSteps.length} .NET test steps, plus canonical navbar verification before frontend checks (Firebase CLI ${result.firebaseCli}).`)
 }

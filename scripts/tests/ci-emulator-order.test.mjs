@@ -8,10 +8,16 @@ const setup = `      - name: Provision emulator
           npm install --global firebase-tools@14.4.0
           firebase setup:emulators:firestore`
 const games = `      - name: Game-package tests
-        run: dotnet test games/FortuneForge.Games.slnx --configuration Release --no-build`
+        run: |
+          firebase emulators:exec --only firestore \\
+            --project demo-fortuneforge-ci-tests \\
+            --config FortuneForge.Server.Tests/Cards/TexasHoldem/Credit/firebase-emulator.test.json \\
+            'dotnet test games/FortuneForge.Games.slnx --configuration Release --no-build'`
 const server = `      - name: Server tests
         run: |
           firebase emulators:exec --only firestore \\
+            --project demo-fortuneforge-ci-tests \\
+            --config FortuneForge.Server.Tests/Cards/TexasHoldem/Credit/firebase-emulator.test.json \\
             'dotnet test FortuneForge.Server.Tests/FortuneForge.Server.Tests.csproj --configuration Release --no-build'`
 const frontend = `      - name: Dependencies
         run: npm ci
@@ -28,6 +34,24 @@ test('current workflow provisions a cold-cache emulator before both required tes
 })
 test('accepts unconditional provisioning independently of a cache restore', () => {
   assert.equal(verifyCiEmulatorOrder(workflow([setup, games, server, frontend])).testSteps.length, 2)
+})
+
+test('installing the emulator does not substitute for running game-package tests inside it', () => {
+  const bareGames = `      - name: Game-package tests
+        run: dotnet test games/FortuneForge.Games.slnx --configuration Release --no-build`
+  assert.throws(() => verifyCiEmulatorOrder(workflow([setup, bareGames, server, frontend])), /must run inside firebase emulators:exec/)
+  assert.throws(() => verifyCiEmulatorOrder(workflow([setup, games, bareGames, server, frontend])), /must run inside firebase emulators:exec/)
+})
+
+test('required test wrappers retain the demo project, loopback configuration and fatal test result', () => {
+  for (const changed of [
+    games.replace('demo-fortuneforge-ci-tests', 'production-fortuneforge'),
+    games.replace('FortuneForge.Server.Tests/Cards/TexasHoldem/Credit/firebase-emulator.test.json', 'firebase.json'),
+    games.replace('firebase emulators:exec', 'echo firebase emulators:exec'),
+    games + '\n          true',
+    games.replace("--no-build'", "--no-build' || true"),
+    games.replace("--no-build'", "--no-build || true'"),
+  ]) assert.throws(() => verifyCiEmulatorOrder(workflow([setup, changed, server, frontend])), /must run inside firebase emulators:exec/)
 })
 test('rejects the diagnosed test-before-emulator ordering', () => {
   assert.throws(() => verifyCiEmulatorOrder(workflow([games, setup, server, frontend])), /provisioning must precede/)

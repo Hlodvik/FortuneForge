@@ -95,7 +95,7 @@ internal static class SlotEvidenceReplayAudit
             }
         }
         if (summary.AuditorVersion != SlotRoundAudit.AuditorVersion ||
-            !AcceptedGameActivityReader.SlotIds.Values.Contains(summary.GameId, StringComparer.Ordinal))
+            !AcceptedGameActivityReader.LegacySlotIds.Values.Contains(summary.GameId, StringComparer.Ordinal))
             return [];
 
         try
@@ -177,7 +177,7 @@ internal static class SlotEvidenceReplayAudit
                  discoMode.GetBoolean() != (result.NeonDiscoCascade is not null)))
                 findings.Add(new("slot-neon-disco-admission-mismatch", "error",
                     "The recorded Disco cascade differs from the admitted paid play."));
-            if (!AcceptedGameActivityReader.SlotIds.TryGetValue(result.GameId, out var catalogueGameId) ||
+            if (!AcceptedGameActivityReader.LegacySlotIds.TryGetValue(result.GameId, out var catalogueGameId) ||
                 catalogueGameId != summary.GameId ||
                 (demo ? "demo:" : string.Empty) + result.SpinId.ToString("N") != summary.RoundId ||
                 ((demo || usesOlympusTumble) && summary.TableId != summary.RoundId))

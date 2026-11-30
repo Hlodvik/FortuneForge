@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using FortuneForge.Games.Abstractions.Auditing;
+using FortuneForge.Games.Abstractions.Wallet;
 using FortuneForge.Games.Hosting;
 using FortuneForge.Games.Slots;
 using FortuneForge.Games.CandyCarnival;
@@ -102,6 +103,20 @@ public sealed class CatalogueSlotBackendMigrationTests(MidnightVaultPaidEmulator
         Assert.Equal(free ? 2 : 0, state.Data.GetProperty("freeSpinsRemaining").GetInt32());
         if (!free) await h.AssertWorkerRejectsTamperingAsync(command);
 
+        if (h.Spec.RecoveryOnly && !free)
+        {
+            h.Random.ForbidDraws = true;
+            var retired = await h.SpinAsync(command, operation, path);
+            Assert.Equal(503, retired.Status);
+            Assert.Equal("slot-prepared-start-paused", retired.Data.GetProperty("code").GetString());
+            Assert.Equal(0, await h.CountAsync("slotPreparedOperations"));
+            Assert.Equal(0, await h.CountAsync("walletRoundSettlements"));
+            Assert.Empty(await h.LedgerAsync());
+            h.Random.ForbidDraws = false;
+            await h.AdmitPreRetirementDesertRoundAsync(command, operation);
+            h.Random.ForbidDraws = true;
+        }
+
         h.Faults.LoseWalletReply = true;
         Assert.Equal(503, (await h.SpinAsync(command, operation, path)).Status);
         Assert.Equal(1, await h.CountAsync("walletRoundSettlements"));
@@ -149,7 +164,10 @@ public sealed class CatalogueSlotBackendMigrationTests(MidnightVaultPaidEmulator
         h.Faults.LoseWorkerReply = true;
         Assert.Equal(503, (await h.SpinAsync(command, operation, path)).Status);
         Assert.Equal(recovered.Raw, (await h.SpinAsync(command, operation, path)).Raw);
-        Assert.Equal(503, (await h.SpinAsync(command, operation + "-new-paused", path)).Status);
+        var newCommand = h.Spec.RecoveryOnly ? new SpinRequest(gameId, h.Spec.PaidWagerPoints, false, false) : command;
+        var paused = await h.SpinAsync(newCommand, operation + "-new-paused", path);
+        Assert.Equal(503, paused.Status);
+        if (h.Spec.RecoveryOnly) Assert.Equal("slot-prepared-start-paused", paused.Data.GetProperty("code").GetString());
 
         h.RolloutEnabled = false;
         Assert.Equal(503, (await h.SpinAsync(command, operation, PreparedPath)).Status);
@@ -206,7 +224,18 @@ public sealed class CatalogueSlotBackendMigrationTests(MidnightVaultPaidEmulator
             Assert.Equal(1, await h.CountAsync("walletRoundSettlements"));
             h.Random.ForbidDraws = false;
             await Task.Delay(600); // The worker preserves the host's existing 500 ms admission cooldown.
+            if (h.Spec.RecoveryOnly) h.Random.ForbidDraws = true;
             var native = await h.SpinAsync(new(gameId, h.Spec.PaidWagerPoints, false, false), operation + "-after-live", PreparedPath);
+            if (h.Spec.RecoveryOnly)
+            {
+                Assert.Equal(503, native.Status);
+                Assert.Equal("slot-prepared-start-paused", native.Data.GetProperty("code").GetString());
+                Assert.Equal(1, await h.CountAsync("slotSpinResults"));
+                Assert.Equal(1, await h.CountAsync("walletRoundSettlements"));
+                Assert.Equal(stableLedger, await h.LedgerAsync());
+                Assert.False((await h.Guard.GetSnapshotAsync()).ContainsField(h.Spec.OwnerField));
+                return;
+            }
             Assert.Equal(200, native.Status);
             Assert.Equal(2, await h.CountAsync("slotSpinResults"));
             Assert.Equal(2, await h.CountAsync("walletRoundSettlements"));
@@ -363,7 +392,7 @@ public sealed class CatalogueSlotBackendMigrationTests(MidnightVaultPaidEmulator
 
     private sealed record GameSpec(string GameId, string Package, string AuditId, string StatePath, string OwnerField,
         Action<IServiceCollection> Register, Action<WebApplication> Map, string? ProofPrefix = null,
-        string? LegacyStorageGameId = null)
+        string? LegacyStorageGameId = null, bool RecoveryOnly = false)
     {
         public string Camel => char.ToLowerInvariant(Package[0]) + Package[1..];
         public string StorageGameId => LegacyStorageGameId ?? GameId;
@@ -386,7 +415,7 @@ public sealed class CatalogueSlotBackendMigrationTests(MidnightVaultPaidEmulator
         DesertTreasuresEngine.GameId => new(gameId, "DesertTreasures", DesertTreasuresPaidRouteContract.AuditGameId,
             DesertTreasuresPaidRouteContract.StatePath, DesertTreasuresRoundStateCodec.OwnerField,
             services => services.AddSingleton<DesertTreasuresRoundStore>().AddSingleton<DesertTreasuresRoundService>(),
-            app => app.MapDesertTreasuresPaidRounds(GameWorkerAuthentication.GetAccountId)),
+            app => app.MapDesertTreasuresPaidRounds(GameWorkerAuthentication.GetAccountId), RecoveryOnly: true),
         RobotRevolutionEngine.GameId => new(gameId, "RobotRevolution", RobotRevolutionPaidRouteContract.AuditGameId,
             RobotRevolutionPaidRouteContract.StatePath, RobotRevolutionRoundStateCodec.OwnerField,
             services => services.AddSingleton<RobotRevolutionRoundStore>().AddSingleton<RobotRevolutionRoundService>(),
@@ -525,6 +554,32 @@ public sealed class CatalogueSlotBackendMigrationTests(MidnightVaultPaidEmulator
         public Task<Reply> StateAsync() => InvokeAsync(null, null, "/api/slots/state", Account);
         public Task<Reply> SpinAsync(SpinRequest request, string? operation, string path, string? expectedAccount = Account) =>
             InvokeAsync(request, operation, path, expectedAccount);
+
+        public async Task AdmitPreRetirementDesertRoundAsync(SpinRequest command, string operation)
+        {
+            Assert.True(Spec.RecoveryOnly);
+            Assert.Equal(DesertTreasuresEngine.GameId, command.GameId);
+            Assert.False(command.UseFreeSpin);
+            using var observation = GameSecurityContext.Push(new(Guid.NewGuid().ToString("N"), Account, "pre-retirement-test-session",
+                "203.0.113.23", DateTime.UtcNow, "POST", PreparedPath, Spec.AuditId,
+                null, operation, null, null, "sanitized", "direct"));
+            // The production service admits the historical fixture, then a test transport outage pauses it before any debit.
+            var service = new DesertTreasuresRoundService(Worker.Services.GetRequiredService<DesertTreasuresRoundStore>(),
+                new UnavailableBeforeSettlement(), Worker.Services.GetRequiredService<IGameWalletAccountReader>());
+            await Assert.ThrowsAsync<GameWalletUnavailableException>(() => service.SpinAsync(Account,
+                new(operation, command.WagerPoints, false, command.UseSpecialBoost), allowStart: true, default));
+            Assert.Equal(1, await CountAsync("slotPreparedOperations"));
+            Assert.Equal(0, await CountAsync("walletRoundSettlements"));
+            Assert.Equal(0, await CountAsync("slotSpinResults"));
+            Assert.Empty(await LedgerAsync());
+        }
+
+        private sealed class UnavailableBeforeSettlement : IGameWalletClient
+        {
+            public Task<GameWalletSettlementReceipt> SettleAsync(string accountId, GameWalletSettlementRequest request,
+                CancellationToken cancellationToken) => Task.FromException<GameWalletSettlementReceipt>(new GameWalletUnavailableException());
+        }
+
         private async Task<Reply> InvokeAsync(SpinRequest? request, string? operation, string path, string? expected)
         {
             var context = new DefaultHttpContext();

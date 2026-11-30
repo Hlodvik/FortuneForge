@@ -59,11 +59,13 @@ public sealed class FirestoreCipherProtocolRoundStore(FirestoreDb database) : IC
                 tx.Set(reference, Write(accountId, saved));
                 if (saved.Status == "settled" && operation?.Status != "settled")
                 {
-                    var outbox = CipherProtocolAnalytics.Capture(saved, reference.Id);
+                    var report = CipherProtocolAnalytics.Capture(saved, reference.Id);
                     if (mutation.Account is not { PendingOperationId: null } progressed || saved.Result is not { } result ||
                         CipherProtocolPaidContract.Hash(progressed.State) != CipherProtocolPaidContract.Hash(result.State))
                         throw new GameWalletUnavailableException();
-                    tx.Create(database.Collection(GameAnalyticsOutbox.CollectionName).Document(outbox.Id), outbox.Fields);
+                    tx.Create(database.Collection(GameAnalyticsOutbox.CollectionName).Document(report.Outbox.Id), report.Outbox.Fields);
+                    tx.Set(database.Collection("catalogPlayerActivity").Document(report.ParticipationOwnerKey)
+                        .Collection("games").Document(report.ParticipationGameId), report.ParticipationFields, SetOptions.MergeAll);
                 }
             }
             if ((mutation.Account ?? (recoveredWager ? account : null)) is { } next) tx.Set(accountRef, Write(accountId, next));

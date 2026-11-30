@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Text.Json;
 using FortuneForge.Games.Abstractions.Analytics;
+using FortuneForge.Games.Abstractions.Auditing;
 using FortuneForge.Games.Abstractions.Wallet;
 using FortuneForge.Games.CipherProtocol.Server;
 using FortuneForge.Games.Slots;
@@ -19,7 +20,7 @@ public sealed class AnalyticsOutboxFirestoreTests
     [CipherAnalyticsFirestoreTheory]
     [InlineData("outcome_prepared")]
     [InlineData("settled")]
-    public async Task Lost_journal_reply_recovers_one_atomic_settlement_outbox(string lostStatus)
+    public async Task Lost_journal_reply_recovers_one_atomic_settlement_outbox_and_participation_witness(string lostStatus)
     {
         var database = Database(); var store = new FirestoreCipherProtocolRoundStore(database);
         var wallet = new LocalTestWallet(); var request = new CipherProtocolSpinRequest(Guid.NewGuid().ToString("N"), 500);
@@ -28,6 +29,8 @@ public sealed class AnalyticsOutboxFirestoreTests
         var interrupted = await View(store, request);
         var outboxes = await database.Collection(GameAnalyticsOutbox.CollectionName).GetSnapshotAsync();
         Assert.Equal(lostStatus == "settled" ? 1 : 0, outboxes.Count);
+        var witnessBeforeRecovery = await Witness(database).GetSnapshotAsync();
+        Assert.Equal(lostStatus == "settled", witnessBeforeRecovery.Exists);
         Assert.Equal(lostStatus == "settled" ? 1 : 0, interrupted.Account.State.Version);
 
         var service = Service(store, wallet, wallet, new ForbiddenRandom());
@@ -50,6 +53,13 @@ public sealed class AnalyticsOutboxFirestoreTests
         Assert.Equal(FirestoreCipherProtocolRoundStore.OperationsCollection, outbox.GetValue<string>("sourceCollection"));
         Assert.Equal(operation.Id, outbox.GetValue<string>("sourceDocumentId"));
         Assert.Equal(CipherProtocolPaidContract.HashText(operation.GetValue<string>("json")), operation.GetValue<string>("sha256"));
+        var witness = await AssertWitness(database, result, outbox.UpdateTime);
+        Assert.Equal(4, witness.ToDictionary().Count);
+        var beforeReplay = witness.UpdateTime;
+        await service.SpinAsync(Account, request, default);
+        Assert.Equal(beforeReplay, (await Witness(database).GetSnapshotAsync()).UpdateTime);
+        if (witnessBeforeRecovery.Exists) Assert.Equal(witnessBeforeRecovery.UpdateTime, beforeReplay);
+        Assert.Single((await Witness(database).Parent.GetSnapshotAsync()).Documents);
         Assert.Single(wallet.JournalEntries, entry => entry.AmountCents < 0);
     }
 
@@ -64,6 +74,7 @@ public sealed class AnalyticsOutboxFirestoreTests
         Assert.Equal("insufficient_funds", failure.Code);
         Assert.Equal("declined", (await View(store, request)).Operation!.Status);
         Assert.Empty((await database.Collection(GameAnalyticsOutbox.CollectionName).GetSnapshotAsync()).Documents);
+        Assert.False((await Witness(database).GetSnapshotAsync()).Exists);
         Assert.Empty(wallet.JournalEntries);
     }
 
@@ -90,9 +101,11 @@ public sealed class AnalyticsOutboxFirestoreTests
         Assert.Equal(0, held.Account.State.Version);
         Assert.Equal("outcome_prepared", held.Operation!.Status);
         Assert.Empty((await database.Collection(GameAnalyticsOutbox.CollectionName).GetSnapshotAsync()).Documents);
+        Assert.False((await Witness(database).GetSnapshotAsync()).Exists);
         await Service(store, wallet, wallet, new ForbiddenRandom()).SpinAsync(Account, request, default);
         Assert.Equal(1, (await View(store, request)).Account.State.Version);
         Assert.Single((await database.Collection(GameAnalyticsOutbox.CollectionName).GetSnapshotAsync()).Documents);
+        await AssertWitness(database, result);
         Assert.Single(wallet.JournalEntries, entry => entry.AmountCents < 0);
     }
 
@@ -111,6 +124,44 @@ public sealed class AnalyticsOutboxFirestoreTests
         Assert.Equal(result.Outcome.WinCents, outbox.GetValue<long>("payoutCents"));
         Assert.Equal("paid", outbox.GetValue<string>("mode"));
         Assert.DoesNotContain(wallet.JournalEntries, entry => entry.AmountCents < 0);
+        await AssertWitness(database, result, outbox.UpdateTime);
+    }
+
+    [CipherAnalyticsFirestoreFact]
+    public async Task Settled_witness_merge_preserves_recency_and_provenance_without_backfilling_historical_replays()
+    {
+        var database = Database(); var store = new FirestoreCipherProtocolRoundStore(database);
+        var wallet = new LocalTestWallet(); var service = Service(store, wallet, wallet);
+        var playedAt = Timestamp.FromDateTime(DateTime.UtcNow.AddDays(-1));
+        await Witness(database).SetAsync(new Dictionary<string, object>
+            { ["playedAt"] = playedAt, ["experienceProvenance"] = new[] { "accepted-activity" } });
+        var storedRecency = (await Witness(database).GetSnapshotAsync()).GetValue<Timestamp>("playedAt");
+        var request = new CipherProtocolSpinRequest(Guid.NewGuid().ToString("N"), 500);
+        var result = await service.SpinAsync(Account, request, default);
+        var witness = await AssertWitness(database, result);
+        Assert.Equal(storedRecency, witness.GetValue<Timestamp>("playedAt"));
+        Assert.Equal(new[] { "accepted-activity" }, witness.GetValue<string[]>("experienceProvenance"));
+        // A historical settled journal may predate capture; replay must not fabricate a new commit witness.
+        await Witness(database).DeleteAsync();
+        var replay = await service.SpinAsync(Account, request, default);
+        Assert.Equal(JsonSerializer.Serialize(result), JsonSerializer.Serialize(replay));
+        Assert.False((await Witness(database).GetSnapshotAsync()).Exists);
+        Assert.Single((await database.Collection(GameAnalyticsOutbox.CollectionName).GetSnapshotAsync()).Documents);
+        Assert.Single(wallet.JournalEntries, entry => entry.AmountCents < 0);
+    }
+
+    private static DocumentReference Witness(FirestoreDb database) => database.Collection("catalogPlayerActivity")
+        .Document(GameSecurityEventDocuments.Hash(Account)).Collection("games").Document(CipherProtocolAnalytics.CanonicalGameId);
+    private static async Task<DocumentSnapshot> AssertWitness(FirestoreDb database, CipherProtocolSpinResponse result, Timestamp? commitTime = null)
+    {
+        var witness = await Witness(database).GetSnapshotAsync();
+        Assert.True(witness.Exists);
+        Assert.True(witness.GetValue<bool>("hasPlayed"));
+        Assert.Equal(1L, witness.GetValue<long>("experienceSchemaVersion"));
+        Assert.Equal(AcceptedGameParticipationDocuments.CaptureVersion, witness.GetValue<string>("experienceCaptureVersion"));
+        Assert.Equal(result.Wallet.SettledAtUtc.UtcDateTime.Ticks / 10, witness.GetValue<Timestamp>("experienceObservedAt").ToDateTime().Ticks / 10);
+        if (commitTime is { } committed) Assert.Equal(committed, witness.UpdateTime);
+        return witness;
     }
 
     private static CipherProtocolRoundService Service(ICipherProtocolRoundStore store, IGameWalletClient wallet,

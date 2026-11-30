@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using FortuneForge.Games.Abstractions.Auditing;
 
 namespace FortuneForge.Games.Abstractions.Analytics;
@@ -7,7 +8,7 @@ public static class AcceptedGameParticipationDocuments
 {
     public const string CaptureVersion = "canonical-game-commit-v1";
 
-    private static readonly HashSet<string> CanonicalGames = new(StringComparer.Ordinal)
+    public static IReadOnlySet<string> GameIds { get; } = new[]
     {
         "blackjack", "texas-holdem", "solitaire", "free-solitaire", "video-poker", "baccarat",
         "dragon-tiger", "hi-lo", "andar-bahar", "mines", "casino-war", "hearts",
@@ -18,7 +19,7 @@ public static class AcceptedGameParticipationDocuments
         "gold-foundry", "neon-nights", "jungle-jackpot", "empty-slots-game", "ocean-odyssey", "crooked-road", "samurai-fortune",
         "candy-carnival", "phantom-manor", "nordic-legends", "desert-treasures", "robot-revolution",
         "dragon-hoard",
-    };
+    }.ToFrozenSet(StringComparer.Ordinal);
 
     /// <summary>
     /// Merge Fields at catalogPlayerActivity/{DocOwnerKey}/games/{GameId} in the same accepted
@@ -26,12 +27,18 @@ public static class AcceptedGameParticipationDocuments
     /// This observed time is not a first-play date. Existing provenance and recency are untouched.
     /// </summary>
     public static (string DocOwnerKey, string GameId, Dictionary<string, object> Fields) Create(
-        string userId, string canonicalGameId, DateTime acceptedAtUtc)
+        string userId, string canonicalGameId, DateTime acceptedAtUtc) =>
+        Create(userId, canonicalGameId, acceptedAtUtc, GameIds);
+
+    /// <summary>The trusted owner registers canonical identities; browser input cannot extend this set.</summary>
+    public static (string DocOwnerKey, string GameId, Dictionary<string, object> Fields) Create(
+        string userId, string canonicalGameId, DateTime acceptedAtUtc, IReadOnlySet<string> registeredGameIds)
     {
+        ArgumentNullException.ThrowIfNull(registeredGameIds);
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
         if (userId.Length > 512 || userId.Any(char.IsControl))
             throw new ArgumentException("A game participation witness requires a valid account identifier.", nameof(userId));
-        if (!CanonicalGames.Contains(canonicalGameId))
+        if (!registeredGameIds.Contains(canonicalGameId))
             throw new ArgumentException("A game participation witness requires a canonical catalogue game.", nameof(canonicalGameId));
         if (acceptedAtUtc.Kind != DateTimeKind.Utc)
             throw new ArgumentException("A game participation witness requires a server UTC time.", nameof(acceptedAtUtc));

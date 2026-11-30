@@ -207,7 +207,11 @@ public sealed class PlayerGameExperienceTests
         var keys = AuthoritativeGameExperienceCoverage.GuardKeys("alice");
         var currentSlotIds = Catalog.CatalogContract.Entries.Where(game => game.Route.StartsWith("/slots/", StringComparison.Ordinal))
             .Select(game => game.Id).ToHashSet(StringComparer.Ordinal);
-        Assert.Subset(keys.Keys.ToHashSet(StringComparer.Ordinal), currentSlotIds);
+        Assert.Equal(AcceptedGameActivityReader.LegacySlotIds.Values.Order(StringComparer.Ordinal), keys.Keys.Order(StringComparer.Ordinal));
+        var registeredSlots = keys.Keys.Concat(GameParticipationCatalog.NativeSlotIds.Values).ToHashSet(StringComparer.Ordinal);
+        Assert.Subset(registeredSlots, currentSlotIds);
+        Assert.All(GameParticipationCatalog.NativeSlotIds.Values, canonical => Assert.DoesNotContain(canonical, keys.Keys));
+        Assert.Equal("53404f1f19cc8bd41af1b3acd1c8140086907ca6954bab09406812a3e7ba7cb9", AuthoritativeGameExperienceCoverage.SourceProofSha256);
         Assert.Equal(keys.Count + 1, keys.Values.Sum(value => value.Count));
         Assert.Single(keys["empty-slots-game"]);
         Assert.Equal(2, keys["wukong-journey-to-the-west"].Count);
@@ -242,7 +246,7 @@ public sealed class PlayerGameExperienceTests
             case "wrong-current-commit": fields["compatibleApiRevisions"] = new object[] { new Dictionary<string, object>
                 { ["apiRevision"] = "api-current", ["sourceVersion"] = AuthoritativeGameExperienceCoverage.SourceVersion, ["sourceRevision"] = new string('b', 40) } }; break;
             case "incomplete-games": fields["gameIds"] = new[] { "pirates-fortune" }; break;
-            case "malformed-games": fields["gameIds"] = AcceptedGameActivityReader.SlotIds.Values.Cast<object>().Append(1L).ToArray(); break;
+            case "malformed-games": fields["gameIds"] = AcceptedGameActivityReader.LegacySlotIds.Values.Cast<object>().Append(1L).ToArray(); break;
             case "overlong-validity": fields["validUntilUtc"] = Timestamp.FromDateTime(Now.AddDays(2)); break;
             case "invalid-epoch": fields["activationId"] = "bad\n"; break;
         }
@@ -435,7 +439,7 @@ public sealed class PlayerGameExperienceTests
         ["activatedAtUtc"] = Timestamp.FromDateTime(now.AddMinutes(-2)),
         ["verifiedAtUtc"] = Timestamp.FromDateTime(now.AddMinutes(-1)),
         ["validUntilUtc"] = Timestamp.FromDateTime(now.AddHours(1)),
-        ["gameIds"] = AcceptedGameActivityReader.SlotIds.Values.ToArray(),
+        ["gameIds"] = AcceptedGameActivityReader.LegacySlotIds.Values.ToArray(),
         ["servingApiRevisions"] = new[] { "api-current" },
         ["compatibleApiRevisions"] = new object[] { new Dictionary<string, object>
         {

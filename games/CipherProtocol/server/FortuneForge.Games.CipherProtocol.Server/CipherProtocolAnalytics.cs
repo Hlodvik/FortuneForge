@@ -10,7 +10,7 @@ public static class CipherProtocolAnalytics
     public const string CanonicalGameId = "cipher-protocol";
     private static readonly IReadOnlySet<string> RegisteredGameIds = new[] { CanonicalGameId }.ToFrozenSet(StringComparer.Ordinal);
 
-    internal static GameAnalyticsOutboxDocument Capture(CipherProtocolOperation operation, string sourceDocumentId)
+    internal static CipherProtocolSettlementReport Capture(CipherProtocolOperation operation, string sourceDocumentId)
     {
         if (operation.Status != "settled" || operation.Result is not { } result || operation.Outcome is not { } outcome ||
             operation.Reservation is not { } reservation || result.Wallet is not { } receipt ||
@@ -36,8 +36,13 @@ public static class CipherProtocolAnalytics
         var completed = receipt.SettledAtUtc.UtcDateTime;
         DateTime? started = operation.PreparedAtUtc.UtcDateTime;
         if (started > completed) started = null; // Wallet clock skew cannot invent an elapsed duration.
-        return GameAnalyticsOutbox.Create(new(CanonicalGameId, operation.SpinId.ToString("N"), operation.AccountId,
+        var outbox = GameAnalyticsOutbox.Create(new(CanonicalGameId, operation.SpinId.ToString("N"), operation.AccountId,
             "paid", true, completed, started, operation.DebitCents, outcome.WinCents,
             FirestoreCipherProtocolRoundStore.OperationsCollection, sourceDocumentId), RegisteredGameIds)!;
+        var participation = AcceptedGameParticipationDocuments.Create(operation.AccountId, CanonicalGameId, completed, RegisteredGameIds);
+        return new(outbox, participation.DocOwnerKey, participation.GameId, participation.Fields);
     }
 }
+
+internal sealed record CipherProtocolSettlementReport(GameAnalyticsOutboxDocument Outbox, string ParticipationOwnerKey,
+    string ParticipationGameId, Dictionary<string, object> ParticipationFields);

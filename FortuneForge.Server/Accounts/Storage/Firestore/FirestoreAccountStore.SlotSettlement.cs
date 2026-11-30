@@ -435,7 +435,7 @@ public sealed partial class FirestoreAccountStore
                     NeonCarRoundWinPoints = isNeonCarPlay ? neonCarAfter.WinPoints : null
                 };
 
-                if (FortuneForge.Server.Activity.AcceptedGameActivityReader.SlotIds.TryGetValue(result.GameId, out var catalogueGameId))
+                if (FortuneForge.Server.Activity.AcceptedGameActivityReader.LegacySlotIds.TryGetValue(result.GameId, out var catalogueGameId))
                 {
                     var payload = new { result, admissionId = admission.AdmissionId, admission.StartedAtUtc,
                         admission.RequestId, engineAudit = result.EngineAudit, rulesSha256,
@@ -471,9 +471,9 @@ public sealed partial class FirestoreAccountStore
                         SlotRoundAudit.AuditorVersion, outcomeFindings);
                 }
 
-                if (FortuneForge.Server.Activity.AcceptedGameActivityReader.SlotIds.TryGetValue(result.GameId, out var activityGameId))
+                if (FortuneForge.Server.Activity.AcceptedGameActivityReader.LegacySlotIds.TryGetValue(result.GameId, out var activityGameId))
                 {
-                    var participation = FortuneForge.Games.Abstractions.Analytics.AcceptedGameParticipationDocuments.Create(
+                    var participation = FortuneForge.Server.Activity.GameParticipationCatalog.Create(
                         userId, activityGameId, createdAtUtc);
                     transaction.Set(database.Collection("catalogPlayerActivity").Document(participation.DocOwnerKey)
                         .Collection("games").Document(participation.GameId), participation.Fields, SetOptions.MergeAll);

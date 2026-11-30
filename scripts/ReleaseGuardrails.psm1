@@ -1050,8 +1050,12 @@ function Get-ReleaseVerificationCommands {
         }
     }
     if ($Plan.mode -ceq 'full' -and -not ($SkipTestSuites -or $TestFree)) {
-        $project = Join-Path $Repository 'FortuneForge.Server.Tests/FortuneForge.Server.Tests.csproj'
-        $commands.Add([pscustomobject]@{ Executable = 'dotnet'; Arguments = @('test', $project, '--configuration', 'Release') })
+        # Scope the emulator environment to the test child; production publication
+        # must never inherit a test Firestore endpoint.
+        $emulatorConfig = Join-Path $Repository 'FortuneForge.Server.Tests/Cards/TexasHoldem/Credit/firebase-emulator.test.json'
+        $commands.Add([pscustomobject]@{ Executable = 'firebase.cmd'; Arguments = @('emulators:exec', '--only', 'firestore',
+            '--project', 'demo-fortuneforge-release-tests', '--config', $emulatorConfig,
+            'dotnet test FortuneForge.Server.Tests/FortuneForge.Server.Tests.csproj --configuration Release') })
     }
     return $commands.ToArray()
 }

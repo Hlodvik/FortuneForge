@@ -61,7 +61,11 @@ foreach ($required in @('verify:game-source', 'verify:game-routes', 'verify:game
 Assert-ScopeEqual @($scopedCommands | Where-Object { $_.Executable -ceq 'dotnet' }).Count 0 'scoped checks omit .NET'
 Assert-ScopeEqual $scopedText.Contains('run games:check') $false 'scoped checks omit unrelated checks'
 $fullCommands = @(Get-ReleaseVerificationCommands -Plan (New-ReleaseVerificationPlan -FullReason 'test') -Repository $scopeRepoRoot)
-Assert-ScopeEqual @($fullCommands | Where-Object { $_.Executable -ceq 'dotnet' }).Count 1 'full suite retains the server test project'
+Assert-ScopeEqual @($fullCommands | Where-Object { $_.Executable -ceq 'dotnet' }).Count 0 'full suite cannot run server tests without their isolated emulator'
+$serverTestCommand = @($fullCommands | Where-Object { $_.Executable -ceq 'firebase.cmd' })
+Assert-ScopeEqual $serverTestCommand.Count 1 'full suite runs exactly one emulator-wrapped server test project'
+Assert-ScopeEqual ($serverTestCommand[0].Arguments -join ' ').Contains('emulators:exec --only firestore --project demo-fortuneforge-release-tests') $true 'server tests use an owned demo emulator'
+Assert-ScopeEqual $serverTestCommand[0].Arguments[-1] 'dotnet test FortuneForge.Server.Tests/FortuneForge.Server.Tests.csproj --configuration Release' 'full server suite retains every test without a filter or waiver'
 $fullText = ($fullCommands | ForEach-Object { $_.Arguments -join ' ' }) -join "`n"
 Assert-ScopeEqual $fullText.Contains('FortuneForge.Server.Tests.csproj') $true 'full suite retains the server test project'
 Assert-ScopeEqual $fullText.Contains('game-worker-release.test.mjs') $true 'full suite retains private worker publication policy tests'
@@ -202,6 +206,7 @@ foreach ($plan in @($scoped, (New-ReleaseVerificationPlan -FullReason 'Tooling c
     $waivedCommands = @(Get-ReleaseVerificationCommands -Plan $plan -Repository $scopeRepoRoot -Target hosting -SkipTestSuites -TestWaiverReason 'Owner request')
     $expectedRetained = @($normalCommands | Where-Object {
         -not (($_.Executable -ceq 'dotnet' -and $_.Arguments[0] -ceq 'test') -or
+            ($_.Executable -ceq 'firebase.cmd' -and $_.Arguments[0] -ceq 'emulators:exec') -or
             ($_.Executable -ceq 'npm.cmd' -and $_.Arguments[0] -ceq 'run' -and $_.Arguments[1] -cin @('test', 'web:test')))
     })
     $actualText = ($waivedCommands | ForEach-Object { $_.Executable + ' ' + ($_.Arguments -join ' ') }) -join "`n"

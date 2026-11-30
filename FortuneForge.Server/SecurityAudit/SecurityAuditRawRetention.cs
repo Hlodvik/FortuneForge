@@ -143,7 +143,7 @@ internal sealed class SecurityAuditRawRetention(FirestoreDb database, IOptions<G
 
         // A settled slot admission contains private IP, session and bonus state too.
         if (game.StartsWith("slot-", StringComparison.Ordinal) || game == "slots" ||
-            FortuneForge.Server.Activity.AcceptedGameActivityReader.SlotIds.Values.Contains(game))
+            FortuneForge.Server.Activity.AcceptedGameActivityReader.LegacySlotIds.Values.Contains(game))
         {
             if (await PurgeSlotInputsAsync("slotSpinAdmissions", summaryRef, holdRef, game, instance, ReadLegacyInput, ct))
                 return;

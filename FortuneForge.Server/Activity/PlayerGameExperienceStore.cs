@@ -95,7 +95,7 @@ internal sealed class FirestorePlayerGameExperienceStore(
             var guard = authoritativeTask.Result.Value;
             if (guard?.AsOfUtc is { } guardedAt && guardedAt < asOf) asOf = guardedAt;
             complete.AddRange(eligible.Proofs(asOf, clock.GetUtcNow().UtcDateTime).Where(proof =>
-                !AcceptedGameActivityReader.SlotIds.Values.Contains(proof.GameId) || guard?.AbsentSlots.Contains(proof.GameId) == true));
+                !AcceptedGameActivityReader.LegacySlotIds.Values.Contains(proof.GameId) || guard?.AbsentSlots.Contains(proof.GameId) == true));
         }
         IReadOnlyList<GameExperienceCoverageProof> persisted = [];
         if (progressTask.Result.Available)
@@ -284,7 +284,7 @@ internal sealed class FirestorePlayerGameExperienceStore(
                 game = Text(fields, "game"); break;
             case "slot":
                 if (Text(fields, "spinId") is null || Text(fields, "gameId") is not { } runtime ||
-                    !AcceptedGameActivityReader.SlotIds.TryGetValue(runtime, out game)) return null;
+                    !AcceptedGameActivityReader.LegacySlotIds.TryGetValue(runtime, out game)) return null;
                 break;
             case "attempt":
                 if (Text(fields, "status") != "completed" && Number(fields, "entryFeeCents") is not > 0) return null;

@@ -25,11 +25,11 @@ internal sealed class AuthoritativeGameExperienceCoverage(
     internal static readonly string SourceProofSha256 = AcceptedGameActivityReader.Hash(
         SourceVersion + "\n" + SourceOrigin + "\natomic-accepted-spin:lastSpinStartedAt;permanent-guard;" +
         "key=userId_SHA256(runtimeGameId);wukong-alias=classic-demo-v1\n" +
-        string.Join("\n", AcceptedGameActivityReader.SlotIds.OrderBy(pair => pair.Key, StringComparer.Ordinal)
+        string.Join("\n", AcceptedGameActivityReader.LegacySlotIds.OrderBy(pair => pair.Key, StringComparer.Ordinal)
             .Select(pair => pair.Key + "=" + pair.Value)));
 
     internal static IReadOnlyDictionary<string, IReadOnlyList<string>> GuardKeys(string userId) =>
-        AcceptedGameActivityReader.SlotIds.ToDictionary(pair => pair.Value,
+        AcceptedGameActivityReader.LegacySlotIds.ToDictionary(pair => pair.Value,
             pair => (IReadOnlyList<string>)(pair.Key == "wukong-journey-v1"
                 ? new[] { Key(userId, pair.Key), Key(userId, "classic-demo-v1") }
                 : new[] { Key(userId, pair.Key) }), StringComparer.Ordinal);
@@ -90,7 +90,7 @@ internal sealed class AuthoritativeGameExperienceCoverage(
             activated > asOf || verified > now || until <= now || until <= asOf ||
             until > verified.AddHours(24) ||
             !TryStrings(fields, "gameIds", out var gameIds) || !gameIds.ToHashSet(StringComparer.Ordinal)
-                .SetEquals(AcceptedGameActivityReader.SlotIds.Values)) return null;
+                .SetEquals(AcceptedGameActivityReader.LegacySlotIds.Values)) return null;
         if (!TryStrings(fields, "servingApiRevisions", out var serving) || serving.Length == 0 ||
             !serving.Contains(revision, StringComparer.Ordinal) ||
             !fields.TryGetValue("compatibleApiRevisions", out var raw) || raw is not IEnumerable<object> revisions) return null;
@@ -185,7 +185,7 @@ internal static class GameExperienceSecurityWitness
         if (!observation.Fields.TryGetValue("occurredAtUtc", out var rawTime) || rawTime is not DateTime at || at.Kind != DateTimeKind.Utc) return;
         foreach (var userId in Players(observation))
         {
-            var document = AcceptedGameParticipationDocuments.Create(userId, (string)observation.Fields["gameId"], at);
+            var document = GameParticipationCatalog.Create(userId, (string)observation.Fields["gameId"], at);
             document.Fields["experienceProvenance"] = FieldValue.ArrayUnion("accepted-security-commit");
             set(database.Collection("catalogPlayerActivity").Document(document.DocOwnerKey)
                 .Collection("games").Document(document.GameId), document.Fields);

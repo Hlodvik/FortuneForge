@@ -26,6 +26,7 @@ const digestPattern = /^sha256:[a-f0-9]{64}$/
 const secretReference = /^[a-zA-Z0-9_-]{1,255}:[1-9][0-9]*$/
 const paidRoundSettings = new Map([
   ['arcane-archives', 'Arcane'], ['neon-nights', 'Neon'], ['jade-dragon', 'JadeDragon'],
+  ['cipher-protocol', 'CipherProtocol'],
   ['gold-foundry', 'GoldFoundry'], ['midnight-vault', 'MidnightVault'], ['wukong', 'Wukong'],
   ['rainbow-realm', 'RainbowRealm'], ['pirates-fortune', 'PiratesFortune'],
   ['gods-of-olympus', 'GodsOfOlympus'], ['high-noon-fortune', 'FrontierFortune'],
@@ -52,6 +53,7 @@ const packagedWorkerFeatures = new Map([
   ['gods-of-olympus', []],
   ['high-noon-fortune', []],
   ['jade-dragon', []],
+  ['cipher-protocol', []],
   ['midnight-vault', []],
   ['pirates-fortune', []],
   ['rainbow-realm', []],

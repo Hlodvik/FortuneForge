@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -13,7 +14,7 @@ internal sealed record AcceptedGameActivity(string GameId, string RoundKey, stri
 // balance reads, result acknowledgements, or automated polling.
 internal static class AcceptedGameActivityReader
 {
-    internal static readonly IReadOnlyDictionary<string, string> SlotIds = new Dictionary<string, string>
+    internal static readonly IReadOnlyDictionary<string, string> LegacySlotIds = new Dictionary<string, string>
     {
         ["wukong-journey-v1"] = "wukong-journey-to-the-west",
         ["rainbow-realm-fruits-v1"] = "rainbow-realm",
@@ -29,6 +30,9 @@ internal static class AcceptedGameActivityReader
         ["nordic-legends-v1"] = "nordic-legends", ["desert-treasures-v1"] = "desert-treasures",
         ["robot-revolution-v1"] = "robot-revolution", ["dragon-hoard-v1"] = "dragon-hoard",
     };
+
+    internal static readonly IReadOnlyDictionary<string, string> SlotIds = LegacySlotIds
+        .Concat(GameParticipationCatalog.NativeSlotIds).ToFrozenDictionary(StringComparer.Ordinal);
 
     private static readonly (string Game, Regex Path)[] Actions =
     [
@@ -64,7 +68,7 @@ internal static class AcceptedGameActivityReader
         if (game == "slots")
         {
             var serverGame = Text(root, "gameId");
-            if (serverGame is null || !SlotIds.TryGetValue(serverGame, out game!)) return null;
+            if (serverGame is null || !LegacySlotIds.TryGetValue(serverGame, out game!)) return null;
             var spinId = Text(root, "spinId");
             return spinId is null ? null : new(game, spinId, spinId, true);
         }

@@ -64,7 +64,6 @@ export default defineConfig({
             { name: 'candy-carnival', test: /[/\\]games[/\\]CandyCarnival[/\\]client[/\\]/, priority: 10 },
             { name: 'phantom-manor', test: /[/\\]games[/\\]PhantomManor[/\\]client[/\\]/, priority: 10 },
             { name: 'nordic-legends', test: /[/\\]games[/\\]NordicLegends[/\\]client[/\\]/, priority: 10 },
-            { name: 'desert-treasures', test: /[/\\]games[/\\]DesertTreasures[/\\]client[/\\]/, priority: 10 },
             { name: 'robot-revolution', test: /[/\\]games[/\\]RobotRevolution[/\\]client[/\\]/, priority: 10 },
             { name: 'neon-nights', test: /[/\\]games[/\\]NeonNights[/\\]client[/\\]/, priority: 10 },
             { name: 'midnight-vault', test: /[/\\]games[/\\]MidnightVault[/\\]client[/\\]/, priority: 10 },

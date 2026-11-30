@@ -87,7 +87,6 @@ internal sealed partial class FirestorePaidHeartsStore
         }
         var newId = Guid.NewGuid().ToString("N");
         var actor = Human(userId, name, now);
-        var hint = await FindHouseTableHintAsync(cents, userId, now, ct);
         await TransactionAsync(async tx =>
         {
             var guard = await tx.GetSnapshotAsync(Guard(userId, key), ct);
@@ -110,6 +109,9 @@ internal sealed partial class FirestorePaidHeartsStore
                 }
             }
             PaidHeartsMatch? activeMatch = null;
+            // Discovery must share this attempt's snapshot. House confirmation can
+            // clear the waiting partition while publishing newly available seats.
+            var hint = await FindHouseTableHintAsync(tx, cents, userId, now, ct);
             if (hint is not null)
             {
                 var available = await tx.GetSnapshotAsync(Match(hint), ct);
@@ -412,17 +414,17 @@ internal sealed partial class FirestorePaidHeartsStore
         !(ActionIsDue(table, now) && table.ScheduledSeat is { } seat &&
           table.Players.Any(player => player.Seat == seat && player.IsAccountBacked && !player.HasLeft));
 
-    private async Task<string?> FindHouseTableHintAsync(long cents, string userId, DateTime now, CancellationToken ct)
+    private async Task<string?> FindHouseTableHintAsync(PaidHeartsMutation tx, long cents, string userId, DateTime now, CancellationToken ct)
     {
         Query query = HouseTables(cents).OrderBy(FieldPath.DocumentId).Limit(16);
         while (true)
         {
-            var available = await query.GetSnapshotAsync(ct);
+            var available = await tx.GetSnapshotAsync(query, ct);
             foreach (var row in available.Documents)
             {
                 var id = Text(row, "matchId");
                 if (!Guid.TryParseExact(id, "N", out _)) continue;
-                var snapshot = await Match(id).GetSnapshotAsync(ct);
+                var snapshot = await tx.GetSnapshotAsync(Match(id), ct);
                 if (!snapshot.Exists) continue;
                 var table = Read(snapshot);
                 if (CanTakeHouseSeat(table, cents, userId, now)) return id;

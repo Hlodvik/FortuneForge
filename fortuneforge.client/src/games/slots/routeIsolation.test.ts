@@ -7,7 +7,7 @@ import { SLOT_GAME_CATALOG } from './catalog'
 import { SLOT_ROUTE_DEFINITIONS } from './routeRegistry'
 
 describe('slot route resource isolation', () => {
-  it('keeps generic routes in lockstep with the independently embedded Jade Dragon client', () => {
+  it('keeps package routes in lockstep with the catalogue and independently embedded Jade Dragon client', () => {
     const jade = SLOT_GAME_CATALOG.find(game => game.id === 'empty-slots-game')!
     expect(jade).toMatchObject({ title: 'Jade Dragon: The Golden Pearl', shortTitle: 'Jade Dragon',
       description: expect.stringContaining('jade sanctuary'),
@@ -15,9 +15,14 @@ describe('slot route resource isolation', () => {
     expect(jade.image).toMatch(/jade-dragon-title-v1\.webp$/)
     expect(SLOT_ROUTE_DEFINITIONS.some(route => route.id === jade.id)).toBe(false)
     const playableCatalog = SLOT_GAME_CATALOG.filter(game => game.id !== jade.id)
-    expect(playableCatalog.map((game) => game.id)).toEqual(
-      SLOT_ROUTE_DEFINITIONS.map((route) => route.id),
+    expect(playableCatalog.map((game) => game.id).toSorted()).toEqual(
+      SLOT_ROUTE_DEFINITIONS.map((route) => route.id).toSorted(),
     )
+    expect(playableCatalog.some(game => game.id === 'desert-treasures')).toBe(false)
+    expect(playableCatalog.find(game => game.id === 'cipher-protocol')).toMatchObject({
+      title: 'Nightwire', playHref: '/slots/cipher-protocol', demoHref: null,
+      serverGameIds: ['cipher-protocol-v1'],
+    })
     for (const game of playableCatalog) {
       const route = SLOT_ROUTE_DEFINITIONS.find((candidate) => candidate.id === game.id)
       expect(route).toBeDefined()

@@ -41,7 +41,11 @@ afterEach(() => { act(() => root.unmount()); host.remove(); vi.clearAllTimers();
 
 describe('player-game knowledge during universal shared loading', () => {
   it('covers the paid inventory and declared demo aliases, including hidden games, with one batch', async () => {
-    expect(paid).toHaveLength(44); expect(demo).toHaveLength(15)
+    expect(paid).toHaveLength(44); expect(demo).toHaveLength(14)
+    expect(paid).toContain('/slots/cipher-protocol')
+    expect(paid).not.toContain('/slots/desert-treasures')
+    expect(demo).not.toContain('/slots/desert-treasures/demo')
+    expect(demo).not.toContain('/slots/cipher-protocol/demo')
     expect(demo).not.toContain('/slots/sunstone-eclipse/demo')
     expect(new Set(paid.map(gameExperienceIdentity)).size).toBe(44)
     await act(async () => root.render(<>{[...paid, ...demo].map(path => <GameLoadingRouteProvider key={path}

@@ -43,7 +43,9 @@ describe('game category menus', () => {
     const demoLinks = markup.match(/aria-label="Play demo:/g) ?? []
 
     expect(demoLinks).toHaveLength(4)
-    expect(markup.match(/data-maintenance="true"/g)).toHaveLength(9)
+    expect(markup.match(/data-maintenance="true"/g)).toHaveLength(8)
+    expect(markup).not.toContain('/slots/desert-treasures')
+    expect(markup).not.toContain('/slots/cipher-protocol')
     expect(markup).not.toContain('/slots/sunstone-eclipse/demo')
     expect(markup).not.toContain('/slots/jungle-jackpot')
     expect(markup).not.toContain('/slots/jade-dragon')
@@ -60,6 +62,9 @@ describe('game category menus', () => {
     expect(markup.match(/machine-card--slot/g)).toHaveLength(19)
     expect(markup).toContain('href="/slots/neon-nights"')
     expect(markup).not.toContain('href="/slots/jade-dragon"')
+    expect(markup).not.toContain('/slots/desert-treasures')
+    expect(markup).toContain('Nightwire')
+    expect(markup).not.toContain('href="/slots/cipher-protocol"')
     expect(markup).not.toContain('Ready to play')
   })
 

@@ -1,41 +1,19 @@
 import { spawnSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { mkdir, readFile, readdir, realpath, stat, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
-import { basename, isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { activateRelease, isGameId, isReleaseId, readActiveBackendReleaseId, stageRelease } from './game-release-activation.mjs'
 import { gameHostRuntime } from './game-release-runtime.mjs'
 import { gameWorkerOptions, publishGameWorker } from './game-worker-release.mjs'
 import { describeBackendRelease } from './shared-backend-packages.mjs'
+import { readGameReleaseDefinitions, resolveWithin, selectBackend as selectBackendProject } from './game-backend-projects.mjs'
 
 const repository = fileURLToPath(new URL('../', import.meta.url))
 const readJson = async path => JSON.parse(await readFile(path, 'utf8'))
-const sharedBackendProjects = new Map([
-  ['classic-slot', 'FortuneForge.Games.ClassicSlot.Server'],
-  ['packaged-game', 'FortuneForge.Games.PackagedGame.Server'],
-  ['game-compute', 'FortuneForge.Games.GameCompute.Server'],
-])
-
-async function readOptionalJson(path) {
-  try {
-    return await readJson(path)
-  } catch (error) {
-    if (error.code === 'ENOENT') return null
-    throw error
-  }
-}
-
-async function resolveWithin(directory, path) {
-  if (typeof path !== 'string' || !path || isAbsolute(path)) throw new Error('Expected a relative release path')
-  const resolved = await realpath(resolve(directory, path))
-  const child = relative(directory, resolved)
-  if (!child || isAbsolute(child) || child === '..' || child.startsWith('..' + sep)) {
-    throw new Error('Release path must be inside its declared game or frontend directory: ' + path)
-  }
-  return resolved
-}
+const selectBackend = (game, assetsOnly = false) => selectBackendProject(repository, game, assetsOnly)
 
 function run(executable, args) {
   const result = spawnSync(executable, args, { cwd: repository, stdio: 'inherit' })
@@ -44,15 +22,10 @@ function run(executable, args) {
 }
 
 async function findGame(gameId) {
-  const root = join(repository, 'games')
-  const directories = (await readdir(root, { withFileTypes: true })).filter(item => item.isDirectory())
-  const matches = (await Promise.all(directories.map(async item => {
-    const directory = join(root, item.name)
-    return { directory, config: await readOptionalJson(join(directory, 'game-release.json')) }
-  }))).filter(item => item.config?.id === gameId)
+  const matches = (await readGameReleaseDefinitions(repository)).filter(item => item.config?.id === gameId)
   if (matches.length !== 1) throw new Error('Expected exactly one game release configuration for ' + gameId)
   const [{ directory, config }] = matches
-  return { directory: await realpath(directory), config }
+  return { directory, config }
 }
 
 async function buildBackend(project, directory, gameId, releaseId, gamePackage) {
@@ -135,18 +108,6 @@ async function buildFrontend(frontend, entry, directory, config) {
   if (!entryChunk) throw new Error('The browser entry must export a default component')
   const styles = output.filter(item => item.type === 'asset' && item.fileName.endsWith('.css')).map(item => item.fileName)
   return { entry: entryChunk.fileName, styles }
-}
-
-async function selectBackend(game, assetsOnly = false) {
-  const backendKind = game.config.backend?.kind
-  const sharedBackend = sharedBackendProjects.get(backendKind)
-  if (backendKind !== undefined && !sharedBackend) throw new Error('Unknown backend release kind: ' + backendKind)
-  const gamePackage = sharedBackend ? basename(game.directory) : null
-  if (gamePackage && !/^[A-Z][A-Za-z0-9]*$/.test(gamePackage)) throw new Error('Invalid game package directory')
-  const project = assetsOnly ? null : sharedBackend
-    ? join(repository, 'games', 'shared', sharedBackend, sharedBackend + '.csproj')
-    : await resolveWithin(game.directory, game.config.backend?.project)
-  return { project, gamePackage }
 }
 
 async function publishGame({ gameId, gameDirectory, backendRoot }, assetsOnly, stageOnly) {

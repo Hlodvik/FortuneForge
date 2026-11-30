@@ -63,9 +63,8 @@ jobs:
 
       - name: Audit .NET dependencies
         run: |
-          while IFS= read -r project; do
-            dotnet list "$project" package --vulnerable --include-transitive
-          done < <(find . -name '*.csproj' -print)
+          node --test scripts/tests/dotnet-dependency-audit.test.mjs
+          node scripts/audit-dotnet-dependencies.mjs
 
       - name: Test server
         run: |

@@ -1652,6 +1652,201 @@
       ]
     },
     {
+      "gameId": "cipher-protocol",
+      "runtimeGameId": "cipher-protocol-v1",
+      "releaseId": "4b1f6141-9fbe-4740-ba9c-0ae7cdff97d9",
+      "sourceSha": "4cf28c06d4a399f3f4f2132f354a5dd635f9d1e8",
+      "entry": "FortuneForge.Games.PackagedGame.Server.dll",
+      "moduleType": "FortuneForge.Games.PackagedGame.Server.GameBackendPackage",
+      "files": [
+        {
+          "path": "FortuneForge.Games.Abstractions.dll",
+          "size": 134144,
+          "sha256": "df214a69440516d1fcb362688d7f3c84e5ba96230bdf604da44d5db49eedf71d"
+        },
+        {
+          "path": "FortuneForge.Games.Abstractions.pdb",
+          "size": 32088,
+          "sha256": "d1fe0f04fa8f90f9d69b387daea3bd577ced47e88438a4199d9494e44f440bef"
+        },
+        {
+          "path": "FortuneForge.Games.CipherProtocol.Server.dll",
+          "size": 66048,
+          "sha256": "c986886e6c002ae7d2bdbc987fa16fe6e51f294c37c7ad9eec066d90d1852151"
+        },
+        {
+          "path": "FortuneForge.Games.CipherProtocol.Server.pdb",
+          "size": 32452,
+          "sha256": "1f57fc4f1944430810ab42609d7fdde734ca4e0928e21775b16b6038b496c748"
+        },
+        {
+          "path": "FortuneForge.Games.CipherProtocol.dll",
+          "size": 68096,
+          "sha256": "c4f802ccc4458b4cab93b8bcc80988a49a6fa08acb772b7fc32f683da97a7b37"
+        },
+        {
+          "path": "FortuneForge.Games.CipherProtocol.pdb",
+          "size": 23332,
+          "sha256": "cc4ce20dae525855684ba1ae1517f7660e47f6fad36004cb636372cbef163aa9"
+        },
+        {
+          "path": "FortuneForge.Games.Hosting.dll",
+          "size": 99840,
+          "sha256": "4d7fefe3ba7d83555f54789307e0442e0df80c11a066abb6e026a1a4b2e31872"
+        },
+        {
+          "path": "FortuneForge.Games.Hosting.pdb",
+          "size": 39124,
+          "sha256": "a2ef80f6609ba81a51860878bcda6338290de2baf33f8e0c7db70f0655b62058"
+        },
+        {
+          "path": "FortuneForge.Games.PackagedGame.Server.deps.json",
+          "size": 15193,
+          "sha256": "cf417ab0eed1ea14c057ac3d0a02de2850d47a4d4a132973c13f7e6f8141f4a7"
+        },
+        {
+          "path": "FortuneForge.Games.PackagedGame.Server.dll",
+          "size": 23040,
+          "sha256": "acf881cdc2372a51c2feb9d1e19b74967f0d9ef8e1e3a722333bb28e5f950f63"
+        },
+        {
+          "path": "FortuneForge.Games.PackagedGame.Server.pdb",
+          "size": 26556,
+          "sha256": "465eeb258b7f77bf52b4d0410b3c118f1730ef09fec10707a80c2e490110d691"
+        },
+        {
+          "path": "FortuneForge.Games.PackagedGame.Server.runtimeconfig.json",
+          "size": 491,
+          "sha256": "41442586a8262bc96a1c80f82f4d9384c03bfd465d221cbf01fb3563170f9e65"
+        },
+        {
+          "path": "FortuneForge.Games.PackagedGame.Server.staticwebassets.endpoints.json",
+          "size": 53,
+          "sha256": "c1686417e8d5c31bba969f12b6f3d2b35e6609adb5ca42f212261a3a02771aac"
+        },
+        {
+          "path": "FortuneForge.Games.Slots.Contracts.dll",
+          "size": 40960,
+          "sha256": "5f921f046ff94176994d12983d360639d4899cf04a14c46f596de6a1f51e0bee"
+        },
+        {
+          "path": "FortuneForge.Games.Slots.Contracts.pdb",
+          "size": 19000,
+          "sha256": "7c0c3712d09c681e956fd48b892becfb3dac63f43666486528d305c5910f3ff2"
+        },
+        {
+          "path": "Google.Api.CommonProtos.dll",
+          "size": 450048,
+          "sha256": "329cf0f2b66c5cbf675321f0d6b33c17d1092e5761f32d3d2c1307a110c0dbbd"
+        },
+        {
+          "path": "Google.Api.Gax.Grpc.dll",
+          "size": 204288,
+          "sha256": "895e406b21b4ce8bdff1791107116fb5f23ab3b9981e2b5bd4cb4fc747fe4972"
+        },
+        {
+          "path": "Google.Api.Gax.dll",
+          "size": 79872,
+          "sha256": "1adedac4a241a93c34a41a8939151cccf35381fc6c4d4cc890216eb191032639"
+        },
+        {
+          "path": "Google.Apis.Auth.dll",
+          "size": 246272,
+          "sha256": "a2a4f688c1e34bca248c2a589e73a20ac3c834a9615c13bcb08a317a78842609"
+        },
+        {
+          "path": "Google.Apis.Core.dll",
+          "size": 86528,
+          "sha256": "198f959ef53b86d9c6f4b3305503960995cfaaa096252dc7bbbb803c57c58bc7"
+        },
+        {
+          "path": "Google.Apis.dll",
+          "size": 84480,
+          "sha256": "7d9abc7e9b29b2414d7ddee9286a4ce997d12cb6a55badcc1eb975ed5e1d4092"
+        },
+        {
+          "path": "Google.Cloud.Firestore.V1.dll",
+          "size": 339456,
+          "sha256": "3e3f5f73daf8fa443a3c81b99454195f5b526b5b976c3dcd9399999ca8c9cea0"
+        },
+        {
+          "path": "Google.Cloud.Firestore.dll",
+          "size": 181760,
+          "sha256": "57a01883496e180314ad892814f745d807d0088a6289c2661d25e51b4da162b3"
+        },
+        {
+          "path": "Google.Cloud.Location.dll",
+          "size": 35840,
+          "sha256": "35a2c85ff192d479dfc57e4870a58616b9e641c90d1625f0842146642fc7c6a6"
+        },
+        {
+          "path": "Google.LongRunning.dll",
+          "size": 64512,
+          "sha256": "f28db50842aaebe022b837be016aca0a77bcf71b2f371a785428c1ab504b919c"
+        },
+        {
+          "path": "Google.Protobuf.dll",
+          "size": 495712,
+          "sha256": "dbd8f2ff0822d2fc0164ae255c0661ce84afc9ba328a30a4a50ba5f54ffee896"
+        },
+        {
+          "path": "Grpc.Auth.dll",
+          "size": 21600,
+          "sha256": "d9f18b65825caaec7242324cb96f03d263aa9086d1ec747d1d28242bf8f58db2"
+        },
+        {
+          "path": "Grpc.Core.Api.dll",
+          "size": 70240,
+          "sha256": "c14ac4d4c97e03cf1f05892caeb6346457ac25c8b1b7ee3e12a720fcaa1fb2e2"
+        },
+        {
+          "path": "Grpc.Net.Client.dll",
+          "size": 359520,
+          "sha256": "75fe0ec43986ef6e78cf41268728909b9819263273fb1e84146c1c6ef58e0028"
+        },
+        {
+          "path": "Grpc.Net.Common.dll",
+          "size": 22112,
+          "sha256": "c31a578aed06bd7723ec24139882bbd10e18b79a6fe190482c771113ce32bd43"
+        },
+        {
+          "path": "Microsoft.Bcl.AsyncInterfaces.dll",
+          "size": 20792,
+          "sha256": "78d9d934d2b90c0b6dc4c6bf30151649ee94fa85c8ccc47480ab9ddb427361a9"
+        },
+        {
+          "path": "Newtonsoft.Json.dll",
+          "size": 723368,
+          "sha256": "a28c251dfe36d881e9e2462e171441b8b0ec156fe3f452602c9149b1b9efe05b"
+        },
+        {
+          "path": "System.CodeDom.dll",
+          "size": 186496,
+          "sha256": "4d33e2986a84d4460853e2b98d3a1ba9f8aa2950f7fa12ff6ad2e15a4bccfd18"
+        },
+        {
+          "path": "System.Management.dll",
+          "size": 74352,
+          "sha256": "36056b240f488b7da63720585d84f93183cf7bd05da68d5340151ebdd85e4d88"
+        },
+        {
+          "path": "release.json",
+          "size": 347,
+          "sha256": "2ad9f7bbc670538f66b3c34f9bd6531dbd5ab3660ac1bbd52738165853e04f7d"
+        },
+        {
+          "path": "runtimes/win/lib/net7.0/System.Management.dll",
+          "size": 295600,
+          "sha256": "979fee559e30cc0fc4af6f34548a225b6f08cae0a6c61d24a3e389b3f22dc9d1"
+        },
+        {
+          "path": "web.config",
+          "size": 524,
+          "sha256": "00da0807698836c5e8d43dd1a8550392450a93b0ebe26fef250ff4eca96fc96f"
+        }
+      ]
+    },
+    {
       "gameId": "craps",
       "runtimeGameId": "craps",
       "releaseId": "157923c6-3c0a-4768-a8ca-7f9bdaba295a",
@@ -2074,20 +2269,20 @@
     {
       "gameId": "desert-treasures",
       "runtimeGameId": "desert-treasures-v1",
-      "releaseId": "6ed86fa7-3f64-4371-a806-1b841af1c759",
-      "sourceSha": "28921541f8e9a20d7df729869743d1d66a6f8f93",
+      "releaseId": "091e5a25-b91a-4d48-8309-3572a7cfbc58",
+      "sourceSha": "4cf28c06d4a399f3f4f2132f354a5dd635f9d1e8",
       "entry": "FortuneForge.Games.PackagedGame.Server.dll",
       "moduleType": "FortuneForge.Games.PackagedGame.Server.GameBackendPackage",
       "files": [
         {
           "path": "FortuneForge.Games.Abstractions.dll",
-          "size": 132608,
-          "sha256": "943600c9a01f923a8e84befeedf3bcb977fac8191a0d846ddad033f04d2e6138"
+          "size": 134144,
+          "sha256": "df214a69440516d1fcb362688d7f3c84e5ba96230bdf604da44d5db49eedf71d"
         },
         {
           "path": "FortuneForge.Games.Abstractions.pdb",
-          "size": 31728,
-          "sha256": "45e417f6f7bf858352def8120c7d78108fcd674552ddce4a7b667702611bed38"
+          "size": 32088,
+          "sha256": "d1fe0f04fa8f90f9d69b387daea3bd577ced47e88438a4199d9494e44f440bef"
         },
         {
           "path": "FortuneForge.Games.DesertTreasures.Server.deps.json",
@@ -2097,12 +2292,12 @@
         {
           "path": "FortuneForge.Games.DesertTreasures.Server.dll",
           "size": 105472,
-          "sha256": "c765057ff1f7d30747400618486e199d180f2b18c3a5b34e8f2c1bfd60711ccb"
+          "sha256": "b067103e0d05bb9ca7cdf07055e62337d73ef0e279b5f09444e1953ad079199a"
         },
         {
           "path": "FortuneForge.Games.DesertTreasures.Server.pdb",
-          "size": 37780,
-          "sha256": "8373fcc46063cebcc09dc2a3ed9cc0be67f6bbfed19ee44c49c1c2e36c0ac7ef"
+          "size": 37800,
+          "sha256": "799ae700cb6472ac3fa7cee91fdc18035dc2508dda1eaa8687d6e932054fd98c"
         },
         {
           "path": "FortuneForge.Games.DesertTreasures.Server.runtimeconfig.json",
@@ -2112,22 +2307,22 @@
         {
           "path": "FortuneForge.Games.DesertTreasures.dll",
           "size": 7168,
-          "sha256": "1323ae691f8139b9c32f6b6510ba5c8d20f6e58300f2e381e307c5ec90093a0c"
+          "sha256": "55ada00f5651676d4b547fee8794e92bda380323b5ffa878e594735983d695da"
         },
         {
           "path": "FortuneForge.Games.DesertTreasures.pdb",
           "size": 12336,
-          "sha256": "043cce1344390a1f1a611f9d6582968cfc6e7e606920e01bc84eb657737c8960"
+          "sha256": "a706c8d7721d8f2fbfd96d6519bffa84d4dd59f58249edadbf066e033c5fd637"
         },
         {
           "path": "FortuneForge.Games.Hosting.dll",
           "size": 99840,
-          "sha256": "6d2beee0b585c9ecf82d7ba5a6bf2b90a73f58636545877ea100f72771814fb3"
+          "sha256": "4d7fefe3ba7d83555f54789307e0442e0df80c11a066abb6e026a1a4b2e31872"
         },
         {
           "path": "FortuneForge.Games.Hosting.pdb",
           "size": 39124,
-          "sha256": "4fb548a7af99a8eaa202b23b717aca4d2d30e208bb072205eb49961489103c5e"
+          "sha256": "a2ef80f6609ba81a51860878bcda6338290de2baf33f8e0c7db70f0655b62058"
         },
         {
           "path": "FortuneForge.Games.PackagedGame.Server.deps.json",
@@ -2137,12 +2332,12 @@
         {
           "path": "FortuneForge.Games.PackagedGame.Server.dll",
           "size": 24576,
-          "sha256": "37a7103fdf5a7fc97391652eb6b5ee672e18382c809732b90e15eab1fd20d1af"
+          "sha256": "c04392c0007a0d81da0fea65f5a1302b113fd59779334081df27febf1d291ba0"
         },
         {
           "path": "FortuneForge.Games.PackagedGame.Server.pdb",
-          "size": 26964,
-          "sha256": "c3addd39a21c4d5470556d0e5c078a72bbbb4f8fff8eb553f388c3690dbe5cc8"
+          "size": 26960,
+          "sha256": "20ebc89e7e1c7d5f204afb9f1fff72fb61aebcc4975c3a6005f6e82de3d1ebcf"
         },
         {
           "path": "FortuneForge.Games.PackagedGame.Server.runtimeconfig.json",
@@ -2157,32 +2352,32 @@
         {
           "path": "FortuneForge.Games.Slots.Contracts.dll",
           "size": 40960,
-          "sha256": "6a054dbee4d5ce72d3e90b0c067e04df605944cf014366abff5f24a18ffb0407"
+          "sha256": "5f921f046ff94176994d12983d360639d4899cf04a14c46f596de6a1f51e0bee"
         },
         {
           "path": "FortuneForge.Games.Slots.Contracts.pdb",
           "size": 19000,
-          "sha256": "9821b984518c89baed8f34b5f7bb5c29e36b6cd690c6d93073732ee49549be21"
+          "sha256": "7c0c3712d09c681e956fd48b892becfb3dac63f43666486528d305c5910f3ff2"
         },
         {
           "path": "FortuneForge.Games.Slots.Persistence.dll",
-          "size": 63488,
-          "sha256": "3287175d31a6b2cb161b37ed661cd3b67245d03c28afd2e3056f4dc40ffb1357"
+          "size": 67072,
+          "sha256": "12fe3f83e2c1d1bee7fa9f0b63f5327698c984d1169f367b44542729a0ba4892"
         },
         {
           "path": "FortuneForge.Games.Slots.Persistence.pdb",
-          "size": 21980,
-          "sha256": "7aed667705155b577bb4d8693e251255f83c324eb41a9f85c2e31a237657b591"
+          "size": 22664,
+          "sha256": "104decd460f7e73c0101c61ed418d63332fea2112289f9a8dc62643e20dc6d6f"
         },
         {
           "path": "FortuneForge.Games.Slots.Runtime.dll",
-          "size": 115200,
-          "sha256": "278fb5632b3e4f24ca6fa3b6d6b60b9e5931b0059e4a408ba7507e7f48ea21d9"
+          "size": 117760,
+          "sha256": "d7efc249eaa46200f0cd1843019115b158c067f5d93ddaf200c89af8ff19fa91"
         },
         {
           "path": "FortuneForge.Games.Slots.Runtime.pdb",
-          "size": 30708,
-          "sha256": "95b0d970ec0167a10cfe78d774b521081a0a11da61ad8f1495e4ac571f001150"
+          "size": 31244,
+          "sha256": "84a54b0953a517e9e44b668d0d6b1bdcdd472d70dc5fe0f0d53613de8a006df1"
         },
         {
           "path": "Google.Api.CommonProtos.dll",
@@ -2282,7 +2477,7 @@
         {
           "path": "release.json",
           "size": 349,
-          "sha256": "a1f4840bf7077d7edea38e0da5f55d7a44ee3f798e4b0cc374fea52a39635c21"
+          "sha256": "90b848d721c57fee57b0a6733d03e0f8a9584763c593bcdbb35ba3e1c69e3d69"
         },
         {
           "path": "runtimes/win/lib/net7.0/System.Management.dll",

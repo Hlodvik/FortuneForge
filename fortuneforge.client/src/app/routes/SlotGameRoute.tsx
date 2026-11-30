@@ -8,6 +8,7 @@ import { GameMaintenanceState } from '../../features/catalog/GameMaintenanceStat
 
 // The platform selects a package host. Each package implements its own game.
 export const standaloneSlotHosts: Readonly<Partial<Record<SlotRouteDefinition['id'], ComponentType<PackagedSlotHostProps>>>> = {
+  'cipher-protocol': lazy(() => import('./CipherProtocolHost').then(module => ({ default: module.CipherProtocolHost }))),
   'robot-revolution': lazy(() => import('./SunstoneEclipseHost').then(module => ({ default: module.SunstoneEclipseHost }))),
   'pirates-fortune': lazy(() => import('./PiratesFortuneHost').then(module => ({ default: module.PiratesFortuneHost }))),
   'gods-of-olympus': lazy(() => import('./GodsOfOlympusHost').then(module => ({ default: module.GodsOfOlympusHost }))),

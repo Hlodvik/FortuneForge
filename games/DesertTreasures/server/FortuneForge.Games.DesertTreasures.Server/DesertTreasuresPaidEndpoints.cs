@@ -10,6 +10,8 @@ public static class DesertTreasuresPaidRouteContract
     public const string SpinPath = "/api/slots/spins";
     public const string StatePath = "/api/slots/desert-treasures/state";
     public const string AuditGameId = "desert-treasures";
+    // Retired games may finish an existing entitlement; round policy still validates the persisted bank.
+    public static bool MayPrepareRecoveryRound(bool useFreeSpin) => useFreeSpin;
 }
 
 public sealed record DesertTreasuresPaidSpinCommand(string GameId, long WagerPoints, bool UseFreeSpin, bool UseSpecialBoost);
@@ -20,7 +22,7 @@ public static class DesertTreasuresPaidEndpoints
     {
         endpoints.MapPreparedSlotSpin(new GameWorkerPublicRoute(DesertTreasuresEngine.GameId, DesertTreasuresPaidRouteContract.SpinPath, DesertTreasuresPaidRouteContract.AuditGameId),
             async (DesertTreasuresPaidSpinCommand request, HttpContext context,
-            [FromServices] DesertTreasuresRoundService rounds, IConfiguration configuration, CancellationToken token) =>
+            [FromServices] DesertTreasuresRoundService rounds, CancellationToken token) =>
         {
             if (resolveAccount(context) is not { } account) return Results.Unauthorized();
             if (request.GameId != DesertTreasuresEngine.GameId)
@@ -32,7 +34,7 @@ public static class DesertTreasuresPaidEndpoints
             try
             {
                 var terms = new DesertTreasuresRoundRequest(ids[0]!, request.WagerPoints, request.UseFreeSpin, request.UseSpecialBoost);
-                var result = await rounds.SpinAsync(account, terms, configuration.GetValue<bool>("DesertTreasures:AllowNewPaidRounds"), token);
+                var result = await rounds.SpinAsync(account, terms, DesertTreasuresPaidRouteContract.MayPrepareRecoveryRound(terms.UseFreeSpin), token);
                 if (result.Wallet.LegacyFreeGamesCountMismatch)
                     return Results.Conflict(new { code = "desert-treasures-legacy-free-spins-changed", error = "The available Desert Treasures free games changed. Refresh the game state." });
                 if (result.Wallet.InsufficientLegacyFreeGames)

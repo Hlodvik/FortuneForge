@@ -1,3 +1,4 @@
+using FortuneForge.Server.Activity;
 using System.Text.Json;
 using FortuneForge.Games.Abstractions.Analytics;
 using FortuneForge.Server.Admin.Management;
@@ -206,13 +207,13 @@ public sealed class AdminManagementContractTests
         Assert.Equal(("Mines", "casino", "/games/mines", true, false),
             (mines.DisplayName, mines.Category, mines.Route, mines.DefaultVisible, mines.BotsSupported));
         Assert.Equal(CatalogContract.AnalyticsIds,
-            GameAnalyticsOutbox.GameIds.Intersect(CatalogContract.Ids, StringComparer.Ordinal).OrderBy(id => id, StringComparer.Ordinal).ToArray());
+            GameAnalyticsCatalog.GameIds.Intersect(CatalogContract.Ids, StringComparer.Ordinal).OrderBy(id => id, StringComparer.Ordinal).ToArray());
         Assert.Equal(CatalogContract.HistoricalAnalyticsIds,
-            GameAnalyticsOutbox.GameIds.Except(CatalogContract.Ids, StringComparer.Ordinal).OrderBy(id => id, StringComparer.Ordinal).ToArray());
+            GameAnalyticsCatalog.GameIds.Except(CatalogContract.Ids, StringComparer.Ordinal).OrderBy(id => id, StringComparer.Ordinal).ToArray());
         Assert.Equal(CatalogContract.UntrackedArcadeIds,
-            CatalogContract.Ids.Except(GameAnalyticsOutbox.GameIds, StringComparer.Ordinal).ToArray());
+            CatalogContract.Ids.Except(GameAnalyticsCatalog.GameIds, StringComparer.Ordinal).ToArray());
         Assert.Equal(new[] { "liars-dice" },
-            GameAnalyticsOutbox.GameIds.Intersect(CatalogContract.Ids, StringComparer.Ordinal)
+            GameAnalyticsCatalog.GameIds.Intersect(CatalogContract.Ids, StringComparer.Ordinal)
                 .Except(CatalogContract.DefaultVisibleIds, StringComparer.Ordinal).OrderBy(id => id, StringComparer.Ordinal).ToArray());
     }
 

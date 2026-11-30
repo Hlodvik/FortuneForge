@@ -36,10 +36,10 @@ import crookedRoad from '../../assets/catalogue/slots/crooked-road-title-v1.webp
 import candyCarnival from '../../assets/catalogue/slots/candy-carnival-title-v2.webp'
 import phantomManor from '../../assets/catalogue/slots/phantom-manor-title-v2.webp'
 import nordicLegends from '../../assets/catalogue/slots/nordic-legends-title-v2.webp'
-import desertTreasures from '../../assets/catalogue/slots/desert-treasures-title-v2.webp'
 import sunstoneEclipse from '../../assets/catalogue/slots/sunstone-eclipse-title-v1.webp'
 import dragonHoard from '../../assets/catalogue/slots/midnight-vault-catalogue-title-768x384.webp'
 import jadeDragon from '../../assets/catalogue/slots/jade-dragon-title-v1.webp'
+import nightwire from '../../assets/catalogue/slots/cipher-protocol-title-v2.webp'
 
 export type CataloguePresentationArt = Readonly<{
   src: string
@@ -85,12 +85,12 @@ const artByRoute: ReadonlyMap<string, CataloguePresentationArt> = new Map([
   ['/slots/gold-foundry', artwork(goldFoundry)],
   ['/slots/neon-nights', artwork(neonNights)],
   ['/slots/jade-dragon', artwork(jadeDragon)],
+  ['/slots/cipher-protocol', artwork(nightwire)],
   ['/slots/ocean-odyssey', artwork(oceanOdyssey)],
   ['/slots/crooked-road', artwork(crookedRoad)],
   ['/slots/candy-carnival', artwork(candyCarnival)],
   ['/slots/phantom-manor', artwork(phantomManor)],
   ['/slots/nordic-legends', artwork(nordicLegends)],
-  ['/slots/desert-treasures', artwork(desertTreasures)],
   ['/slots/sunstone-eclipse', artwork(sunstoneEclipse)],
   ['/slots/dragon-hoard', artwork(dragonHoard, `/assets/slots/midnight-vault/v1/presentation/midnight-vault-catalogue-title-384x192.webp 384w, ${dragonHoard} 768w, /assets/slots/midnight-vault/v1/presentation/midnight-vault-catalogue-title-1024x512.webp 1024w`)],
 ])

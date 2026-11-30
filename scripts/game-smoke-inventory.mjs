@@ -15,9 +15,9 @@ export const slotSmokeInventory = [
   ['candy-carnival', 'candy-carnival-v1'],
   ['phantom-manor', 'phantom-manor-v1'],
   ['nordic-legends', 'nordic-legends-v1'],
-  ['desert-treasures', 'desert-treasures-v1'],
   ['sunstone-eclipse', 'robot-revolution-v1'],
   ['dragon-hoard', 'dragon-hoard-v1'],
+  ['cipher-protocol', 'cipher-protocol-v1', '/api/games/cipher-protocol/state'],
 ]
 
 export const nonSlotSmokeInventory = [
@@ -50,7 +50,7 @@ export const nonSlotSmokeInventory = [
 
 // Jade Dragon is a real embedded client package without a public demo route.
 export const embeddedSlotSmokeInventory = [
-  { smokePath: '/slots/jade-dragon' },
+  { smokePath: '/slots/jade-dragon', gameId: 'empty-slots-v1' },
 ]
 
 export const gameSmokeRoutes = [

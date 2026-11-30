@@ -39,7 +39,7 @@ public sealed class DesertRoundStoreTests
         await Assert.ThrowsAsync<DesertTreasuresRoundConflictException>(() => restored.SpinAsync(Account,
             request with { WagerPoints = 8 }, true, default));
 
-        var recovered = await restored.SpinAsync(Account, request, false, default);
+        var recovered = await restored.SpinAsync(Account, request, DesertTreasuresPaidRouteContract.MayPrepareRecoveryRound(request.UseFreeSpin), default);
         var round = Assert.IsType<DesertTreasuresPreparedRound>(recovered.Round);
         Assert.Equal(0, recovered.Features!.EnergyBalance);
         Assert.True(round.Progress.EnergySettlement.MultiplierApplied);
@@ -50,7 +50,7 @@ public sealed class DesertRoundStoreTests
         Assert.Equal(round.Outcome.SpinId.ToString("N"), wallet.Last!.OperationId);
         Assert.Equal(1, wallet.Approvals);
         Assert.Equal(2, wallet.Calls);
-        var exact = await restored.SpinAsync(Account, request, false, default);
+        var exact = await restored.SpinAsync(Account, request, DesertTreasuresPaidRouteContract.MayPrepareRecoveryRound(request.UseFreeSpin), default);
         Assert.Equal(JsonSerializer.Serialize(DesertTreasuresSpinResponse.From(recovered)), JsonSerializer.Serialize(DesertTreasuresSpinResponse.From(exact)));
         Assert.Equal(2, wallet.Calls);
         Assert.Single((await database.Collection("slotSpinResults").GetSnapshotAsync()).Documents);
@@ -61,14 +61,15 @@ public sealed class DesertRoundStoreTests
     }
 
     [DesertEmulatorFact]
-    public async Task PaidRoundCooldownAndPauseDoNotAffectExactRetryOrTheNextPaidRound()
+    public async Task RetiredAdmissionRejectsFreshCashAndPreservesExactSettledRetry()
     {
         var database = Connect();
         var wallet = new Wallet();
         var clock = new RoundClock();
         var service = Service(database, wallet, clock: clock);
         var first = new DesertTreasuresRoundRequest("desert-first-cash-round", 6, false);
-        await Assert.ThrowsAsync<DesertTreasuresRoundPausedException>(() => service.SpinAsync(Account, first, false, default));
+        Assert.False(DesertTreasuresPaidRouteContract.MayPrepareRecoveryRound(first.UseFreeSpin));
+        await Assert.ThrowsAsync<DesertTreasuresRoundPausedException>(() => service.SpinAsync(Account, first, DesertTreasuresPaidRouteContract.MayPrepareRecoveryRound(first.UseFreeSpin), default));
         Assert.Equal(0, wallet.Calls);
         var result = await service.SpinAsync(Account, first, true, default);
         Assert.NotNull(result.Features);
@@ -76,11 +77,11 @@ public sealed class DesertRoundStoreTests
         var next = first with { OperationId = "desert-second-cash-round" };
         await Assert.ThrowsAsync<DesertTreasuresRoundCooldownException>(() => service.SpinAsync(Account, next, true, default));
         await Assert.ThrowsAsync<DesertTreasuresRoundConflictException>(() => service.SpinAsync(Account, first with { UseSpecialBoost = true }, true, default));
-        Assert.Equal(result.Wallet, (await service.SpinAsync(Account, first, false, default)).Wallet);
+        Assert.Equal(result.Wallet, (await service.SpinAsync(Account, first, DesertTreasuresPaidRouteContract.MayPrepareRecoveryRound(first.UseFreeSpin), default)).Wallet);
         Assert.Equal(1, wallet.Calls);
         clock.Advance();
-        Assert.NotNull((await service.SpinAsync(Account, next, true, default)).Features);
-        Assert.Equal(2, wallet.Approvals);
+        await Assert.ThrowsAsync<DesertTreasuresRoundPausedException>(() => service.SpinAsync(Account, next, DesertTreasuresPaidRouteContract.MayPrepareRecoveryRound(next.UseFreeSpin), default));
+        Assert.Equal(1, wallet.Approvals);
     }
 
     [DesertEmulatorFact]
@@ -101,25 +102,38 @@ public sealed class DesertRoundStoreTests
         await Assert.ThrowsAsync<DesertTreasuresFreeWagerLockedException>(() => service.SpinAsync(Account,
             new("desert-legacy-wrong-wager", 6, true), true, default));
         Assert.Equal(0, wallet.Calls);
-        var first = await service.SpinAsync(Account, new("desert-first-legacy-free", 3, true), true, default);
+        var first = await service.SpinAsync(Account, new("desert-first-legacy-free", 3, true), DesertTreasuresPaidRouteContract.MayPrepareRecoveryRound(true), default);
         Assert.Equal(8, first.Features!.FreeSpinsRemaining);
         Assert.Equal(3, first.Features.FreeSpinWagerPoints);
         Assert.Equal(1, wallet.LegacyRemaining);
         Assert.True(wallet.Last!.SpendLegacyFreeGame);
         Assert.Equal(0, wallet.Last.WagerCents);
         clock.Advance();
-        var second = await service.SpinAsync(Account, new("desert-second-legacy-free", 3, true), true, default);
+        var second = await service.SpinAsync(Account, new("desert-second-legacy-free", 3, true), DesertTreasuresPaidRouteContract.MayPrepareRecoveryRound(true), default);
         Assert.Equal(7, second.Features!.FreeSpinsRemaining);
         Assert.Equal(0, wallet.LegacyRemaining);
         Assert.True(wallet.Last!.SpendLegacyFreeGame);
         clock.Advance();
-        var native = await service.SpinAsync(Account, new("desert-first-native-free", 3, true), true, default);
+        var native = await service.SpinAsync(Account, new("desert-first-native-free", 3, true), DesertTreasuresPaidRouteContract.MayPrepareRecoveryRound(true), default);
         Assert.Equal(6, native.Features!.FreeSpinsRemaining);
         Assert.False(wallet.Last!.SpendLegacyFreeGame);
         Assert.Equal(0, wallet.Last.ExpectedLegacyFreeGamesRemaining);
         Assert.Equal(0, native.ChargedWagerCents);
         Assert.Equal(3, native.Round!.Outcome.WagerPoints);
         Assert.Equal("rows", native.Round.Outcome.Audit.FeatureMode);
+    }
+
+    [DesertEmulatorFact]
+    public async Task RetiredRecoveryDoesNotAuthorizeAnUnownedFreeSpin()
+    {
+        var database = Connect();
+        var wallet = new Wallet();
+        var service = Service(database, wallet, new NoDraws());
+        var request = new DesertTreasuresRoundRequest("desert-forged-free-entitlement", 6, true);
+        await Assert.ThrowsAsync<DesertTreasuresFreeSpinsUnavailableException>(() => service.SpinAsync(Account,
+            request, DesertTreasuresPaidRouteContract.MayPrepareRecoveryRound(request.UseFreeSpin), default));
+        Assert.Equal(0, wallet.Calls);
+        Assert.Empty((await database.Collection(DesertTreasuresRoundStore.RawCollectionName).GetSnapshotAsync()).Documents);
     }
 
     [DesertEmulatorFact]
@@ -137,7 +151,7 @@ public sealed class DesertRoundStoreTests
         Assert.Equal(0, wallet.Approvals);
         Assert.False((await Guard(database).GetSnapshotAsync()).ContainsField(DesertTreasuresRoundStateCodec.OwnerField));
         Assert.Empty((await database.Collection("slotSpinResults").GetSnapshotAsync()).Documents);
-        Assert.Equal(declined.Wallet, (await Service(database, wallet, new NoDraws()).SpinAsync(Account, request, false, default)).Wallet);
+        Assert.Equal(declined.Wallet, (await Service(database, wallet, new NoDraws()).SpinAsync(Account, request, DesertTreasuresPaidRouteContract.MayPrepareRecoveryRound(request.UseFreeSpin), default)).Wallet);
         var refreshed = await service.ReadStateAsync(Account, default);
         Assert.Equal(2, refreshed.FreeSpinsRemaining);
         Assert.Null(refreshed.FreeSpinWagerPoints);
@@ -165,7 +179,7 @@ public sealed class DesertRoundStoreTests
         Assert.True(declined.Wallet.InsufficientFunds);
         Assert.Null(declined.Features);
         Assert.Equal(24, (await service.ReadStateAsync(Account, default)).SealCollections.Single(track => track.SealId == "sync").Count);
-        Assert.Equal(declined.Wallet, (await Service(database, wallet, new NoDraws()).SpinAsync(Account, request, false, default)).Wallet);
+        Assert.Equal(declined.Wallet, (await Service(database, wallet, new NoDraws()).SpinAsync(Account, request, DesertTreasuresPaidRouteContract.MayPrepareRecoveryRound(request.UseFreeSpin), default)).Wallet);
         Assert.Equal(1, wallet.Calls);
         Assert.Equal(0, wallet.Approvals);
         Assert.Empty((await database.Collection("slotSpinResults").GetSnapshotAsync()).Documents);
@@ -191,7 +205,7 @@ public sealed class DesertRoundStoreTests
         var wallet = new Wallet();
         await Guard(database).CreateAsync(new Dictionary<string, object> { [SlotSpinGuard.ActiveAdmissionField] = Guid.NewGuid().ToString("N") });
         await Assert.ThrowsAsync<FortuneForge.Games.Abstractions.LegacySlotAdmissionPendingException>(() => Service(database, wallet, new NoDraws()).SpinAsync(Account,
-            new("desert-existing-admission", 6, false), false, default));
+            new("desert-existing-admission", 6, false), DesertTreasuresPaidRouteContract.MayPrepareRecoveryRound(false), default));
         Assert.Equal(0, wallet.Calls);
         Assert.Empty((await database.Collection(DesertTreasuresRoundStore.RawCollectionName).GetSnapshotAsync()).Documents);
     }

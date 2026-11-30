@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 export function readGameMaintenance(root) {
@@ -9,6 +9,30 @@ export function readGameMaintenance(root) {
     !value.runtimeGameIds.every(id => typeof id === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) ||
     new Set(value.runtimeGameIds).size !== value.runtimeGameIds.length) throw Error('Invalid game maintenance policy.')
   return new Set(value.runtimeGameIds)
+}
+
+/** Explicit retirement keeps recovery packages without advertising a browser game. */
+export function readRecoveryOnlyRetirements(root) {
+  const retired = new Set()
+  const games = resolve(root, 'games')
+  if (!existsSync(games)) return retired
+  const settingsPath = resolve(root, 'config/backend-host.json')
+  const settings = existsSync(settingsPath) ? JSON.parse(readFileSync(settingsPath, 'utf8')) : {}
+  const maintenance = readGameMaintenance(root)
+  for (const folder of readdirSync(games, { withFileTypes: true }).filter(entry => entry.isDirectory())) {
+    const path = resolve(games, folder.name, 'game-release.json')
+    if (!existsSync(path)) continue
+    const release = JSON.parse(readFileSync(path, 'utf8'))
+    if (release.retired !== true) continue
+    const id = release.runtimeGameId
+    const admission = Object.entries(settings.packages?.[id] ?? {}).filter(([key]) => key.endsWith(':AllowNewPaidRounds'))
+    if (typeof id !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) ||
+        release.frontend !== undefined || release.backend?.kind !== 'packaged-game' ||
+        !maintenance.has(id) || admission.length === 0 || admission.some(([, value]) => value !== false && value !== 'false') || retired.has(id))
+      throw Error(`Invalid recovery-only retirement: ${folder.name}. A retired release must be backend-only, under maintenance, and reject new paid rounds.`)
+    retired.add(id)
+  }
+  return retired
 }
 
 /** Maintenance is a disabled deployment state, never a completed game migration. */

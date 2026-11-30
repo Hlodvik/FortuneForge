@@ -13,6 +13,10 @@ export type SlotRouteMetadata = Readonly<{
 
 export const SLOT_ROUTE_METADATA = [
   {
+    id: 'cipher-protocol', title: 'Nightwire', shortTitle: 'Nightwire',
+    playPath: '/slots/cipher-protocol', demoPath: null, serverGameIds: ['cipher-protocol-v1'], shellBackdrop: 'theme',
+  },
+  {
     id: 'wukong-journey-to-the-west', gameReleaseId: 'wukong', title: "Wukong's Journey to the West", shortTitle: "Wukong's Journey",
     playPath: '/slots/wukong', demoPath: '/slots/wukong/demo', serverGameIds: ['wukong-journey-v1'], shellBackdrop: 'theme',
   },
@@ -76,10 +80,6 @@ export const SLOT_ROUTE_METADATA = [
   {
     id: 'nordic-legends', title: 'Nordic Legends', shortTitle: 'Nordic Legends',
     playPath: '/slots/nordic-legends', demoPath: '/slots/nordic-legends/demo', serverGameIds: ['nordic-legends-v1'], shellBackdrop: 'theme',
-  },
-  {
-    id: 'desert-treasures', title: 'Desert Treasures', shortTitle: 'Desert Treasures',
-    playPath: '/slots/desert-treasures', demoPath: '/slots/desert-treasures/demo', serverGameIds: ['desert-treasures-v1'], shellBackdrop: 'theme',
   },
   {
     id: 'robot-revolution', title: 'Sunstone Eclipse', shortTitle: 'Sunstone Eclipse',

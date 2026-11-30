@@ -1,9 +1,10 @@
-# DesertTreasures slot client
+# Desert Treasures retired client archive
 
-Standalone browser-owned presentation package for the DesertTreasures slot game.
+Desert Treasures is retired. This unreferenced source and media remain on disk
+because automatic approval review blocked their physical deletion. The client
+is absent from workspace builds, release frontends, routes and the catalogue.
+Do not publish or restore this archive as a playable game.
 
-This package owns its manifest, catalogue metadata, symbols, cabinet
-configuration, styles, audio contract and in-game media. Authentication,
-wallet settlement, Firebase hosting and the shared Fortune Forge navbar remain
-host responsibilities.
-
+The retained backend-only release preserves historical reports and exact paid
+operation recovery. New cash wagers are rejected; already earned bonus banks
+remain subject to the original server validation and settlement flow.

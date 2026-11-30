@@ -3,8 +3,13 @@ import { embeddedSlotSmokeInventory, gameSmokeRoutes, slotSmokeInventory } from 
 const baseUrl = normalizeBaseUrl(process.env.FORTUNE_FORGE_URL ?? process.argv[2] ?? 'https://fortuneforgegame.web.app')
 
 if (gameSmokeRoutes.length !== 45) throw new Error(`Smoke inventory must contain 45 games, found ${gameSmokeRoutes.length}.`)
-const slotGameIds = [...slotSmokeInventory.map(([, gameId]) => gameId), 'empty-slots-v1']
-if (slotGameIds.length !== 20) throw new Error(`Smoke inventory must contain 20 playable slot contracts, found ${slotGameIds.length}.`)
+const slotContracts = [
+  ...slotSmokeInventory.map(([, gameId, statePath]) => ({ gameId,
+    statePath: statePath ?? `/api/slots/state?gameId=${encodeURIComponent(gameId)}` })),
+  ...embeddedSlotSmokeInventory.map(({ gameId }) => ({ gameId,
+    statePath: `/api/slots/state?gameId=${encodeURIComponent(gameId)}` })),
+]
+if (slotContracts.length !== 20) throw new Error(`Smoke inventory must contain 20 playable slot contracts, found ${slotContracts.length}.`)
 
 console.log(`Fortune Forge production smoke: ${baseUrl}`)
 
@@ -16,8 +21,8 @@ for (const route of ['/home', ...gameSmokeRoutes]) {
 }
 console.log(`✓ Home and ${gameSmokeRoutes.length} game routes returned the application shell (${embeddedSlotSmokeInventory.length} embedded Jade Dragon package)`)
 
-for (const gameId of slotGameIds) {
-  const state = await request(`${baseUrl}/api/slots/state?gameId=${encodeURIComponent(gameId)}`)
+for (const { gameId, statePath } of slotContracts) {
+  const state = await request(`${baseUrl}${statePath}`)
   assert(state.status === 401, `${gameId} unauthenticated slot state returned ${state.status}`)
 }
 
@@ -31,7 +36,7 @@ const practice = await request(`${baseUrl}/api/slots/state?gameId=empty-slots-v1
 })
 assert(practice.status === 404, `production practice request returned ${practice.status}`)
 
-console.log(`✓ production smoke passed: ${gameSmokeRoutes.length} game routes, ${slotGameIds.length} authenticated slot contracts, and no public demo API`)
+console.log(`✓ production smoke passed: ${gameSmokeRoutes.length} game routes, ${slotContracts.length} authenticated slot contracts, and no public demo API`)
 
 async function request(url, init, attempt = 1) {
   const response = await fetch(url, { ...init, signal: AbortSignal.timeout(20_000) })

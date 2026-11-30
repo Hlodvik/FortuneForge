@@ -1,5 +1,11 @@
 using FortuneForge.Games.Abstractions.Analytics;
+using FortuneForge.Games.CipherProtocol.Server;
 using FortuneForge.Server.Activity;
+using FortuneForge.Server.GameReports;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Xunit;
 
 namespace FortuneForge.Server.Tests.Activity;
@@ -32,6 +38,42 @@ public sealed class GameAnalyticsTests
                      value with { StartedAtUtc = Now.AddSeconds(1) }, value with { SourceDocumentId = "" } })
             Assert.Throws<ArgumentException>(() => GameAnalyticsOutbox.Create(invalid));
         Assert.NotNull(GameAnalyticsOutbox.Create(value with { WagerCents = null, PayoutCents = null, StartedAtUtc = null }));
+    }
+
+    [Fact]
+    public void Release_registration_preserves_legacy_outboxes_and_rejects_unknown_canonical_ids()
+    {
+        foreach (var id in GameAnalyticsOutbox.GameIds)
+        {
+            var value = Settlement(game: id);
+            var legacy = GameAnalyticsOutbox.Create(value)!;
+            var registered = GameAnalyticsCatalog.Create(value)!;
+            Assert.Equal(legacy.Id, registered.Id);
+            Assert.Equal(legacy.Fields, registered.Fields);
+        }
+        var added = Settlement(game: CipherProtocolAnalytics.CanonicalGameId);
+        Assert.DoesNotContain(added.GameId, GameAnalyticsOutbox.GameIds);
+        Assert.Throws<ArgumentException>(() => GameAnalyticsOutbox.Create(added));
+        Assert.NotNull(GameAnalyticsCatalog.Create(added));
+        Assert.DoesNotContain("asteroids", GameAnalyticsCatalog.GameIds);
+        Assert.DoesNotContain("flappy", GameAnalyticsCatalog.GameIds);
+        Assert.DoesNotContain("snake", GameAnalyticsCatalog.GameIds);
+        Assert.DoesNotContain("horse-flight", GameAnalyticsCatalog.GameIds);
+        Assert.Throws<ArgumentException>(() => GameAnalyticsCatalog.Create(added with { GameId = "unregistered-slot" }));
+        Assert.Throws<ArgumentException>(() => GameAnalyticsCatalog.Create(added with { Mode = "invented" }));
+    }
+
+    [Fact]
+    public async Task Presence_accepts_registered_identity_but_preserves_origin_security_and_unknown_rejection()
+    {
+        using var services = new ServiceCollection().AddSingleton<IOptions<GameReportsOptions>>(
+            Options.Create(new GameReportsOptions())).BuildServiceProvider();
+        var controller = new GamePresenceController(services)
+        { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
+        Assert.IsType<BadRequestObjectResult>(await controller.Update(new("unregistered-slot", "session-one", true), default));
+        var protectedWrite = Assert.IsType<ObjectResult>(await controller.Update(
+            new(CipherProtocolAnalytics.CanonicalGameId, "session-one", true), default));
+        Assert.Equal(403, protectedWrite.StatusCode);
     }
 
     [Theory]

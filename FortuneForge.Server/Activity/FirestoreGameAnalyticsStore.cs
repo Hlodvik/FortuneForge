@@ -26,7 +26,7 @@ internal sealed class FirestoreGameAnalyticsStore(FirestoreDb database, TimeProv
 
     internal Task WriteOutboxAsync(GameAnalyticsSettlement value, CancellationToken ct)
     {
-        var document = GameAnalyticsOutbox.Create(value);
+        var document = GameAnalyticsCatalog.Create(value);
         return document is null ? Task.CompletedTask : database.Collection(GameAnalyticsOutbox.CollectionName).Document(document.Id).SetAsync(document.Fields, cancellationToken: ct);
     }
 
@@ -45,7 +45,7 @@ internal sealed class FirestoreGameAnalyticsStore(FirestoreDb database, TimeProv
             if (!document.Exists || !document.TryGetValue<bool>("pending", out var pending) || !pending) return;
             GameAnalyticsSettlement settlement;
             GameAnalyticsOutboxDocument? canonical;
-            try { settlement = ReadSettlement(document); canonical = GameAnalyticsOutbox.Create(settlement); }
+            try { settlement = ReadSettlement(document); canonical = GameAnalyticsCatalog.Create(settlement); }
             catch (Exception error) when (error is ArgumentException or InvalidOperationException or KeyNotFoundException)
             {
                 tx.Update(reference, new Dictionary<string, object> { ["pending"] = false, ["projectionError"] = "invalid-source-contract", ["reviewRequired"] = true });
@@ -140,7 +140,7 @@ internal sealed class FirestoreGameAnalyticsStore(FirestoreDb database, TimeProv
         var totals = data.Exists && data.TryGetValue<Dictionary<string, object>>("totals", out var saved) ? Metrics(saved) : new();
         var games = data.Exists && data.TryGetValue<Dictionary<string, object>>("games", out var savedGames) ? savedGames : [];
         return new(selection, now, metadataTask.Result.Exists ? metadataTask.Result.GetValue<Timestamp>("startedAt").ToDateTime() : null,
-            totals, GameAnalyticsOutbox.GameIds.Order(StringComparer.Ordinal).Select(id => new GameAnalyticsGame(id,
+            totals, GameAnalyticsCatalog.GameIds.Order(StringComparer.Ordinal).Select(id => new GameAnalyticsGame(id,
                 games.TryGetValue(id, out var value) && value is Dictionary<string, object> map ? Metrics(map) : new(),
                 countTask.Result.Games.TryGetValue(id, out var active) ? active : 0)).ToArray(), countTask.Result.Games.Values.Sum(),
             ["UTC periods: weeks start Monday. Totals cover tracked completed rounds; legacy history is not silently backfilled.",
@@ -163,7 +163,7 @@ internal sealed class FirestoreGameAnalyticsStore(FirestoreDb database, TimeProv
         try
         {
             if (presenceSnapshot is { } cached && now >= cached.AsOfUtc && now - cached.AsOfUtc < TimeSpan.FromSeconds(10)) return cached;
-            var counts = await Task.WhenAll(GameAnalyticsOutbox.GameIds.Select(async game => new KeyValuePair<string, long>(game,
+            var counts = await Task.WhenAll(GameAnalyticsCatalog.GameIds.Select(async game => new KeyValuePair<string, long>(game,
                 (await database.Collection(Presence).WhereEqualTo("gameId", game).WhereGreaterThan("expiresAt", Timestamp.FromDateTime(now)).Count().GetSnapshotAsync(ct)).Count ?? 0)));
             presenceSnapshot = new(now, counts.ToDictionary(item => item.Key, item => item.Value));
             return presenceSnapshot;
@@ -256,7 +256,7 @@ internal sealed class FirestoreGameAnalyticsStore(FirestoreDb database, TimeProv
             var separator = key.IndexOf('|');
             if (separator != 8 || milliseconds <= 0) continue;
             var gameId = key[(separator + 1)..];
-            if (!GameAnalyticsOutbox.GameIds.Contains(gameId) || !DateTime.TryParseExact(key[..separator], "yyyyMMdd", CultureInfo.InvariantCulture,
+            if (!GameAnalyticsCatalog.GameIds.Contains(gameId) || !DateTime.TryParseExact(key[..separator], "yyyyMMdd", CultureInfo.InvariantCulture,
                     DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var day)) continue;
             var increments = new Dictionary<string, object> { ["observedActiveMilliseconds"] = FieldValue.Increment(milliseconds) };
             foreach (var period in GameAnalyticsPeriods.At(day))

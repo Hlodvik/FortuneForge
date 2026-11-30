@@ -28,6 +28,7 @@ const nonSlotRoutes: Readonly<Record<string, string>> = {
 }
 
 type ArtworkMetadata = {
+  retired?: boolean
   id: string
   file: string
   width: number
@@ -40,7 +41,7 @@ const selectedMetadata = ['non-slots', 'slots'].flatMap(group => {
   return readdirSync(directory).filter(file => file.endsWith('.artwork.json')).map(file => ({
     directory,
     metadata: JSON.parse(readFileSync(new URL(file, directory), 'utf8')) as ArtworkMetadata,
-  }))
+  })).filter(({ metadata }) => metadata.retired !== true)
 })
 
 describe('landing and home catalogue presentation art', () => {
@@ -115,7 +116,7 @@ describe('landing and home catalogue presentation art', () => {
     for (const route of [undefined, null, '', '/', 'toString', '__proto__', 'constructor', '/games/not-listed', '/slots/not-listed/demo', '/games/horse-flight', '/games/asteroids', '/games/flappy', '/games/snake']) {
       expect(getCataloguePresentationArt(route)).toBeUndefined()
     }
-    for (const route of ['/slots/jungle-jackpot', '/slots/jungle-jackpot/demo']) {
+    for (const route of ['/slots/jungle-jackpot', '/slots/jungle-jackpot/demo', '/slots/desert-treasures', '/slots/desert-treasures/demo']) {
       expect(getCataloguePresentationArt(route), route).toBeUndefined()
     }
     expect(getCataloguePresentationArt('/slots/jade-dragon')).toBeDefined()

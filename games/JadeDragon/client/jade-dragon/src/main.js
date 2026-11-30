@@ -14,7 +14,7 @@ const money = cents => zar.format(cents / 100);
 const audio=new GameAudio(),reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,reduced?80:ms));
 const number=new Intl.NumberFormat('en-ZA');
-let state=null,rules=null,balance=0,bet=20,busy=false,auto=false,ready=false,uncertain=false,win=0,timer,featureTotal=0,modal=false,instantRequested=false,skipCountdown=null;
+let state=null,rules=null,balance=0,bet=20,busy=false,auto=false,ready=false,uncertain=false,recovering=false,win=0,timer,featureTotal=0,modal=false,instantRequested=false,skipCountdown=null;
 let cascadeMultiplier = null;
 let roundIsFree = false;
 let pointValueInCents = 25;
@@ -35,7 +35,7 @@ function update(){
  const cascade=rules?.cascadeRules;
  const inFreeFeature=free||(Boolean(cascade)&&busy&&roundIsFree);
  $('#balance').textContent=money(balance);$('#bet').textContent=money(points*pointValueInCents);$('#last-win').textContent=money(win);
- $('#spin').disabled=!ready||modal||auto||uncertain;$('#spin-label').textContent=busy?'REVEAL':free?'FREE SPIN':'SPIN';$('#spin').setAttribute('aria-label',busy?'Show current spin result instantly':'Spin reels');$('#spin').setAttribute('aria-busy',String(busy));
+ $('#spin').disabled=!ready||modal||auto||recovering;$('#spin-label').textContent=recovering?'CHECKING':uncertain?'RECOVER':busy?'REVEAL':free?'FREE SPIN':'SPIN';$('#spin').classList.toggle('spin-recovery',uncertain||recovering);$('#spin').setAttribute('aria-label',recovering?'Recovering saved spin':uncertain?'Recover saved spin':busy?'Show current spin result instantly':'Spin reels');$('#spin').setAttribute('aria-busy',String(busy||recovering));
  for(const id of ['#bet-minus','#bet-plus'])$(id).disabled=!ready||busy||free||auto||uncertain;
  $('#bet-minus').disabled||=bet===BET_POINTS[0];$('#bet-plus').disabled||=bet===BET_POINTS.at(-1);
  $('#auto').disabled=!ready||uncertain;$('#auto-label').textContent=auto?'STOP AUTO':'AUTO';$('#auto').setAttribute('aria-pressed',String(auto));$('#auto').classList.toggle('active',auto);
@@ -72,19 +72,36 @@ function renderMultiplierLadder(multipliers) {
 }
 function showFree(){if(!state?.freeSpinsRemaining)return;$('#free-popup-count').textContent=state.freeSpinsRemaining;$('#free-popup-title').textContent='FREE GAMES';$('#free-popup-caption').textContent='REMAINING';$('#free-games-popup').hidden=busy;}
 function stop(){auto=false;clearTimeout(timer);update();}
+function applySession(data){
+ state=data.state;balance=data.balanceCents;rules=data.rules;
+ pointValueInCents=rules.wagering?.pointValueInCents??pointValueInCents;
+ renderRules();
+}
 async function init(){
  try{
   const data=await callHost('init');
-  state=data.state;balance=data.balanceCents;rules=data.rules;
-  pointValueInCents=rules.wagering?.pointValueInCents??pointValueInCents;
+  applySession(data);
   if(rules.cascadeRules&&renderer&&!state.freeSpinsRemaining){
    const ids=CASCADE_SYMBOL_IDS;
    renderer.setGrid(Array.from({length:5},(_,reel)=>Array.from({length:4},(_,row)=>ids[(reel*3+row)%ids.length])));
   }
-  renderRules();ready=Boolean(renderer);$('#loading').hidden=true;
+  ready=Boolean(renderer);$('#loading').hidden=true;
   if (ready) $('#message').textContent = '';
   update();
- }catch(error){$('#loading p').textContent=error.message;$('#message').textContent=error.message;}
+ }catch(error){
+  ready=Boolean(renderer);uncertain=true;$('#loading').hidden=ready;
+  $('#loading p').textContent=error.message;$('#message').textContent=error.message+' Press Recover to reconnect to the game service.';update();
+ }
+}
+async function recover(){
+ if(!ready||busy||recovering||modal||!uncertain)return;
+ recovering=true;stop();update();$('#message').textContent='Recovering the saved spin and confirmed balance…';
+ try{
+  const data=await callHost('init');
+  applySession(data);uncertain=false;
+  $('#message').textContent='Connection restored. The confirmed balance is up to date. Press Spin when you are ready.';
+ }catch(error){$('#message').textContent=error.message+' Press Recover to retry the saved operation.';}
+ finally{recovering=false;update();}
 }
 async function arrival(mode,count){const overlay=$('#bonus-arrival');overlay.dataset.theme=mode==='dragon'?'wrath':mode==='pearl'?'moon':'garden';$('#arrival-name').textContent=mode==='dragon'?'Dragon’s Awakening':'Free Games';$('#arrival-spins').textContent=`${count} FREE GAMES`;overlay.hidden=false;$('#free-games-popup').hidden=true;audio.special();try{await art.start(mode);await wait(1400);}catch{await wait(300);}finally{art.stop();overlay.hidden=true;}}
 async function playCascade(result, previousFeatureTotal, payoutPointValueInCents) {
@@ -154,7 +171,7 @@ async function spin(boost=false, manual=false){
   }
  }catch(error){
   renderer.finishSpin();renderer.finishCascade();stop();uncertain=true;
-  $('#message').textContent=error.message+' Reload to recover the server balance; this request will not be repeated automatically.';
+  $('#message').textContent=error.message+' Press Recover to check the saved spin and server balance. No new spin starts automatically.';
  }finally{
   busy=false;update();
   if(auto&&!document.hidden&&!uncertain)timer=setTimeout(()=>spin(),win?900:500);
@@ -209,7 +226,7 @@ function renderRules() {
   paytableRow(symbol.id, symbol.payouts.map(amount => amount > 0 ? amount + '×' : '—')),
  ));
 }
-$('#spin').onclick=event=>{if(busy||event.detail>1){finishCurrentSpin();return;}spin(false,true);};
+$('#spin').onclick=event=>{if(uncertain){void recover();return;}if(busy||event.detail>1){finishCurrentSpin();return;}spin(false,true);};
 $('#boost').onclick=()=>spin(true);
 $('#auto').onclick=()=>{audio.button();if(auto)stop();else{auto=true;update();if(!busy)spin();}};
 for(const [id,delta] of [['#bet-minus',-1],['#bet-plus',1]])$(id).onclick=()=>{if(busy||auto||state?.freeSpinsRemaining||uncertain)return;audio.button();bet=BET_POINTS[Math.max(0,Math.min(BET_POINTS.length-1,BET_POINTS.indexOf(bet)+delta))];update();};

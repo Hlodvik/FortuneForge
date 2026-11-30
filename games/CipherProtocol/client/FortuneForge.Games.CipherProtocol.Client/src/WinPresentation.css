@@ -1,0 +1,22 @@
+@font-face{font-family:'Nightwire Win';src:url('./assets/fonts/bangers/Bangers-Regular.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+.cp-way-label strong,.cp-big-win-amount,.cp-total-win-amount{font-family:'Nightwire Win',Impact,'Arial Black',sans-serif;font-weight:400;font-style:normal;font-synthesis:none;letter-spacing:.01em;font-variant-numeric:lining-nums tabular-nums}
+.cp-win-presentation{position:absolute;inset:0;z-index:14;pointer-events:none;container-type:size}
+.cp-way-label{position:absolute;display:grid;justify-items:center;gap:2px;white-space:nowrap;color:var(--cp-way-color);opacity:0;transform:translate(-50%,-50%);animation:cp-way-throw var(--cp-way-life) linear var(--cp-way-delay) both;text-shadow:2px 3px 0 #031017,-1px -1px 0 #031017;filter:drop-shadow(0 2px 2px #0008)}
+.cp-way-label strong{font-size:clamp(18px,8.8cqw,67px);line-height:1;-webkit-text-stroke:1px #09202b;paint-order:stroke fill}
+.cp-way-label span{font:900 clamp(8px,2.6cqw,20px)/1.2 monospace;letter-spacing:.04em}
+@keyframes cp-way-throw{0%{opacity:0;transform:translate(calc(-50% + var(--cp-way-offset)),-50%) scale(.5)}5%{opacity:1}9%{transform:translate(calc(-50% + var(--cp-way-offset)),-50%) scale(1.22)}20%{transform:translate(calc(-50% + var(--cp-way-offset)),-50%) scale(1)}50%{transform:translate(calc(-50% + var(--cp-way-offset)),-145%) rotate(-3deg)}78%{opacity:1}97%{opacity:0;transform:translate(calc(-50% + var(--cp-way-offset)),120%) rotate(6deg)}100%{opacity:0}}
+.cp-big-win{position:absolute;inset:23% -3% -1%;display:grid;place-items:center;overflow:hidden;background:#041017c9;pointer-events:auto;isolation:isolate;animation:cp-win-shade .25s both}
+.cp-big-win-rays{position:absolute;inset:-60%;background:repeating-conic-gradient(from -15deg,transparent 0deg 17deg,#efbe5426 17deg 20deg,transparent 20deg 40deg);mask-image:radial-gradient(ellipse,#000 10%,transparent 62%);animation:cp-win-rays 18s linear infinite;z-index:-1}
+.cipher-protocol .cp-big-win-panel{display:grid;justify-items:center;gap:clamp(8px,2cqh,22px);width:100%;padding:8% 2%;border:0;background:transparent;color:#ffe194;text-shadow:3px 4px 0 #071018;cursor:pointer;opacity:1}
+.cp-big-win-title{font:900 clamp(24px,9cqw,98px)/1 'Arial Black',Arial,sans-serif;font-style:italic;letter-spacing:-.04em;-webkit-text-stroke:clamp(1px,.4cqw,4px) #071018;paint-order:stroke fill;filter:drop-shadow(3px 4px 0 #b36d24);animation:cp-win-tier .42s cubic-bezier(.2,.9,.25,1.3) both}
+.cp-big-win-amount{font-size:clamp(24px,8.2cqw,90px);line-height:1.1;color:#fff6d4;-webkit-text-stroke:clamp(1px,.3cqw,3px) #071018;paint-order:stroke fill}
+.cp-big-win-hint{font:700 clamp(8px,1.8cqw,14px)/1.3 monospace;letter-spacing:.12em;color:#bed6d1;text-shadow:1px 2px #000}
+.cp-big-win--mega .cp-big-win-title{color:#9df3ed;filter:drop-shadow(3px 4px 0 #286476)}
+.cp-big-win--epic .cp-big-win-title{color:#e4b7ff;filter:drop-shadow(3px 4px 0 #6c408d)}
+.cp-big-win--max .cp-big-win-title{color:#ffd567;filter:drop-shadow(3px 4px 0 #bc5030)}
+@keyframes cp-win-tier{from{opacity:0;transform:scale(.5) rotate(-5deg)}to{opacity:1;transform:scale(1) rotate(-3deg)}}
+@keyframes cp-win-shade{from{opacity:0}to{opacity:1}}
+@keyframes cp-win-rays{to{transform:rotate(360deg)}}
+.cp-big-win--exiting{animation:cp-win-exit .95s ease both;pointer-events:none}.cp-big-win--exiting .cp-big-win-amount{animation:cp-win-exit .38s ease both}@keyframes cp-win-exit{to{opacity:0}}
+.cp-win-presentation--reduced .cp-way-label{animation:none;opacity:0}.cp-win-presentation--reduced .cp-big-win,.cp-win-presentation--reduced .cp-big-win-title,.cp-win-presentation--reduced .cp-big-win-rays{animation:none}
+.cipher-protocol .cp-total-win{text-align:center;border-color:#b49a58;box-shadow:7px 9px #000,0 0 60px #36b9b32b}.cipher-protocol .cp-total-win h2{font-style:italic;color:#ffda79;letter-spacing:-.04em;font-size:clamp(30px,8vw,60px);text-shadow:3px 4px #071018}.cp-total-win-amount{display:block;margin:26px 0 18px;color:#fff2c4;font-size:clamp(26px,7vw,62px);line-height:1.2;white-space:nowrap;text-shadow:3px 4px #071018}.cp-total-win-scrim--exiting{animation:cp-win-exit .4s ease both;pointer-events:none}

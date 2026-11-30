@@ -20,7 +20,7 @@ public sealed class GamePresenceController(IServiceProvider services) : Controll
     [EnableRateLimiting(RateLimitPolicies.SlotReads)]
     public async Task<IActionResult> Update(GamePresenceRequest request, CancellationToken ct)
     {
-        if (!GameAnalyticsOutbox.GameIds.Contains(request.GameId ?? "") || request.SessionId is null || request.SessionId.Length is < 8 or > 80 || request.SessionId.Any(character => !char.IsAsciiLetterOrDigit(character) && character != '-'))
+        if (!GameAnalyticsCatalog.GameIds.Contains(request.GameId ?? "") || request.SessionId is null || request.SessionId.Length is < 8 or > 80 || request.SessionId.Any(character => !char.IsAsciiLetterOrDigit(character) && character != '-'))
             return BadRequest(new { error = "Choose a valid game and tab session." });
         if (!GameReportRequestSecurity.AllowsWrite(Request, services.GetRequiredService<IOptions<GameReportsOptions>>().Value, "X-FortuneForge-Presence"))
             return StatusCode(403, new { error = "Send presence from the game page." });

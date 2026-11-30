@@ -52,7 +52,7 @@ for (const item of index.games) {
     ...((isArcane || isFifthSun) && { paylinePayouts: createPaylinePayoutMap(contract.paytable) }),
   })
 }
-if (engineFixtures.length !== 17) throw new Error('The engine export must contain every current classic descriptor')
+if (engineFixtures.length !== 16) throw new Error('The engine export must contain every current classic descriptor')
 if (!fixtureOnly) {
 const basePayouts = createPaylinePayoutMap(basePaytable)
 const output = fileURLToPath(new URL('../../packages/slot-game-runtime/src/contracts/engine-guide-contracts.json', import.meta.url))

@@ -8,9 +8,9 @@ import dropMergeImage from '../../assets/catalogue/non-slots/drop-merge-title-v1
 import candyCarnivalImage from '../../assets/catalogue/slots/candy-carnival-title-v2.webp'
 import phantomManorImage from '../../assets/catalogue/slots/phantom-manor-title-v2.webp'
 import nordicLegendsImage from '../../assets/catalogue/slots/nordic-legends-title-v2.webp'
-import desertTreasuresImage from '../../assets/catalogue/slots/desert-treasures-title-v2.webp'
 import sunstoneEclipseImage from '../../assets/catalogue/slots/sunstone-eclipse-title-v1.webp'
 import dragonHoardImage from '../../assets/catalogue/slots/midnight-vault-catalogue-title-768x384.webp'
+import cipherProtocolImage from '../../assets/catalogue/slots/cipher-protocol-title-v2.webp'
 import type { GameLoadingEntry } from './types'
 
 /** Selected catalogue artwork only; route integration belongs to the host. */
@@ -59,11 +59,6 @@ export const LOADING_PRESENTATIONS_C: readonly GameLoadingEntry[] = [
     image: nordicLegendsImage, background: '#0a1d2b', accent: '#80dfca',
   },
   {
-    id: 'desert-treasures', title: 'Desert Treasures',
-    routes: ['/slots/desert-treasures', '/slots/desert-treasures/demo'],
-    image: desertTreasuresImage, background: '#25170f', accent: '#ffd078',
-  },
-  {
     id: 'robot-revolution', title: 'Sunstone Eclipse',
     routes: ['/slots/sunstone-eclipse'],
     image: sunstoneEclipseImage, background: '#100f0a', accent: '#edc975',
@@ -74,5 +69,9 @@ export const LOADING_PRESENTATIONS_C: readonly GameLoadingEntry[] = [
     image: dragonHoardImage,
     imageSrcSet: `/assets/slots/midnight-vault/v1/presentation/midnight-vault-catalogue-title-384x192.webp 384w, ${dragonHoardImage} 768w, /assets/slots/midnight-vault/v1/presentation/midnight-vault-catalogue-title-1024x512.webp 1024w`,
     background: '#071422', accent: '#c8a66b',
+  },
+  {
+    id: 'cipher-protocol', title: 'Nightwire', routes: ['/slots/cipher-protocol'],
+    image: cipherProtocolImage, background: '#061016', accent: '#7af4ec',
   },
 ]

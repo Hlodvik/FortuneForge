@@ -3,7 +3,7 @@ import type { SlotSoundCue, SlotSoundSet } from './soundSets'
 export const THEMED_AUDIO_GAME_SLUGS = [
   'high-noon-fortune', 'gods-of-olympus', 'royal-draw',
   'robot-revolution', 'phantom-manor', 'ocean-odyssey', 'candy-carnival',
-  'desert-treasures', 'nordic-legends', 'rainbow-realm', 'arcane-archives',
+  'nordic-legends', 'rainbow-realm', 'arcane-archives',
   'reel-riches',
 ] as const
 

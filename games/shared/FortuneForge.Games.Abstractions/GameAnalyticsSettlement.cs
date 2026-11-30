@@ -36,10 +36,14 @@ public static class GameAnalyticsOutbox
         "crooked-road", "samurai-fortune", "candy-carnival", "phantom-manor", "nordic-legends", "desert-treasures", "robot-revolution", "dragon-hoard",
     };
 
-    public static GameAnalyticsOutboxDocument? Create(GameAnalyticsSettlement value)
+    public static GameAnalyticsOutboxDocument? Create(GameAnalyticsSettlement value) => Create(value, GameIds);
+
+    /// <summary>Accepts only the immutable canonical IDs registered by trusted release composition.</summary>
+    public static GameAnalyticsOutboxDocument? Create(GameAnalyticsSettlement value, IReadOnlySet<string> registeredCanonicalIds)
     {
+        ArgumentNullException.ThrowIfNull(registeredCanonicalIds);
         if (!value.IsHuman) return null;
-        if (!GameIds.Contains(value.GameId) || value.Mode is not ("paid" or "practice" or "free"))
+        if (!registeredCanonicalIds.Contains(value.GameId) || value.Mode is not ("paid" or "practice" or "free"))
             throw new ArgumentException("Analytics requires a canonical game and explicit paid, practice, or free mode.");
         if (string.IsNullOrWhiteSpace(value.RoundId) || value.RoundId.Length > 512 || string.IsNullOrWhiteSpace(value.UserId) || value.UserId.Length > 512)
             throw new ArgumentException("Analytics requires stable round and user identifiers.");

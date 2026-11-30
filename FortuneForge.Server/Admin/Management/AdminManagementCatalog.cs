@@ -53,9 +53,9 @@ internal static class AdminManagementCatalog
         new("candy-carnival", "Candy Carnival", "slots", "/slots/candy-carnival"),
         new("phantom-manor", "Phantom Manor", "slots", "/slots/phantom-manor"),
         new("nordic-legends", "Nordic Legends", "slots", "/slots/nordic-legends"),
-        new("desert-treasures", "Desert Treasures", "slots", "/slots/desert-treasures"),
         new("robot-revolution", "Sunstone Eclipse", "slots", "/slots/sunstone-eclipse"),
         new("dragon-hoard", "Dragon Hoard", "slots", "/slots/dragon-hoard"),
+        new("cipher-protocol", "Nightwire", "slots", "/slots/cipher-protocol"),
     ];
 
     public static AdminManagedGame Require(string id) => Games.FirstOrDefault(game => string.Equals(game.Id, id, StringComparison.Ordinal))

@@ -62,8 +62,8 @@ describe('package-owned Jade Dragon paid contract', () => {
     ]) expect(() => validateJadeOutcome({ ...outcome(), ...patch })).toThrow()
   })
 
-  it('recovers the same paid spin after reload only through a prepared-spin gateway', async () => {
-    const player = 'jade-recover-player'
+  it.each([429, 503])('recovers the same paid spin after HTTP %s only through a prepared-spin gateway', async status => {
+    const player = 'jade-recover-player-' + status
     let capability = true
     const posts: RequestInit[] = []
     vi.mocked(getCurrentAccount).mockResolvedValue({ userId: player, balances: { slotsCredits: 99.5 } } as Awaited<ReturnType<typeof getCurrentAccount>>)
@@ -73,7 +73,7 @@ describe('package-owned Jade Dragon paid contract', () => {
         headers: capability ? { 'X-FortuneForge-Prepared-Spin': '1' } : undefined,
       })
       posts.push(init!)
-      return posts.length === 1 ? Response.json({ code: 'retry-required' }, { status: 503 })
+      return posts.length === 1 ? Response.json({ code: 'retry-required' }, { status })
         : Response.json({ ...outcome(), wagerPoints: 2, isFreeSpin: false })
     })
     vi.stubGlobal('fetch', vi.fn(async () => Response.json({ gameId: 'empty-slots-v1', symbols: [] })))
@@ -81,7 +81,7 @@ describe('package-owned Jade Dragon paid contract', () => {
     try {
       const tab = createJadeGameApi(player, ports)
       await tab.loadSession()
-      await expect(tab.spin({ wagerPoints: 2, useFreeSpin: false, useSpecialBoost: false })).rejects.toMatchObject({ status: 503 })
+      await expect(tab.spin({ wagerPoints: 2, useFreeSpin: false, useSpecialBoost: false })).rejects.toMatchObject({ status })
       expect(new Headers(posts[0].headers).get('X-FortuneForge-Expected-Account')).toBe(player)
       expect(new Headers(posts[0].headers).get('Idempotency-Key')).toMatch(/^[A-Za-z0-9_-]{16,128}$/)
       capability = false
@@ -95,6 +95,34 @@ describe('package-owned Jade Dragon paid contract', () => {
       vi.mocked(fetchWithAccountSession).mockReset()
       vi.mocked(getCurrentAccount).mockReset()
       vi.unstubAllGlobals()
+    }
+  })
+
+  it('does not recover an operation after the authenticated account changes', async () => {
+    const player = 'jade-account-change-player'
+    let changed = false
+    const posts: RequestInit[] = []
+    getCurrentAccount.mockImplementation(async () => ({ userId: changed ? 'another-player' : player, balances: { slotsCredits: 99.5 } }))
+    fetchWithAccountSession.mockImplementation(async (path, init) => {
+      if (path.endsWith('/presentation')) return Response.json({ gameId: 'empty-slots-v1', symbols: [] })
+      if (init?.method === 'GET') return Response.json(outcome(), { headers: { 'X-FortuneForge-Prepared-Spin': '1' } })
+      posts.push(init!)
+      return posts.length === 1 ? Response.json({ code: 'retry-required' }, { status: 503 })
+        : Response.json({ ...outcome(), wagerPoints: 2, isFreeSpin: false })
+    })
+    try {
+      const tab = createJadeGameApi(player, ports)
+      await tab.loadSession()
+      await expect(tab.spin({ wagerPoints: 2, useFreeSpin: false, useSpecialBoost: false })).rejects.toMatchObject({ status: 503 })
+      changed = true
+      await expect(tab.loadSession()).rejects.toThrow('Game state could not be loaded')
+      expect(posts).toHaveLength(1)
+      changed = false
+      await tab.loadSession()
+      expect(posts).toHaveLength(2)
+      expect(posts[1]).toEqual(posts[0])
+    } finally {
+      fetchWithAccountSession.mockReset(); getCurrentAccount.mockReset()
     }
   })
 })

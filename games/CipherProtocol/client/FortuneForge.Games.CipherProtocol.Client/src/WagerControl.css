@@ -1,0 +1,16 @@
+.cp-wager{position:relative;width:100%;max-width:174px;z-index:2}
+.cp-wager-stepper{display:grid;grid-template-columns:30px minmax(0,1fr) 30px;height:38px;border:1px solid #6d8588;border-radius:4px;background:#061219;box-shadow:0 2px 0 #02080c;overflow:hidden}
+.cp-wager-stepper>button{min-width:0;padding:0;border:0;border-radius:0;color:#e9ece1;background:linear-gradient(#20383f,#0c1d24);display:flex;align-items:center;justify-content:center}
+.cp-wager-stepper>button:hover:not(:disabled){background:#2a454b;color:#ffdb88}
+.cipher-protocol .cp-wager-stepper>button:focus-visible{outline:2px solid #8ee5dc;outline-offset:-3px;z-index:1}
+.cp-wager-stepper>.cp-wager-value{gap:3px;padding:0 3px;border-inline:1px solid #4d666b;background:#08181e}
+.cp-wager-value strong{font:700 clamp(11px,1vw,15px)/1 monospace;white-space:nowrap}
+.cp-wager-step svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.cp-wager-chevron{width:11px;height:11px;flex:none;fill:none;stroke:#a9c7c6;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cp-wager-value[aria-expanded=true] .cp-wager-chevron{transform:rotate(180deg)}
+.cp-wager-menu{position:absolute;bottom:calc(100% + 10px);left:0;width:max(100%,154px);padding:5px;border:1px solid #b99b58;border-radius:4px;background:#091a22;box-shadow:3px 5px 0 #02090dcc,0 8px 22px #0008;z-index:30}
+.cipher-protocol .cp-wager-menu>button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:36px;padding:7px 11px;border:0;border-left:3px solid transparent;background:transparent;color:#d7e5e3;text-align:left;font:700 14px/1.2 monospace}
+.cp-wager-menu>button[aria-selected=true]{border-left-color:#f5c66f;background:#233d42;color:#ffdb8c}
+.cipher-protocol .cp-wager-menu>button:hover,.cipher-protocol .cp-wager-menu>button:focus-visible{outline:0;background:#2c484e;color:#fff1ca}
+.cp-wager-menu>button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:520px){.cp-wager{max-width:none}.cp-wager-stepper{height:42px;grid-template-columns:32px minmax(0,1fr) 32px}.cp-wager-value strong{font-size:13px}}

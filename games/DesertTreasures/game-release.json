@@ -1,10 +1,7 @@
 {
   "id": "desert-treasures",
-  "frontend": {
-    "directory": "client/FortuneForge.Games.DesertTreasures.Client",
-    "entry": "src/manifest.ts",
-    "manifestExport": "DESERT_TREASURES_SLOT_GAME"
-  },
+  "runtimeGameId": "desert-treasures-v1",
+  "retired": true,
   "backend": {
     "kind": "packaged-game"
   }

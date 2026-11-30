@@ -1,8 +1,12 @@
 using FortuneForge.Games.Abstractions.Analytics;
+using FortuneForge.Games.CipherProtocol.Server;
 using FortuneForge.Server.Activity;
+using FortuneForge.Server.Admin.Operations;
+using FortuneForge.Server.RoundAudit;
 using FortuneForge.Server.Tests.Blackjack.Table;
 using FortuneForge.Server.Tests.Catalog;
 using Google.Cloud.Firestore;
+using Microsoft.Extensions.Options;
 using Xunit;
 
 namespace FortuneForge.Server.Tests.Activity;
@@ -14,6 +18,39 @@ public sealed class GameAnalyticsFirestoreTests(BlackjackTableFirestoreEmulatorF
     {
         internal DateTime Now = now;
         public override DateTimeOffset GetUtcNow() => new(Now);
+    }
+
+    [Fact]
+    public async Task Registered_slot_projects_once_and_forged_unknown_game_is_quarantined()
+    {
+        var db = Database(); var store = new FirestoreGameAnalyticsStore(db, new Clock(GameAnalyticsTests.Now));
+        var value = GameAnalyticsTests.Settlement(game: CipherProtocolAnalytics.CanonicalGameId, wager: 500, payout: 1250);
+        await store.WriteOutboxAsync(value, default);
+        Assert.Equal(1, await store.ProcessPendingAsync(100, default));
+        await store.WriteOutboxAsync(value, default); // Re-delivery cannot count another round.
+        Assert.Equal(1, await store.ProcessPendingAsync(100, default));
+        var report = await store.ReadAsync("alltime", null, "alice", default);
+        var game = Assert.Single(report.Games, item => item.GameId == value.GameId);
+        Assert.Equal(1, game.Metrics.HumanRounds);
+        Assert.Equal(1, game.Metrics.PaidRounds);
+        Assert.Equal(500, game.Metrics.WagerCents);
+        Assert.Equal(1250, game.Metrics.PayoutCents);
+
+        var forged = GameAnalyticsCatalog.Create(value with { RoundId = "forged-round" })!;
+        forged.Fields["gameId"] = "unregistered-slot";
+        var source = db.Collection(GameAnalyticsOutbox.CollectionName).Document(forged.Id);
+        await source.CreateAsync(forged.Fields);
+        Assert.Equal(1, await store.ProcessPendingAsync(100, default));
+        var rejected = await source.GetSnapshotAsync();
+        Assert.Equal("invalid-source-contract", rejected.GetValue<string>("projectionError"));
+        Assert.True(rejected.GetValue<bool>("reviewRequired"));
+        Assert.False(rejected.GetValue<bool>("pending"));
+        Assert.Equal(1, (await store.ReadAsync("alltime", null, null, default)).Totals.HumanRounds);
+        Assert.Single((await db.Collection("gameAnalyticsParticipations").GetSnapshotAsync()).Documents);
+        var audits = new FirestoreGameRoundAuditStore(db, Options.Create(new AdminOperationsOptions
+            { CursorSigningKey = "analytics-test-cursor-signing-key-over-32-characters" }));
+        Assert.Empty((await audits.ListAsync(value.GameId, null, 10, null, default)).Items);
+        await Assert.ThrowsAsync<AdminOperationsQueryException>(() => audits.ListAsync("unregistered-slot", null, 10, null, default));
     }
 
     [Fact]

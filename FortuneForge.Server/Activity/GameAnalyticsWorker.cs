@@ -25,7 +25,7 @@ internal sealed class GameAnalyticsSink(FirestoreGameAnalyticsStore store, ILogg
     private static void EnsurePractice(GameAnalyticsSettlement settlement)
     {
         if (settlement.Mode == "paid") throw new ArgumentException("Paid analytics must be written in the financial settlement transaction.");
-        _ = GameAnalyticsOutbox.Create(settlement);
+        _ = GameAnalyticsCatalog.Create(settlement);
     }
 }
 

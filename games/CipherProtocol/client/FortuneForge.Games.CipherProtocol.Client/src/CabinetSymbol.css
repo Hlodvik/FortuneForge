@@ -1,0 +1,18 @@
+.cp-symbol-art,.cp-way-stack,.cp-way-copy{display:block;position:absolute;inset:0;container-type:size;pointer-events:none}
+.cp-way-copy{transform:translate(var(--cp-copy-x),var(--cp-copy-y)) scale(.9);animation:cp-ways-split var(--cp-ways-split-duration,450ms) cubic-bezier(.18,.72,.25,1) both}
+.cp-cell--departed>.cp-symbol-art{opacity:0}
+.cp-board--winning .cp-cell:not(.cp-cell--winner)>.cp-symbol-art{opacity:.4666667;transition:opacity .18s linear}
+.cp-cell--winner{overflow:visible;z-index:4}
+.cp-cell--winner>.cp-symbol-art{animation:cp-prop-symbol-win 1s both;animation-delay:var(--cp-win-delay,0ms);transform-origin:center}
+.cp-cell--winner[data-symbol="A"]>.cp-symbol-art,.cp-cell--winner[data-symbol="K"]>.cp-symbol-art,.cp-cell--winner[data-symbol="Q"]>.cp-symbol-art{animation-name:cp-royal-symbol-win}
+.cp-cell--winner[data-symbol="J"]>.cp-symbol-art,.cp-cell--winner[data-symbol="TEN"]>.cp-symbol-art{animation-name:cp-low-symbol-win}
+.cp-cell--winner[data-symbol="CHARGE"]>.cp-symbol-art{animation-name:cp-bomb-symbol-win}
+.cp-cell--winner[data-symbol="RADIO"]>.cp-symbol-art{animation-name:cp-radio-symbol-win}
+.cp-cell--winner[data-symbol="CASH"]>.cp-symbol-art{animation-name:cp-cash-symbol-win}
+@keyframes cp-ways-split{from{transform:translate(0,0) scale(1)}to{transform:translate(var(--cp-copy-x),var(--cp-copy-y)) scale(.9)}}
+@keyframes cp-royal-symbol-win{0%,100%{transform:translateY(0) scale(1)}16.67%{transform:translateY(0) scale(.9)}36.67%{transform:translateY(-18%) scale(1.15)}46.67%{transform:translateY(11%) scale(.9)}73.33%{transform:translateY(-6.7%) scale(1.081)}}
+@keyframes cp-low-symbol-win{0%,100%{transform:translateY(0) scale(1)}16.67%{transform:translateY(0) scale(.9)}36.67%{transform:translateY(-18%) scale(1.15)}46.67%{transform:translateY(11%) scale(.8)}73.33%{transform:translateY(-6.7%) scale(1.081)}}
+@keyframes cp-bomb-symbol-win{0%,100%{transform:scale(1)}16.67%{transform:scale(.836)}30%{transform:scale(.998)}76.67%{transform:scale(1.108)}}
+@keyframes cp-radio-symbol-win{0%,100%{transform:translateY(0) scale(1) rotate(0)}16.67%{transform:translateY(15%) scale(.88)}23.33%{transform:translateY(8%) scale(.829)}33.33%{transform:translateY(-21%) scale(1.05) rotate(-4.67deg)}43.33%{transform:translateY(-9%) scale(1.134) rotate(3.24deg)}50%,70%{transform:translateY(0) scale(1.134) rotate(0)}86.67%{transform:scale(.97)}}
+@keyframes cp-cash-symbol-win{0%,100%{transform:translateY(0) scale(1,1)}16.67%{transform:translateY(0) scale(1,.923)}26.67%{transform:translateY(-7%) scale(.784,1.327)}36.67%{transform:translateY(4%) scale(1,1.043)}43.33%{transform:translateY(-9%) scale(.741,1.385)}46.67%{transform:translateY(3%) scale(1.259,.923)}56.67%{transform:translateY(-3%) scale(.898,1.063)}}
+@keyframes cp-prop-symbol-win{0%,100%{transform:scale(1)}18%{transform:scale(.96)}42%{transform:scale(1.08)}70%{transform:scale(1.02)}}

@@ -11,9 +11,11 @@ import { gameHostRuntimePlugin } from './build/gameHostRuntime.js'
 // chunks after a Hosting release. The content hash still changes per build.
 const buildAssetVersion = 'game-catalog-v1'
 const repositoryRoot = fileURLToPath(new URL('..', import.meta.url))
+const applicationRoot = fileURLToPath(new URL('.', import.meta.url))
 
 // https://vite.dev/config/
 export default defineConfig({
+  root: applicationRoot,
   plugins: [
     react(),
     gameHostRuntimePlugin(),
@@ -44,6 +46,7 @@ export default defineConfig({
           includeDependenciesRecursively: false,
           groups: [
             { name: 'react-runtime', test: /[/\\]node_modules[/\\](react|react-dom|scheduler)([/\\]|$)|\0rolldown\//, priority: 30 },
+            { name: 'vite-runtime', test: /\0vite\//, priority: 30 },
             { name: 'slot-client-core', test: /[/\\]packages[/\\]slot-client-core[/\\]/, priority: 20 },
             { name: 'slot-game-runtime', test: /[/\\]packages[/\\]slot-game-runtime[/\\]/, priority: 20 },
             { name: 'client-presentation', test: /[/\\]packages[/\\]client-presentation[/\\]/, priority: 20 },
@@ -66,6 +69,7 @@ export default defineConfig({
             { name: 'neon-nights', test: /[/\\]games[/\\]NeonNights[/\\]client[/\\]/, priority: 10 },
             { name: 'midnight-vault', test: /[/\\]games[/\\]MidnightVault[/\\]client[/\\]/, priority: 10 },
             { name: 'gold-foundry', test: /[/\\]games[/\\]GoldFoundry[/\\]client[/\\]/, priority: 10 },
+            { name: 'cipher-protocol', test: /[/\\]games[/\\]CipherProtocol[/\\]client[/\\]/, priority: 10 },
           ],
         },
         entryFileNames: `assets/[name]-${buildAssetVersion}-[hash].js`,

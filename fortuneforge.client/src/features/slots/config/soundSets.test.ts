@@ -5,7 +5,6 @@ import { describe, expect, it, vi } from 'vitest'
 import { ARCANE_ARCHIVES_SOUNDS } from '@fortuneforge/games-arcane-archives/sounds'
 import { CANDY_CARNIVAL_SOUNDS } from '@fortuneforge/games-candy-carnival/sounds'
 import { PHARAOHS_ASCENT_SOUNDS } from '@fortuneforge/games-pharaohs-ascent/sounds'
-import { DESERT_TREASURES_SOUNDS } from '@fortuneforge/games-desert-treasures/sounds'
 import { GODS_OF_OLYMPUS_SOUNDS } from '@fortuneforge/games-gods-of-olympus/sounds'
 import { GOLD_FOUNDRY_SOUNDS } from '@fortuneforge/games-gold-foundry/manifest'
 import { NORDIC_LEGENDS_SOUNDS } from '@fortuneforge/games-nordic-legends/sounds'
@@ -21,6 +20,7 @@ import { WUKONG_TREASURES_SOUNDS } from '@fortuneforge/games-wukong/sounds'
 import { DEFAULT_SLOT_SOUNDS, type SlotSoundCue, type SlotSoundCueId, type SlotSoundSet } from './soundSets'
 import { useSlotAudio } from '../hooks/useSlotAudio'
 import { loadAllSlotGameManifests } from '../../../games/slots/routeRegistry'
+import { isLegacySlotGameManifest } from '../../../games/slots/shared/slotGameManifest'
 import { createThemedSlotAudio } from './themedSlotAudio'
 
 const requiredCue = (sounds: SlotSoundSet, id: SlotSoundCueId): SlotSoundCue => {
@@ -151,18 +151,18 @@ describe('catalogue audio provenance and allocation', () => {
     'candy-carnival': CANDY_CARNIVAL_SOUNDS,
     'phantom-manor': PHANTOM_MANOR_SOUNDS,
     'nordic-legends': NORDIC_LEGENDS_SOUNDS,
-    'desert-treasures': DESERT_TREASURES_SOUNDS,
     'robot-revolution': ROBOT_REVOLUTION_SOUNDS,
   } satisfies Readonly<Record<string, SlotSoundSet>>
   const packageSoundSets = Object.values(packageSoundSetsByGameId)
   const allSoundSets: readonly SlotSoundSet[] = [DEFAULT_SLOT_SOUNDS, ...packageSoundSets]
   const foundryAmbienceSource = requiredCue(GOLD_FOUNDRY_SOUNDS, 'ambience').source
 
-  it('uses package-owned audio contracts for every standalone game', async () => {
-    const manifests = (await loadAllSlotGameManifests()).filter(game => !['neon-nights', 'dragon-hoard', 'high-noon-fortune'].includes(game.id))
-    expect(manifests).toHaveLength(16)
-    expect(packageSoundSets).toHaveLength(16)
-    expect(allSoundSets).toHaveLength(17)
+  it('uses package-owned audio contracts for every legacy audio descriptor', async () => {
+    const manifests = (await loadAllSlotGameManifests()).filter(isLegacySlotGameManifest)
+      .filter(game => !['neon-nights', 'dragon-hoard', 'high-noon-fortune'].includes(game.id))
+    expect(manifests).toHaveLength(15)
+    expect(packageSoundSets).toHaveLength(15)
+    expect(allSoundSets).toHaveLength(16)
     for (const game of manifests) {
       const sounds = game.experience.sounds
       expect(sounds).toBe(packageSoundSetsByGameId[game.id as keyof typeof packageSoundSetsByGameId])
@@ -189,7 +189,7 @@ describe('catalogue audio provenance and allocation', () => {
   }, 30_000)
 
   it('keeps the native Frontier client free of the retired HighNoon audio contract', async () => {
-    const frontier = (await loadAllSlotGameManifests()).find(game => game.id === 'high-noon-fortune')!
+    const frontier = (await loadAllSlotGameManifests()).filter(isLegacySlotGameManifest).find(game => game.id === 'high-noon-fortune')!
     expect(frontier.experience.sounds.id).toBe('frontier-fortune-sounds-v1')
     expect(frontier.experience.sounds.cues).toBeUndefined()
     expect(JSON.stringify(frontier.experience.sounds)).not.toContain('high-noon-fortune-audio')

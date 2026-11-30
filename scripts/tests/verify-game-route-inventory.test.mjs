@@ -22,7 +22,9 @@ test('all 45 routes cover 19 slot contracts and the embedded Jade Dragon package
   assert.doesNotThrow(() => verifyGameRouteInventory(current))
   assert.equal(gameSmokeRoutes.length, 45)
   assert.equal(slotSmokeInventory.length, 19)
-  assert.deepEqual(embeddedSlotSmokeInventory, [{ smokePath: '/slots/jade-dragon' }])
+  assert.deepEqual(embeddedSlotSmokeInventory, [{ smokePath: '/slots/jade-dragon', gameId: 'empty-slots-v1' }])
+  assert.deepEqual(slotSmokeInventory.find(([route]) => route === 'cipher-protocol'),
+    ['cipher-protocol', 'cipher-protocol-v1', '/api/games/cipher-protocol/state'])
   assert.equal(gameSmokeRoutes.filter(route => route === '/slots/jade-dragon').length, 1)
   assert.equal(gameSmokeRoutes.includes('/slots/jade-dragon/demo'), false)
   assert.equal(slotSmokeInventory.some(([route]) => route === 'jade-dragon'), false)
@@ -118,10 +120,10 @@ test('rejects missing generic contracts, embedded Jade dispatch and Jade catalog
   }), /does not declare server profile wukong-journey-v1/)
   assert.throws(() => verifyGameRouteInventory({
     ...current, slotRoutes: current.slotRoutes.replace("demoPath: '/slots/wukong/demo'", "demoPath: '/slots/unknown/demo'"),
-  }), /wukong\/demo is missing from the slot route registry/)
+  }), /wukong declares an unexpected practice route/)
   assert.throws(() => verifyGameRouteInventory({
     ...current, slotRoutes: current.slotRoutes.replace("playPath: '/slots/wukong'", "playPath: '/slots/unknown'"),
-  }), /must retain its playable route/)
+  }), /wukong is missing from the slot route registry/)
   assert.throws(() => verifyGameRouteInventory({
     ...current, slotRoutes: `${current.slotRoutes}\n{ playPath: '/slots/jade-dragon', demoPath: '/slots/jade-dragon/demo', serverGameIds: ['empty-slots-v1'] }`,
   }), /expected 19 playable slot route definitions, found 20/)

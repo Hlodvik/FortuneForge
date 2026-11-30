@@ -1,5 +1,9 @@
 {
   "host": {
+    "GameWorkers:cipher-protocol-v1:ForwardPublicRoutes": "true",
+    "GameWallet:Games:cipher-protocol-v1:AllowAccountBalanceRead": "true",
+    "GameWallet:Games:cipher-protocol-v1:AllowWagerReservations": "true",
+    "GameWallet:Games:cipher-protocol-v1:LegacySlotLedger": "false",
     "GameWorkers:2048:ForwardPublicRoutes": "true",
     "GameWallet:Games:andar-bahar:AllowAccountBalanceRead": "true",
     "GameWallet:Games:andar-bahar:LegacySlotLedger": "false",
@@ -170,6 +174,9 @@
     "Slots:CrookedRoadWorkerRoundsEnabled": "true"
   },
   "packages": {
+    "cipher-protocol-v1": {
+      "CipherProtocol:AllowNewPaidRounds": "false"
+    },
     "2048": {},
     "andar-bahar": {
       "Features:AndarBaharEnabled": "true"
@@ -199,7 +206,7 @@
       "Features:CrapsEnabled": "true"
     },
     "desert-treasures-v1": {
-      "DesertTreasures:AllowNewPaidRounds": "true"
+      "DesertTreasures:AllowNewPaidRounds": "false"
     },
     "dragon-hoard-v1": {
       "MidnightVault:AllowNewPaidRounds": "true"

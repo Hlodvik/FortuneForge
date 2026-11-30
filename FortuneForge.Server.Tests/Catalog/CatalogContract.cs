@@ -47,16 +47,16 @@ internal static class CatalogContract
         ("candy-carnival", "/slots/candy-carnival"),
         ("phantom-manor", "/slots/phantom-manor"),
         ("nordic-legends", "/slots/nordic-legends"),
-        ("desert-treasures", "/slots/desert-treasures"),
         ("robot-revolution", "/slots/sunstone-eclipse"),
         ("dragon-hoard", "/slots/dragon-hoard"),
+        ("cipher-protocol", "/slots/cipher-protocol"),
     }.OrderBy(game => game.Id, StringComparer.Ordinal).ToArray();
 
     internal static IReadOnlyList<string> DefaultHiddenIds { get; } = ["asteroids", "flappy", "horse-flight", "liars-dice", "snake"];
     internal static IReadOnlyList<string> UntrackedArcadeIds { get; } = ["asteroids", "flappy", "horse-flight", "snake"];
     // Retired catalogue entries remain in analytics so reports can still project
     // settlements written before a game was replaced or renamed.
-    internal static IReadOnlyList<string> HistoricalAnalyticsIds { get; } = ["jungle-jackpot", "samurai-fortune"];
+    internal static IReadOnlyList<string> HistoricalAnalyticsIds { get; } = ["desert-treasures", "jungle-jackpot", "samurai-fortune"];
     internal static IReadOnlyList<string> Ids { get; } = Entries.Select(game => game.Id).ToArray();
     internal static IReadOnlyList<string> DefaultVisibleIds { get; } = Ids.Except(DefaultHiddenIds, StringComparer.Ordinal).ToArray();
     internal static IReadOnlyList<string> AnalyticsIds { get; } = Ids.Except(UntrackedArcadeIds, StringComparer.Ordinal).ToArray();

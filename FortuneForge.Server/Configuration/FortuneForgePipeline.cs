@@ -9,6 +9,7 @@ using FortuneForge.Games.ArcaneArchives;
 using FortuneForge.Games.ArcaneArchives.Server;
 using FortuneForge.Games.CrookedRoad;
 using FortuneForge.Games.CrookedRoad.Server;
+using FortuneForge.Games.CipherProtocol.Server;
 using FortuneForge.Games.Hosting;
 using FortuneForge.Games.Mines.Server;
 using FortuneForge.Games.FreeSolitaire.Server;
@@ -79,6 +80,13 @@ public static class FortuneForgePipeline
         app.MapGameWalletBatchSettlement();
         app.MapGameManagedPlayerRoster();
         if (app.Environment.IsDevelopment()) app.MapFifthSunDemo();
+        var cipherProtocol = app.MapGroup(CipherProtocolRoutes.Prefix)
+            .WithMetadata(new GameWorkerPublicRoute(CipherProtocolPaidContract.GameId,
+                CipherProtocolRoutes.Prefix, CipherProtocolPaidContract.GameId));
+        cipherProtocol.MapGet("/state", SlotFeatureWorkerUnavailableAsync)
+            .RequireRateLimiting(RateLimitPolicies.SlotReads);
+        cipherProtocol.MapPost("/spins", SlotFeatureWorkerUnavailableAsync)
+            .RequireRateLimiting(RateLimitPolicies.SlotSpins);
         var arcaneFeatures = app.MapGroup(ArcaneFeatureEndpoints.RoutePrefix)
             .WithMetadata(new GameWorkerPublicRoute(ArcaneArchivesEngine.GameId, ArcaneFeatureEndpoints.RoutePrefix,
                 ArcaneFeatureEndpoints.AuditGameId))

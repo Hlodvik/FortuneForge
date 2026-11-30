@@ -22,7 +22,7 @@ internal sealed class FirestoreGameRoundAuditStore(FirestoreDb database, IOption
     public async Task<GameRoundAuditPage> ListAsync(string? gameId, string? status, int limit, string? cursor, CancellationToken ct)
     {
         if (limit is < 1 or > 100) throw new AdminOperationsQueryException("Choose a page size from 1 to 100.");
-        if (gameId is not null && !FortuneForge.Games.Abstractions.Analytics.GameAnalyticsOutbox.GameIds.Contains(gameId) &&
+        if (gameId is not null && !FortuneForge.Server.Activity.GameAnalyticsCatalog.GameIds.Contains(gameId) &&
             gameId is not ("asteroids" or "flappy" or "horse-flight"))
             throw new AdminOperationsQueryException("Choose a catalogue game.");
         if (status is not null && status is not ("passed" or "flagged" or "incomplete" or "pending"))

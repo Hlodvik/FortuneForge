@@ -80,7 +80,7 @@ public sealed class RiskEnforcementTests
     [Fact]
     public async Task Restricted_games_include_every_game_endpoint_without_blocking_history_or_other_games()
     {
-        foreach (var game in GameAnalyticsOutbox.GameIds.Where(game => !AcceptedGameActivityReader.SlotIds.Values.Contains(game)))
+        foreach (var game in GameAnalyticsCatalog.GameIds.Where(game => !AcceptedGameActivityReader.SlotIds.Values.Contains(game)))
         {
             var path = game == "solitaire" ? "/api/solitaire/matches" : game is "blackjack" or "three-card-poker" or "texas-holdem" ? $"/api/cards/{game}/table" : $"/api/games/{game}/rounds";
             var context = Context(path, "POST");

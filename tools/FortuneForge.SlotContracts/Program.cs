@@ -56,7 +56,7 @@ var routes = Regex.Matches(routesSource, routePattern).Select(match =>
 Require(routes.Length == 19 && routes.Select(route => route.Id).Distinct().Count() == 19 &&
     routes.Select(route => route.GameId).Distinct().Count() == 19, "Actual route registry must supply exactly 19 unique playable profiles.");
 var nativeRoutes = routes.Where(route => !SlotSpecialRoundProfiles.TryGet(route.GameId, out _)).ToArray();
-Require(nativeRoutes.Select(route => route.GameId).Order().SequenceEqual(new[] { "crooked-road-v1", "high-noon-fortune-v1" }),
+Require(nativeRoutes.Select(route => route.GameId).Order().SequenceEqual(new[] { "cipher-protocol-v1", "crooked-road-v1", "high-noon-fortune-v1" }),
     "Unexpected native-only guide ownership; review the full catalogue boundary.");
 Require(guideOnly, "Historical controller captures are retired; export package definition guides only.");
 routes = routes.Except(nativeRoutes).ToArray();

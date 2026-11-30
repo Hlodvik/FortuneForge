@@ -3,7 +3,6 @@
 import arcaneArchivesTitle from '../../assets/catalogue/slots/arcane-archives-title-v1.webp'
 import candyCarnivalTitle from '../../assets/catalogue/slots/candy-carnival-title-v2.webp'
 import pharaohsAscentTitle from '../../assets/catalogue/slots/pharaohs-ascent-title-v1.webp'
-import desertTreasuresTitle from '../../assets/catalogue/slots/desert-treasures-title-v2.webp'
 import godsOfOlympusTitle from '../../assets/catalogue/slots/gods-of-olympus-title-v2.webp'
 import frontierFortuneTitle from '../../assets/catalogue/slots/frontier-fortune-title.webp'
 import nordicLegendsTitle from '../../assets/catalogue/slots/nordic-legends-title-v2.webp'
@@ -20,6 +19,7 @@ import { GOLD_FOUNDRY_CATALOG } from './goldFoundry/catalog'
 import { MIDNIGHT_VAULT_CATALOG } from './dragonHoard/catalog'
 import { JADE_DRAGON_CATALOG } from './jadeDragon/catalog'
 import { NEON_NIGHTS_CATALOG } from './neonNights/catalog'
+import cipherProtocolTitle from '../../assets/catalogue/slots/cipher-protocol-title-v2.webp'
 import { SLOT_ROUTE_METADATA } from './routeMetadata'
 import type { SlotGameCatalogDefinition, SlotGameCatalogEntry } from './catalogTypes'
 
@@ -67,11 +67,11 @@ const catalogDefinitions: readonly SlotGameCatalogDefinition[] = [
     'Unlock a moonlit estate of whispering portraits, restless ravens, and spectral treasure.', phantomManorTitle),
   hostCatalog('nordic-legends', 'Nordic Legends', 'Nordic Legends',
     'Sail beneath the aurora toward rune-carved peaks, thunder gods, and a warrior’s hoard.', nordicLegendsTitle),
-  hostCatalog('desert-treasures', 'Desert Treasures', 'Desert Treasures',
-    'Follow the desert stars past ancient scarabs, hidden oases, and a sealed pharaoh’s vault.', desertTreasuresTitle),
   hostCatalog('robot-revolution', 'Sunstone Eclipse', 'Sunstone Eclipse',
     'Turn the Sunwheel, awaken three stone guardians, and reveal the hidden sun.', sunstoneEclipseTitle),
   MIDNIGHT_VAULT_CATALOG,
+  hostCatalog('cipher-protocol', 'Nightwire', 'Nightwire',
+    'Collect Intel, charge five spy gadgets, and upgrade your equipment during covert operations.', cipherProtocolTitle),
 ]
 
 const routesById = new Map<string, (typeof SLOT_ROUTE_METADATA)[number]>(SLOT_ROUTE_METADATA.map((definition) => [definition.id, definition]))

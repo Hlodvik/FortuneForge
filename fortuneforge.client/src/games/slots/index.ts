@@ -7,4 +7,5 @@ export {
   SLOT_ROUTE_DEFINITIONS,
 } from './routeRegistry'
 export type { SlotRouteDefinition } from './routeRegistry'
-export type { SlotGameManifest } from './shared/slotGameManifest'
+export { isLegacySlotGameManifest, isNativeSlotGameManifest } from './shared/slotGameManifest'
+export type { SlotGameManifest, NativeSlotGameManifest, SlotRouteManifest } from './shared/slotGameManifest'

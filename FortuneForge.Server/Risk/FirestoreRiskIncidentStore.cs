@@ -1,3 +1,4 @@
+using FortuneForge.Server.Activity;
 using System.Text.Json;
 using FortuneForge.Games.Abstractions.Analytics;
 using FortuneForge.Games.Abstractions.Auditing;
@@ -242,7 +243,7 @@ internal sealed class FirestoreRiskIncidentStore(FirestoreDb database, TimeProvi
         RequireText(draft.RuleVersion, nameof(draft.RuleVersion), 100);
         RequireText(draft.AttributionBasis, nameof(draft.AttributionBasis), 4_000);
         RequireText(draft.CreatedBy, nameof(draft.CreatedBy), 512);
-        if (!GameAnalyticsOutbox.GameIds.Contains(draft.GameId)) throw new ArgumentException("A canonical game ID is required.");
+        if (!GameAnalyticsCatalog.GameIds.Contains(draft.GameId)) throw new ArgumentException("A canonical game ID is required.");
         if (draft.Severity is not (RiskLevels.Possible or RiskLevels.High or RiskLevels.Critical)) throw new ArgumentException("Choose possible, high, or critical.");
         if (draft.SourceKind is not ("admin-review" or "attributed-detector")) throw new ArgumentException("An explicitly attributed review or detector is required; generic integrity findings are not player incidents.");
         if (draft.EvidenceIds is null || draft.EvidenceIds.Count is < 1 or > 20) throw new ArgumentException("Retained round evidence is required (1–20 references).");

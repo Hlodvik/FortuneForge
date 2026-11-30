@@ -72,7 +72,7 @@ internal sealed class RiskEnforcementMiddleware(RequestDelegate next, ILogger<Ri
         if (segments.Length >= 3 && (segments[1].Equals("games", StringComparison.OrdinalIgnoreCase) || segments[1].Equals("cards", StringComparison.OrdinalIgnoreCase)))
         {
             var canonical = segments[2].ToLowerInvariant();
-            return GameAnalyticsOutbox.GameIds.Contains(canonical) ? canonical : null;
+            return GameAnalyticsCatalog.GameIds.Contains(canonical) ? canonical : null;
         }
         if (!segments[1].Equals("slots", StringComparison.OrdinalIgnoreCase)) return null;
         string? id = HttpMethods.IsGet(request.Method) ? request.Query["gameId"].FirstOrDefault() : null;
@@ -91,7 +91,7 @@ internal sealed class RiskEnforcementMiddleware(RequestDelegate next, ILogger<Ri
             finally { request.Body.Position = 0; }
         }
         id = id?.Trim().ToLowerInvariant();
-        return id is not null && AcceptedGameActivityReader.SlotIds.TryGetValue(id, out var game) ? game : id is not null && GameAnalyticsOutbox.GameIds.Contains(id) ? id : null;
+        return id is not null && AcceptedGameActivityReader.SlotIds.TryGetValue(id, out var game) ? game : id is not null && GameAnalyticsCatalog.GameIds.Contains(id) ? id : null;
     }
 }
 

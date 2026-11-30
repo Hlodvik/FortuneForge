@@ -1,4 +1,9 @@
 <Solution>
+  <Folder Name="/games/CipherProtocol/">
+    <Project Path="CipherProtocol/src/FortuneForge.Games.CipherProtocol/FortuneForge.Games.CipherProtocol.csproj" />
+    <Project Path="CipherProtocol/server/FortuneForge.Games.CipherProtocol.Server/FortuneForge.Games.CipherProtocol.Server.csproj" />
+    <Project Path="CipherProtocol/tests/FortuneForge.Games.CipherProtocol.Tests/FortuneForge.Games.CipherProtocol.Tests.csproj" />
+  </Folder>
   <Folder Name="/games/JadeDragon/">
     <Project Path="JadeDragon/src/FortuneForge.Games.JadeDragon/FortuneForge.Games.JadeDragon.csproj" />
     <Project Path="JadeDragon/tests/FortuneForge.Games.JadeDragon.Tests/FortuneForge.Games.JadeDragon.Tests.csproj" />

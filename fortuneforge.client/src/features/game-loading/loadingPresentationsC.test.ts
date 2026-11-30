@@ -8,8 +8,8 @@ import { LOADING_PRESENTATIONS_C } from './loadingPresentationsC'
 
 const assignedIds = [
   'mines', 'solitaire', 'free-solitaire', 'hearts', 'liars-dice', '2048', 'drop-merge',
-  'candy-carnival', 'phantom-manor', 'nordic-legends', 'desert-treasures',
-  'robot-revolution', 'dragon-hoard',
+  'candy-carnival', 'phantom-manor', 'nordic-legends',
+  'robot-revolution', 'dragon-hoard', 'cipher-protocol',
 ] as const
 
 const nonSlotComponents: Readonly<Record<string, string>> = {
@@ -27,7 +27,7 @@ describe('C game loading presentations', () => {
     expect(LOADING_PRESENTATIONS_C.map((entry) => entry.id)).toEqual(assignedIds)
     expect(new Set(LOADING_PRESENTATIONS_C.map((entry) => entry.id)).size).toBe(13)
     const routes = LOADING_PRESENTATIONS_C.flatMap((entry) => entry.routes)
-    expect(routes).toHaveLength(18)
+    expect(routes).toHaveLength(17)
     expect(new Set(routes).size).toBe(routes.length)
 
     const appRoutes = readFileSync(new URL('../../app/AppRoutes.tsx', import.meta.url), 'utf8')

@@ -54,6 +54,7 @@ coverage/
 /output/neon-standalone-api/
 /output/neon-standalone-tests/
 /output/neon-disco-api/
+/output/cipher-protocol/
 
 # Logs and local process output
 *.log

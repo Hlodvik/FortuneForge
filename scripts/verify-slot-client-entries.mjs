@@ -2,7 +2,7 @@ import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { verifyPaidFrameBoundary } from './verify-paid-frame-boundary.mjs'
-import { readGameMaintenance, verifyGameMaintenanceBoundary } from './verify-game-maintenance.mjs'
+import { readGameMaintenance, readRecoveryOnlyRetirements, verifyGameMaintenanceBoundary } from './verify-game-maintenance.mjs'
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -26,7 +26,12 @@ export function verifySlotClientEntries(root = repositoryRoot) {
   const errors = []
   const clients = []
   const maintenance = readGameMaintenance(root)
-  for (const id of maintenance) if (!inventory.games.some(game => game.serverGameId === id)) errors.push(`Maintenance policy references unknown slot runtime ${id}.`)
+  const retired = readRecoveryOnlyRetirements(root)
+  for (const id of maintenance) if (!inventory.games.some(game => game.serverGameId === id) && !retired.has(id)) errors.push(`Maintenance policy references unknown slot runtime ${id}.`)
+  for (const id of retired) {
+    if (inventory.games.some(game => game.serverGameId === id)) errors.push(`Retired runtime ${id} remains in the playable slot inventory.`)
+    errors.push(...verifyGameMaintenanceBoundary(root, id).map(issue => `${id}: ${issue}`))
+  }
   for (const game of inventory.games) {
     const id = game.routeId
     if (maintenance.has(game.serverGameId)) {
@@ -53,12 +58,13 @@ export function verifySlotClientEntries(root = repositoryRoot) {
   for (const retired of ['pages/slots/SlotsPage.tsx', 'features/slots/SlotsPageView.tsx', 'features/slots/useSlotsPageController.ts', 'features/slots/services/slotsApi.ts']) {
     if (existsSync(resolve(root, 'fortuneforge.client/src', retired))) errors.push(`Deleted generic runtime was restored: ${retired}`)
   }
-  return { games: inventory.games.length, clients, errors }
+  return { games: inventory.games.length, clients, recoveryOnlyGames: retired.size, errors }
 }
 
 if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url))) {
   const report = verifySlotClientEntries()
   console.log(`Slot client entries: ${report.clients.filter(client => client.status === 'native-entry').length} native, ${report.clients.filter(client => client.status === 'paid-frame-entry').length} paid frame, ${report.clients.filter(client => client.status === 'maintenance').length} disabled for maintenance; ${report.games} inventoried. Entry/boundary evidence is not full gameplay certification.`)
+  if (report.recoveryOnlyGames) console.log(`${report.recoveryOnlyGames} explicitly retired backend-only package retained for paid recovery/history; absent from the playable inventory.`)
   if (report.errors.length) {
     report.errors.forEach(error => console.error(error))
     process.exitCode = 1

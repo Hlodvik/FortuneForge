@@ -4,6 +4,8 @@ The vanilla/Three.js frame owns its screen, controls, sound, animation and all g
 
 The parent frame supplies only authenticated HTTP and account access through `fortune-forge.game-transport.v1`. It never interprets a spin command, validates a cascade or decides recovery. Account tokens remain in the platform. New play requires the prepared-spin gateway; unavailable native admission is a migration/availability failure, with no host gameplay fallback.
 
+A failed connection or uncertain spin leaves a **Recover** control available. Selecting it reloads the confirmed account and game state, resubmitting the exact saved operation ID when one exists. Recovery never requests another wager automatically. Repeated presses are locked while recovery is pending; another failed attempt keeps Recover available.
+
 The server package owns paid admission, authoritative outcomes, persisted progression, historical replay and settlement orchestration. Wallet balances and ledger execution remain generic platform services. Runtime/storage ID `empty-slots-v1`, symbol IDs and historical engine entitlements are preserved.
 
 Wagers use 25-cent points. Current cascade awards use one-cent payout points; the game reads `payoutPointValueInCents` rather than confusing wager and payout units. New wagers remain capped at R100. Saved free games retain their admitted wager and engine. No public demo or practice mode is provided.

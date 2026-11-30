@@ -14,8 +14,9 @@ namespace FortuneForge.Games.Hosting;
 public static class GameWorkerAuthentication
 {
     public const string AssertionHeader = "X-FortuneForge-Worker-Assertion";
+    public const string ExpectedAccountHeader = "X-FortuneForge-Expected-Account";
     public static IReadOnlyList<string> AssertedHeaderNames { get; } =
-        Array.AsReadOnly(new[] { "Idempotency-Key", "If-Match", "If-None-Match", "Origin", "X-FortuneForge-Game", "Sec-Fetch-Site" });
+        Array.AsReadOnly(new[] { "Idempotency-Key", "If-Match", "If-None-Match", "Origin", "X-FortuneForge-Game", "Sec-Fetch-Site", ExpectedAccountHeader });
     private const int AssertionLifetimeSeconds = 60;
     private const int MaximumBodyBytes = 1024 * 1024;
     private static readonly object VerifiedAssertionKey = new();

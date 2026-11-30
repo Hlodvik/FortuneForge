@@ -1,0 +1,7 @@
+.cp-reel{position:relative}
+.cp-reel-motion{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none}
+.cp-reel-motion-row{position:absolute;left:0;right:0;top:0;height:25%;container-type:size;will-change:transform}
+.cp-reel-motion-glyph{position:absolute;inset:0;container-type:size;transform-origin:50% 50%}
+.cp-reel-motion~.cp-cell>.cp-symbol-art,.cp-reel-motion~.cp-cell>.cp-ways{visibility:hidden}
+.cp-reel-motion~.cp-cell--wild{background:transparent;box-shadow:none}
+.cp-reel-motion .cp-way-copy{animation:none}

@@ -1,0 +1,14 @@
+.cp-radio-reaction { position:absolute; z-index:45; right:20%; top:58%; width:clamp(132px,24%,240px); translate:-18px calc(-100% - 22px); pointer-events:none; transform-origin:calc(100% + 18px) calc(100% + 22px); animation:cp-radio-transmit var(--radio-reaction-ms,1600ms) both; }
+.cp-radio-reaction__bubble { --radio-paper:#e6f5dd; position:relative; isolation:isolate; padding:12px 16px 15px; color:#081719; background:radial-gradient(#1d66672a .7px,transparent .8px) 0 0/5px 5px,var(--radio-paper); border:3px solid #05171a; border-radius:48% 40% 43% 25% / 28% 37% 30% 35%; box-shadow:5px 5px 0 #05171a,0 0 0 2px #74e3d7; transform:rotate(-2deg); }
+.cp-radio-reaction__bubble::before,.cp-radio-reaction__bubble::after { content:''; position:absolute; clip-path:polygon(0 0,100% 100%,20% 40%); }
+.cp-radio-reaction__bubble::before { right:-18px; bottom:-22px; width:30px; height:28px; background:#05171a; }
+.cp-radio-reaction__bubble::after { right:-13px; bottom:-16px; width:24px; height:22px; background:var(--radio-paper); }
+.cp-radio-reaction strong { display:block; position:relative; z-index:1; font-size:clamp(17px,1.8vw,26px); font-weight:950; line-height:1.05; text-transform:uppercase; letter-spacing:-.035em; }
+.cp-radio-reaction__channel { display:flex; align-items:center; gap:5px; margin:0 0 7px; font:800 8px/1.2 ui-monospace,monospace; letter-spacing:.13em; color:#276267; }
+.cp-radio-reaction__channel i { display:inline-block; width:5px; height:5px; border-radius:50%; background:#139a90; box-shadow:0 0 4px #31cbbd; }
+.cp-radio-reaction__bars { position:absolute; right:14px; bottom:4px; color:#3b8681; font:700 10px/1 monospace; }
+.cp-radio-reaction[data-tier="secured"] .cp-radio-reaction__bubble { box-shadow:5px 5px 0 #05171a,0 0 0 2px #e8b44b; }
+.cp-radio-reaction[data-tier="success"] .cp-radio-reaction__bubble { --radio-paper:#fff0b9; box-shadow:6px 6px 0 #05171a,0 0 0 3px #e8b44b; }
+@keyframes cp-radio-transmit { 0% { opacity:0; transform:translate(8px,10px) scale(.72) rotate(3deg); } 12% { opacity:1; transform:translate(0,0) scale(1.04); } 20%,86% { opacity:1; transform:scale(1); } 100% { opacity:0; transform:translateY(-5px) scale(.98); } }
+@media (max-width:520px) { .cp-shell .cp-radio-reaction { right:3%; top:18%; width:145px; translate:0 0; } .cp-shell .cp-radio-reaction__bubble { padding:10px 13px 13px; } .cp-shell .cp-radio-reaction strong { font-size:17px; } .cp-shell .cp-radio-reaction__channel { font-size:7px; } }
+@media (prefers-reduced-motion:reduce) { .cp-radio-reaction { animation:none; } }

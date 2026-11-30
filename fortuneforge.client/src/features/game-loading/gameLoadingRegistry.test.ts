@@ -31,6 +31,7 @@ const nonSlotRoutes: Readonly<Record<string, string>> = {
 }
 
 type ArtworkMetadata = {
+  retired?: boolean
   id: string
   title: string
   file: string
@@ -47,7 +48,7 @@ describe('combined game loading registry', () => {
     expect(new Set(GAME_LOADING_PRESENTATIONS.map(entry => entry.id)).size).toBe(41)
     expect(new Set(GAME_LOADING_PRESENTATIONS.map(entry => entry.image)).size).toBe(41)
     const routes = GAME_LOADING_PRESENTATIONS.flatMap(entry => entry.routes)
-    expect(routes).toHaveLength(56)
+    expect(routes).toHaveLength(55)
     expect(new Set(routes).size).toBe(routes.length)
   })
 
@@ -57,6 +58,7 @@ describe('combined game loading registry', () => {
     for (const group of ['non-slots', 'slots']) {
       const directory = new URL(`../../assets/catalogue/${group}/`, import.meta.url)
       const files = readdirSync(directory).filter(file => file.endsWith('.artwork.json'))
+        .filter(file => !(JSON.parse(readFileSync(new URL(file, directory), 'utf8')) as ArtworkMetadata).retired)
       expect(files).toHaveLength(group === 'non-slots' ? 21 : 20)
       for (const filename of files) {
         const metadata = JSON.parse(readFileSync(new URL(filename, directory), 'utf8')) as ArtworkMetadata

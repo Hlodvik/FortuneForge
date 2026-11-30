@@ -1,0 +1,18 @@
+{
+  "id": "cipher-protocol",
+  "title": "Nightwire",
+  "file": "cipher-protocol-title-v2.webp",
+  "width": 768,
+  "height": 384,
+  "bytes": 68726,
+  "prompt": "Use case: stylized-concept. Asset type: production illustrated catalogue title card for Nightwire, opaque wide 2:1 composition. Input image 1 is the approved game-room/operative reference for identity, comic art style and palette, not an edit target. Create ONE polished title card using that exact dark graphic-novel spy art direction: heavy black ink contours, fine crosshatch and halftone shading, midnight teal and cyan with restrained warm amber. Keep the same dark-haired male field operative with black coat and small handheld walkie-talkie in a rainy city safehouse; do not introduce another character. Compose a compact chest-up operative vignette on the right and large highly legible title text on the left. Text verbatim exactly once: \"NIGHTWIRE\". Use strong slanted condensed comic-cover lettering in warm ivory with amber edge and dark ink outline, visually clear at 256x128 pixels. Both title and operative's face, full radio and hand must stay comfortably inside central 76% width and 68% height so a 2:1 catalogue crop never clips them. Background monitor/wires and rain may extend to edges. No reels, cabinet, game controls, extra slogans, subtitle, payout claims, watermarks or logos. Preserve the reference's serious illustrated comic style; no photorealism, 3D rendering or cartoon animal. Wide landscape 2:1.",
+  "generator": "built-in imagegen",
+  "sourceMasterPath": "C:/Users/Lctiv/.codex/generated_images/01a22999-6caf-7bb0-97da-70c67727b767/exec-d521fca3-3714-4910-bfc7-58f1766fc702.png",
+  "referencePaths": ["games/CipherProtocol/client/FortuneForge.Games.CipherProtocol.Client/src/assets/backdrop.png"],
+  "visualCheck": {
+    "fullSize": "Inspected the generated master and final 768x384 WebP: NIGHTWIRE reads correctly; the operative, radio, ink contours and cyan/amber safehouse palette match the approved game reference.",
+    "crop": "The final 2:1 export retains the whole title, face, hand and radio. The artwork is not the reel cabinet or a screenshot of a game outcome.",
+    "compression": "68,726 bytes; repository title-card exporter, WebP quality 84."
+  },
+  "status": "ready-for-parent-review"
+}

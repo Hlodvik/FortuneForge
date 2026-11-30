@@ -1,9 +1,9 @@
 // Edited: 2026-11-18T22:49:02-06:00 | Computer: Vinnabok
-import type { SlotGameManifest } from './shared/slotGameManifest'
+import type { SlotRouteManifest } from './shared/slotGameManifest'
 import { SLOT_ROUTE_METADATA, type SlotRouteMetadata, type SlotRouteId } from './routeMetadata'
 export type { SlotRouteId } from './routeMetadata'
 
-export type SlotRouteDefinition = SlotRouteMetadata & Readonly<{ load: () => Promise<SlotGameManifest> }>
+export type SlotRouteDefinition = SlotRouteMetadata & Readonly<{ load: () => Promise<SlotRouteManifest> }>
 
 type SlotManifestLoaderModule = Readonly<{
   loadSlotManifest: SlotRouteDefinition['load']
@@ -13,6 +13,7 @@ type SlotManifestLoaderModule = Readonly<{
 // development Vite only resolves the selected game's package when its route is
 // opened, so a missing sibling cannot break application startup or another game.
 const slotManifestLoaderModules: Readonly<Record<SlotRouteId, () => Promise<SlotManifestLoaderModule>>> = {
+  'cipher-protocol': () => import('./manifestLoaders/cipher-protocol'),
   'wukong-journey-to-the-west': () => import('./manifestLoaders/wukong-journey-to-the-west'),
   'rainbow-realm': () => import('./manifestLoaders/rainbow-realm'),
   'pirates-fortune': () => import('./manifestLoaders/pirates-fortune'),
@@ -29,7 +30,6 @@ const slotManifestLoaderModules: Readonly<Record<SlotRouteId, () => Promise<Slot
   'candy-carnival': () => import('./manifestLoaders/candy-carnival'),
   'phantom-manor': () => import('./manifestLoaders/phantom-manor'),
   'nordic-legends': () => import('./manifestLoaders/nordic-legends'),
-  'desert-treasures': () => import('./manifestLoaders/desert-treasures'),
   'robot-revolution': () => import('./manifestLoaders/robot-revolution'),
   'dragon-hoard': () => import('./manifestLoaders/dragon-hoard'),
 }
@@ -42,7 +42,7 @@ export const SLOT_ROUTE_DEFINITIONS: readonly SlotRouteDefinition[] = SLOT_ROUTE
 
 export const SECOND_WAVE_SLOT_GAME_IDS = [
   'neon-nights', 'ocean-odyssey', 'crooked-road', 'candy-carnival',
-  'phantom-manor', 'nordic-legends', 'desert-treasures', 'robot-revolution', 'dragon-hoard',
+  'phantom-manor', 'nordic-legends', 'robot-revolution', 'dragon-hoard',
 ] as const
 
 const routes = new Map<string, SlotRouteDefinition>()
@@ -62,11 +62,11 @@ export function findSlotRouteByServerId(gameId: string): SlotRouteDefinition | n
   return SLOT_ROUTE_DEFINITIONS.find((definition) => definition.serverGameIds.includes(gameId)) ?? null
 }
 
-export async function loadSlotGameByRoute(pathname: string): Promise<SlotGameManifest | null> {
+export async function loadSlotGameByRoute(pathname: string): Promise<SlotRouteManifest | null> {
   const definition = findSlotRoute(pathname)
   return definition === null ? null : definition.load()
 }
 
-export function loadAllSlotGameManifests(): Promise<readonly SlotGameManifest[]> {
+export function loadAllSlotGameManifests(): Promise<readonly SlotRouteManifest[]> {
   return Promise.all(SLOT_ROUTE_DEFINITIONS.map((definition) => definition.load()))
 }

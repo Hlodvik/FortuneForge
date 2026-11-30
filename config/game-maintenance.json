@@ -1,6 +1,7 @@
 {
   "contractVersion": 1,
   "runtimeGameIds": [
+    "cipher-protocol-v1",
     "gods-of-olympus-v1",
     "wukong-journey-v1",
     "rainbow-realm-fruits-v1",

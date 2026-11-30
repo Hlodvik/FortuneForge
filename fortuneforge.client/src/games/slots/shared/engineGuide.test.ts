@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { GOLD_FOUNDRY_GAME_ID } from '@fortuneforge/games-gold-foundry/manifest'
 import { loadAllSlotGameManifests } from '..'
+import { isLegacySlotGameManifest } from './slotGameManifest'
 import { getSlotEngineGuideContract, withEngineGuide } from './engineGuide'
 
 type EngineContract = {
@@ -25,7 +26,7 @@ const fixture = JSON.parse(readFileSync(new URL('./__fixtures__/engineGuide-cont
 const hashSource = (bytes: Uint8Array) => createHash('sha256').update(
   new TextDecoder('utf-8', { fatal: true }).decode(bytes).replace(/\r\n?/g, '\n'),
 ).digest('hex')
-const manifests = await loadAllSlotGameManifests()
+const manifests = (await loadAllSlotGameManifests()).filter(isLegacySlotGameManifest)
 // Native guides have package-owned checks. This suite prices the remaining classic guide descriptors.
 const audited = manifests.filter(game => !['arcane-archives-v1', 'rainbow-realm-fruits-v1', 'dragon-hoard-v1', 'neon-nights-v1',
   'robot-revolution-v1', 'pharaohs-ascent-v1', 'high-noon-fortune-v1', 'crooked-road-v1', GOLD_FOUNDRY_GAME_ID].includes(game.experience.rules.gameId))
@@ -42,8 +43,8 @@ it('retains the server sources that produced the independently exported guide co
     const current = readFileSync(new URL(`../../../../../${path}`, import.meta.url))
     expect(hashSource(current), `Re-export actual engine evidence after changing ${path}`).toBe(expected)
   }
-  expect(fixture.games).toHaveLength(17)
-  expect(audited).toHaveLength(10)
+  expect(fixture.games).toHaveLength(16)
+  expect(audited).toHaveLength(9)
 })
 
 it('retains source identity across checkout line endings while detecting changed text', () => {

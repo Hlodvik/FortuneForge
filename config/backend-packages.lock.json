@@ -3744,70 +3744,70 @@
     {
       "gameId": "hearts",
       "runtimeGameId": "hearts",
-      "releaseId": "9c7fa8d6-c3bf-449a-ad6d-9081be267317",
-      "sourceSha": "28921541f8e9a20d7df729869743d1d66a6f8f93",
+      "releaseId": "4c6fe640-30a4-47b0-8416-796500645412",
+      "sourceSha": "dd1a4691e1e148442a693a74f259839183a54a97",
       "entry": "FortuneForge.Games.PackagedGame.Server.dll",
       "moduleType": "FortuneForge.Games.PackagedGame.Server.GameBackendPackage",
       "files": [
         {
           "path": "FortuneForge.Games.Abstractions.dll",
-          "size": 132608,
-          "sha256": "943600c9a01f923a8e84befeedf3bcb977fac8191a0d846ddad033f04d2e6138"
+          "size": 134656,
+          "sha256": "1b289175ddc55b847efc95bd8a2a9ac530285137de20e3c5d56da8e05b8bb01a"
         },
         {
           "path": "FortuneForge.Games.Abstractions.pdb",
-          "size": 31728,
-          "sha256": "45e417f6f7bf858352def8120c7d78108fcd674552ddce4a7b667702611bed38"
+          "size": 32228,
+          "sha256": "d7923ee2037b61c3dbdc9933efeb021fed54871b27a275ac191ee24164a0ff1c"
         },
         {
           "path": "FortuneForge.Games.Cards.dll",
           "size": 19968,
-          "sha256": "62874665d06a64e37052055f6b0222d066caabd992de1e3e834737d610dab2a6"
+          "sha256": "8f80de050839400660a180f643dda9cbe802deab7573ae5ba043c8c6401abbb2"
         },
         {
           "path": "FortuneForge.Games.Cards.pdb",
-          "size": 14256,
-          "sha256": "ca37dcc5be3628aa3775ad20097162a56b1a40e4f069d27d8afb1e28792a43df"
+          "size": 14252,
+          "sha256": "7753f2bc756a83ea078174c949d5febd7edd1e72214092b546044453e6c98fd1"
         },
         {
           "path": "FortuneForge.Games.Firestore.dll",
           "size": 46592,
-          "sha256": "dab5f008f50db8006ddd0631979667c564e756923f6352aa528e9ca6f30d853c"
+          "sha256": "52da22b22b0a1975acb37738a358087f99d5434dd5880c085bd23092b0ece465"
         },
         {
           "path": "FortuneForge.Games.Firestore.pdb",
           "size": 20288,
-          "sha256": "c76bf914475e36ba2ab32d4e4b0edeb20f37202aa86d0eddc287588e11535b4b"
+          "sha256": "16cd9934c8587bb5f2ebed7e12b18a9b4304d7820f073b78e27d0c8b158e7c8c"
         },
         {
           "path": "FortuneForge.Games.Hearts.Server.dll",
           "size": 340992,
-          "sha256": "1b463c5818a0ae50886a22de60ea2c94ec9bc97740b48d8c57c96b26da3d4c58"
+          "sha256": "6667641eaa94717703f3b2e3c94a3a39bde5aa53f03f3afbf3f2080bd5989419"
         },
         {
           "path": "FortuneForge.Games.Hearts.Server.pdb",
-          "size": 83360,
-          "sha256": "220d0c0a81e902756b5df9d9064d932e1d62bc744df5146d2f864a0f0d289288"
+          "size": 83368,
+          "sha256": "870d218087125477a9daabd738a49b10959264ed340e2964d139b61a46fbec65"
         },
         {
           "path": "FortuneForge.Games.Hearts.dll",
           "size": 48640,
-          "sha256": "69590d1a67de91b151fcfe4f1d71907df934e6f08fde9449c88493f911664486"
+          "sha256": "08ba3d040d61fd366c50803b19833521059809b60a599cf1ff7575402d6fa784"
         },
         {
           "path": "FortuneForge.Games.Hearts.pdb",
           "size": 19328,
-          "sha256": "eda9f398bf9f2e407ff79425b344d6851fbb189d7dba83d05c4feded746d3b8b"
+          "sha256": "e182cd46c16c49479d20f27d81be166ae5db04b99e6a5252cd6dd7c38b7e0959"
         },
         {
           "path": "FortuneForge.Games.Hosting.dll",
           "size": 99840,
-          "sha256": "6d2beee0b585c9ecf82d7ba5a6bf2b90a73f58636545877ea100f72771814fb3"
+          "sha256": "8a399b72a9f157d5825184d8c7d5270e8e47d6ac991f9ef9237188d7027132ab"
         },
         {
           "path": "FortuneForge.Games.Hosting.pdb",
           "size": 39124,
-          "sha256": "4fb548a7af99a8eaa202b23b717aca4d2d30e208bb072205eb49961489103c5e"
+          "sha256": "51f7eb9d3d2b30feb7570872f18c09a0072726c91d590af3f7ba522655d01656"
         },
         {
           "path": "FortuneForge.Games.PackagedGame.Server.deps.json",
@@ -3817,12 +3817,12 @@
         {
           "path": "FortuneForge.Games.PackagedGame.Server.dll",
           "size": 23040,
-          "sha256": "e6154cf3bd72c6acb50390d397c044bc825088b41c8e8f86bed6fc409bf2719c"
+          "sha256": "3798faf362daeb62e6b314ace3081d36b3ee463425b814578ba4d6997116eb17"
         },
         {
           "path": "FortuneForge.Games.PackagedGame.Server.pdb",
           "size": 26688,
-          "sha256": "72cddc4051426d4691ed0864391b8757505bfc655842f264f9426e3e07913e95"
+          "sha256": "0b4b6362fd27855d009b26f36030a5a69b39e86af21135ca1c3aa0295d5c982b"
         },
         {
           "path": "FortuneForge.Games.PackagedGame.Server.runtimeconfig.json",
@@ -3837,12 +3837,12 @@
         {
           "path": "FortuneForge.Games.TrickTaking.dll",
           "size": 19968,
-          "sha256": "815cd8b0d45e85c923d18cd795331e41c2267a077c2429789d92d29a8b2d7832"
+          "sha256": "e6c871b0bfed9e89ca26b871423a3fdbc9575a287de7146743eee721f356d969"
         },
         {
           "path": "FortuneForge.Games.TrickTaking.pdb",
           "size": 14788,
-          "sha256": "2438ec31ba8edb6d57f360bba974fa4813938b9d03df674f53866e93cbc9d841"
+          "sha256": "c58485ba6187483493d29ea9fa65bc032a3a49039580c1b5776cc2d41fd9f62d"
         },
         {
           "path": "Google.Api.CommonProtos.dll",
@@ -3942,7 +3942,7 @@
         {
           "path": "release.json",
           "size": 326,
-          "sha256": "3ec930023009df2a41302d8c0e019cbe558998b68b05835533008ae1254d1208"
+          "sha256": "d7113fa9e38917fada47c79ac902142cc8f1dd4311ffa6eff4b44e619a286e20"
         },
         {
           "path": "runtimes/win/lib/net7.0/System.Management.dll",

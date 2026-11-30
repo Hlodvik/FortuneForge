@@ -110,4 +110,3 @@ export function CipherProtocolView({ controller: c, renderShell, paymentAlerts }
   </div>
   return renderShell ? renderShell({ balance: c.session ? c.session.balanceCents / 100 : 0, onNavigate: c.pause, children: content }) : content
 }
-

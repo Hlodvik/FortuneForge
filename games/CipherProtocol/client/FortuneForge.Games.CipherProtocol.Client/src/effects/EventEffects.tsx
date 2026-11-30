@@ -90,4 +90,3 @@ export function CipherEventEffects({ c }: { c: CipherController }) {
     </>}
   </svg>
 }
-

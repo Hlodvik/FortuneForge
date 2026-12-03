@@ -1,0 +1,244 @@
+
+fs_meter_steps.png
+size: 1170, 1170
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+images/X1
+  rotate: false
+  xy: 1078, 1090
+  size: 79, 78
+  orig: 250, 250
+  offset: 85, 86
+  index: -1
+images/X1_glow
+  rotate: false
+  xy: 725, 164
+  size: 113, 113
+  orig: 250, 250
+  offset: 69, 69
+  index: -1
+images/X2
+  rotate: true
+  xy: 1076, 906
+  size: 113, 92
+  orig: 250, 250
+  offset: 68, 79
+  index: -1
+images/X25
+  rotate: true
+  xy: 705, 279
+  size: 233, 133
+  orig: 250, 250
+  offset: 8, 59
+  index: -1
+images/X25_glow
+  rotate: true
+  xy: 956, 620
+  size: 250, 167
+  orig: 250, 250
+  offset: 0, 42
+  index: -1
+images/X2_glow
+  rotate: true
+  xy: 612, 5
+  size: 146, 127
+  orig: 250, 250
+  offset: 52, 61
+  index: -1
+images/X3
+  rotate: false
+  xy: 1002, 247
+  size: 118, 100
+  orig: 250, 250
+  offset: 66, 75
+  index: -1
+images/X3_glow
+  rotate: false
+  xy: 458, 16
+  size: 152, 135
+  orig: 250, 250
+  offset: 49, 58
+  index: -1
+images/X5
+  rotate: true
+  xy: 741, 41
+  size: 121, 106
+  orig: 250, 250
+  offset: 64, 72
+  index: -1
+images/X5_glow
+  rotate: false
+  xy: 300, 41
+  size: 156, 142
+  orig: 250, 250
+  offset: 47, 54
+  index: -1
+images/flare
+  rotate: false
+  xy: 2, 824
+  size: 344, 344
+  orig: 500, 500
+  offset: 81, 81
+  index: -1
+images/meter_active/meter_active_000
+  rotate: false
+  xy: 705, 514
+  size: 147, 356
+  orig: 521, 426
+  offset: 187, 35
+  index: -1
+images/meter_active/meter_active_001
+  rotate: true
+  xy: 348, 872
+  size: 147, 362
+  orig: 521, 426
+  offset: 187, 32
+  index: -1
+images/meter_active/meter_active_002
+  rotate: true
+  xy: 348, 1021
+  size: 147, 364
+  orig: 521, 426
+  offset: 187, 31
+  index: -1
+images/meter_active/meter_active_003
+  rotate: false
+  xy: 2, 30
+  size: 147, 364
+  orig: 521, 426
+  offset: 187, 31
+  index: -1
+images/meter_active/meter_active_004
+  rotate: true
+  xy: 714, 1021
+  size: 147, 362
+  orig: 521, 426
+  offset: 187, 32
+  index: -1
+images/meter_active/meter_active_005
+  rotate: true
+  xy: 712, 872
+  size: 147, 362
+  orig: 521, 426
+  offset: 187, 32
+  index: -1
+images/meter_active/meter_active_006
+  rotate: false
+  xy: 151, 32
+  size: 147, 362
+  orig: 521, 426
+  offset: 187, 32
+  index: -1
+images/meter_active/meter_active_007
+  rotate: false
+  xy: 258, 462
+  size: 147, 360
+  orig: 521, 426
+  offset: 187, 33
+  index: -1
+images/meter_active/meter_active_008
+  rotate: false
+  xy: 407, 510
+  size: 147, 360
+  orig: 521, 426
+  offset: 187, 33
+  index: -1
+images/meter_active/meter_active_009
+  rotate: false
+  xy: 556, 512
+  size: 147, 358
+  orig: 521, 426
+  offset: 187, 34
+  index: -1
+images/meter_fader
+  rotate: false
+  xy: 1125, 743
+  size: 43, 161
+  orig: 261, 213
+  offset: 105, 0
+  index: -1
+images/meter_filling
+  rotate: false
+  xy: 854, 536
+  size: 100, 334
+  orig: 521, 426
+  offset: 210, 45
+  index: -1
+images/meter_glow
+  rotate: false
+  xy: 2, 396
+  size: 254, 426
+  orig: 521, 426
+  offset: 135, 0
+  index: -1
+images/meter_sparks/meter_sparks_000
+  rotate: false
+  xy: 462, 234
+  size: 79, 274
+  orig: 100, 300
+  offset: 10, 10
+  index: -1
+images/meter_sparks/meter_sparks_001
+  rotate: false
+  xy: 840, 251
+  size: 79, 261
+  orig: 100, 300
+  offset: 10, 24
+  index: -1
+images/meter_sparks/meter_sparks_002
+  rotate: true
+  xy: 462, 153
+  size: 79, 261
+  orig: 100, 300
+  offset: 10, 23
+  index: -1
+images/meter_sparks/meter_sparks_003
+  rotate: false
+  xy: 1002, 349
+  size: 79, 269
+  orig: 100, 300
+  offset: 10, 16
+  index: -1
+images/meter_sparks/meter_sparks_004
+  rotate: false
+  xy: 1083, 354
+  size: 79, 264
+  orig: 100, 300
+  offset: 10, 21
+  index: -1
+images/meter_sparks/meter_sparks_005
+  rotate: false
+  xy: 543, 234
+  size: 79, 274
+  orig: 100, 300
+  offset: 10, 11
+  index: -1
+images/meter_sparks/meter_sparks_006
+  rotate: false
+  xy: 300, 185
+  size: 79, 275
+  orig: 100, 300
+  offset: 10, 10
+  index: -1
+images/meter_sparks/meter_sparks_007
+  rotate: false
+  xy: 381, 185
+  size: 79, 275
+  orig: 100, 300
+  offset: 10, 10
+  index: -1
+images/meter_sparks/meter_sparks_008
+  rotate: false
+  xy: 921, 264
+  size: 79, 270
+  orig: 100, 300
+  offset: 10, 10
+  index: -1
+images/meter_sparks/meter_sparks_009
+  rotate: false
+  xy: 624, 237
+  size: 79, 273
+  orig: 100, 300
+  offset: 10, 10
+  index: -1

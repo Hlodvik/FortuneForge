@@ -1,0 +1,13 @@
+
+wheel_slices.png
+size: 748, 748
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+images/wheel
+  rotate: false
+  xy: 2, 2
+  size: 744, 744
+  orig: 744, 744
+  offset: 0, 0
+  index: -1

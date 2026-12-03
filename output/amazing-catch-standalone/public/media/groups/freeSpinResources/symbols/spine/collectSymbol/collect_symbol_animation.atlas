@@ -1,0 +1,244 @@
+
+collect_symbol_animation.png
+size: 700, 700
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+collect_bg
+  rotate: false
+  xy: 2, 21
+  size: 268, 331
+  orig: 272, 334
+  offset: 2, 2
+  index: -1
+flare
+  rotate: false
+  xy: 2, 354
+  size: 344, 344
+  orig: 500, 500
+  offset: 81, 81
+  index: -1
+hook
+  rotate: false
+  xy: 348, 422
+  size: 230, 276
+  orig: 272, 334
+  offset: 24, 58
+  index: -1
+hook_swipe/hook_swipe_000
+  rotate: true
+  xy: 2, 7
+  size: 12, 109
+  orig: 136, 167
+  offset: 19, 54
+  index: -1
+hook_swipe/hook_swipe_001
+  rotate: false
+  xy: 582, 171
+  size: 27, 122
+  orig: 136, 167
+  offset: 18, 45
+  index: -1
+hook_swipe/hook_swipe_002
+  rotate: false
+  xy: 611, 176
+  size: 40, 125
+  orig: 136, 167
+  offset: 19, 42
+  index: -1
+hook_swipe/hook_swipe_003
+  rotate: false
+  xy: 536, 295
+  size: 46, 125
+  orig: 136, 167
+  offset: 26, 42
+  index: -1
+hook_swipe/hook_swipe_004
+  rotate: false
+  xy: 584, 303
+  size: 46, 124
+  orig: 136, 167
+  offset: 40, 42
+  index: -1
+hook_swipe/hook_swipe_005
+  rotate: false
+  xy: 272, 12
+  size: 47, 95
+  orig: 136, 167
+  offset: 53, 45
+  index: -1
+hook_swipe/hook_swipe_006
+  rotate: true
+  xy: 536, 123
+  size: 46, 80
+  orig: 136, 167
+  offset: 67, 52
+  index: -1
+hook_swipe/hook_swipe_007
+  rotate: false
+  xy: 321, 43
+  size: 39, 64
+  orig: 136, 167
+  offset: 81, 62
+  index: -1
+hook_swipe/hook_swipe_008
+  rotate: false
+  xy: 668, 122
+  size: 27, 60
+  orig: 136, 167
+  offset: 94, 64
+  index: -1
+hook_swipe/hook_swipe_009
+  rotate: false
+  xy: 680, 662
+  size: 12, 36
+  orig: 136, 167
+  offset: 108, 74
+  index: -1
+sparks/sparks_000
+  rotate: true
+  xy: 491, 110
+  size: 122, 43
+  orig: 136, 167
+  offset: 5, 5
+  index: -1
+sparks/sparks_001
+  rotate: true
+  xy: 536, 171
+  size: 122, 44
+  orig: 136, 167
+  offset: 5, 4
+  index: -1
+sparks/sparks_002
+  rotate: true
+  xy: 632, 304
+  size: 123, 44
+  orig: 136, 167
+  offset: 5, 4
+  index: -1
+sparks/sparks_003
+  rotate: true
+  xy: 444, 112
+  size: 120, 45
+  orig: 136, 167
+  offset: 8, 4
+  index: -1
+sparks/sparks_004
+  rotate: true
+  xy: 653, 184
+  size: 118, 43
+  orig: 136, 167
+  offset: 9, 4
+  index: -1
+sparks/sparks_005
+  rotate: false
+  xy: 536, 79
+  size: 118, 42
+  orig: 136, 167
+  offset: 9, 4
+  index: -1
+sparks/sparks_006
+  rotate: false
+  xy: 416, 68
+  size: 118, 40
+  orig: 136, 167
+  offset: 9, 6
+  index: -1
+star
+  rotate: false
+  xy: 341, 117
+  size: 101, 115
+  orig: 125, 125
+  offset: 12, 6
+  index: -1
+text
+  rotate: true
+  xy: 272, 109
+  size: 243, 67
+  orig: 272, 334
+  offset: 15, 15
+  index: -1
+text_bg
+  rotate: true
+  xy: 580, 429
+  size: 269, 98
+  orig: 272, 334
+  offset: 1, 1
+  index: -1
+text_swipe/text_swipe_000
+  rotate: false
+  xy: 581, 51
+  size: 27, 26
+  orig: 136, 167
+  offset: 0, 24
+  index: -1
+text_swipe/text_swipe_001
+  rotate: false
+  xy: 371, 18
+  size: 46, 47
+  orig: 136, 167
+  offset: 0, 4
+  index: -1
+text_swipe/text_swipe_002
+  rotate: true
+  xy: 618, 123
+  size: 51, 48
+  orig: 136, 167
+  offset: 9, 2
+  index: -1
+text_swipe/text_swipe_003
+  rotate: true
+  xy: 321, 2
+  size: 39, 48
+  orig: 136, 167
+  offset: 28, 2
+  index: -1
+text_swipe/text_swipe_004
+  rotate: true
+  xy: 470, 29
+  size: 37, 48
+  orig: 136, 167
+  offset: 44, 2
+  index: -1
+text_swipe/text_swipe_005
+  rotate: false
+  xy: 656, 73
+  size: 40, 47
+  orig: 136, 167
+  offset: 55, 1
+  index: -1
+text_swipe/text_swipe_006
+  rotate: true
+  xy: 419, 25
+  size: 41, 49
+  orig: 136, 167
+  offset: 70, 2
+  index: -1
+text_swipe/text_swipe_007
+  rotate: false
+  xy: 362, 67
+  size: 52, 48
+  orig: 136, 167
+  offset: 78, 2
+  index: -1
+text_swipe/text_swipe_008
+  rotate: false
+  xy: 536, 34
+  size: 43, 43
+  orig: 136, 167
+  offset: 93, 8
+  index: -1
+text_swipe/text_swipe_009
+  rotate: false
+  xy: 419, 2
+  size: 22, 21
+  orig: 136, 167
+  offset: 114, 28
+  index: -1
+vegas
+  rotate: false
+  xy: 348, 234
+  size: 186, 186
+  orig: 250, 250
+  offset: 31, 32
+  index: -1

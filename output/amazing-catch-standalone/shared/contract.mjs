@@ -7,6 +7,8 @@ export const WHEEL_PRIZES = Object.freeze({ BIG: 20, MAJOR: 50, MEGA: 250, SUPER
 export const SYMBOLS = Object.freeze({ SCATTER: 0, COLLECT: 2, CASH: 11, LURE: 20 });
 export const BETS = Object.freeze([20, 40, 60, 80, 100, 200, 400, 600, 800, 1000, 2000, 3000, 5000]);
 export const REGULAR_SYMBOLS = Object.freeze([3, 4, 5, 6, 7, 8, 9, 10]);
+export const CASH_UNITS = Object.freeze([1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 40, 100, 200]);
+export const validOperationId = value => typeof value === 'string' && /^[A-Za-z0-9_-]{16,128}$/.test(value);
 
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const integer = (value, min = 0) => Number.isSafeInteger(value) && value >= min;
@@ -21,7 +23,7 @@ export function validateBoard(board) {
       assert(object(cell) && [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 20].includes(cell.symbol), 'symbol');
       assert(integer(cell.cashUnits) && cell.cashUnits <= 200, 'cash value');
       assert(typeof cell.token === 'boolean', 'token flag');
-      assert(cell.symbol === SYMBOLS.CASH ? cell.cashUnits >= 1 : cell.cashUnits === 0, 'cash symbol value');
+      assert(cell.symbol === SYMBOLS.CASH ? CASH_UNITS.includes(cell.cashUnits) : cell.cashUnits === 0, 'cash symbol value');
     }
   }
   return board;
@@ -54,7 +56,7 @@ export function validateSession(value) {
 export function validateRound(value, operationId, previousSequence) {
   validateSession(value);
   assert(value.operationId === operationId && value.sequence === previousSequence + 1, 'operation sequence');
-  for (const name of ['wagerCents', 'debitCents', 'winCents', 'multiplier', 'waysWinCents', 'cashWinCents'])
+  for (const name of ['wagerCents', 'debitCents', 'winCents', 'multiplier', 'waysWinCents', 'cashWinCents', 'wheelWinCents'])
     assert(integer(value[name], name === 'multiplier' ? 1 : 0), name);
   assert(BETS.includes(value.wagerCents) && [0, value.wagerCents].includes(value.debitCents), 'round wager');
   assert(MULTIPLIERS.includes(value.multiplier), 'multiplier');
@@ -63,6 +65,17 @@ export function validateRound(value, operationId, previousSequence) {
     && cell.length === 2 && integer(cell[0]) && cell[0] < REELS && integer(cell[1]) && cell[1] < ROWS), 'winning cells');
   assert(value.wheel === null || object(value.wheel) && Object.hasOwn(WHEEL_PRIZES, value.wheel.prize)
     && value.wheel.multiplier === WHEEL_PRIZES[value.wheel.prize], 'wheel prize');
+  assert(value.winCents === value.waysWinCents + value.cashWinCents + value.wheelWinCents, 'award total');
+  assert(value.wheel !== null || value.wheelWinCents === 0, 'wheel award');
+  const inFeature = value.debitCents === 0;
+  for (let column = 0; column < REELS; column++) for (const cell of value.board[column]) {
+    assert(cell.symbol !== SYMBOLS.SCATTER || !inFeature && column % 2 === 0, 'scatter position');
+    assert(cell.symbol !== SYMBOLS.COLLECT || inFeature && column === REELS - 1, 'collect position');
+    assert(cell.symbol !== SYMBOLS.LURE || inFeature && column % 2 === 0, 'lure position');
+    assert(!cell.token || !inFeature && [7, 8, 9, 10].includes(cell.symbol), 'token position');
+  }
+  assert(!inFeature || value.wheel === null, 'feature wheel');
+  assert(value.feature === null || value.feature.wagerCents === value.wagerCents, 'feature wager');
   assert(object(value.featureEvents) && ['entered', 'levelUnlocked', 'levelActivated', 'completed', 'capped']
     .every(key => typeof value.featureEvents[key] === 'boolean'), 'feature events');
   assert(integer(value.featureEvents.totalWinCents), 'feature total');

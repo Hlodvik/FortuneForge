@@ -7,14 +7,15 @@
   "scripts": {
     "dev": "node backend/server.mjs",
     "build": "vite build",
-    "test": "node --test tests/*.test.mjs",
+    "test": "node --test",
     "verify:assets": "node tools/verify-assets.mjs"
   },
   "dependencies": {
-    "pixi.js": "7.4.3",
-    "pixi-spine": "4.0.6"
+    "pixi-spine": "4.0.6",
+    "pixi.js": "7.4.3"
   },
   "devDependencies": {
-    "vite": "7.2.2"
+    "playwright-core": "1.65.1",
+    "vite": "7.3.8"
   }
 }

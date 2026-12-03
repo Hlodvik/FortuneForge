@@ -1,0 +1,272 @@
+
+jackpot.png
+size: 1462, 1462
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+images/big
+  rotate: false
+  xy: 2, 601
+  size: 498, 100
+  orig: 498, 100
+  offset: 0, 0
+  index: -1
+images/big_text
+  rotate: false
+  xy: 994, 104
+  size: 200, 64
+  orig: 200, 64
+  offset: 0, 0
+  index: -1
+images/diamond
+  rotate: false
+  xy: 2, 1210
+  size: 1024, 250
+  orig: 1024, 250
+  offset: 0, 0
+  index: -1
+images/jackpot_idle/jackpot_idle_000
+  rotate: false
+  xy: 2, 323
+  size: 348, 158
+  orig: 400, 300
+  offset: 27, 71
+  index: -1
+images/jackpot_idle/jackpot_idle_001
+  rotate: false
+  xy: 2, 163
+  size: 348, 158
+  orig: 400, 300
+  offset: 27, 71
+  index: -1
+images/jackpot_idle/jackpot_idle_002
+  rotate: false
+  xy: 2, 3
+  size: 348, 158
+  orig: 400, 300
+  offset: 27, 71
+  index: -1
+images/jackpot_idle/jackpot_idle_003
+  rotate: true
+  xy: 930, 860
+  size: 348, 158
+  orig: 400, 300
+  offset: 27, 71
+  index: -1
+images/jackpot_idle/jackpot_idle_004
+  rotate: true
+  xy: 1090, 876
+  size: 348, 158
+  orig: 400, 300
+  offset: 27, 71
+  index: -1
+images/jackpot_idle/jackpot_idle_005
+  rotate: true
+  xy: 1250, 876
+  size: 348, 158
+  orig: 400, 300
+  offset: 27, 71
+  index: -1
+images/jackpot_idle/jackpot_idle_006
+  rotate: false
+  xy: 1090, 716
+  size: 348, 158
+  orig: 400, 300
+  offset: 27, 71
+  index: -1
+images/jackpot_idle/jackpot_idle_007
+  rotate: false
+  xy: 638, 681
+  size: 348, 158
+  orig: 400, 300
+  offset: 27, 71
+  index: -1
+images/jackpot_idle/jackpot_idle_008
+  rotate: false
+  xy: 588, 521
+  size: 348, 158
+  orig: 400, 300
+  offset: 27, 71
+  index: -1
+images/jackpot_idle/jackpot_idle_009
+  rotate: false
+  xy: 588, 361
+  size: 348, 158
+  orig: 400, 300
+  offset: 27, 71
+  index: -1
+images/jackpot_sweep/jackpot_sweep_000
+  rotate: false
+  xy: 352, 4
+  size: 75, 85
+  orig: 290, 85
+  offset: 0, 0
+  index: -1
+images/jackpot_sweep/jackpot_sweep_001
+  rotate: false
+  xy: 1293, 149
+  size: 120, 85
+  orig: 290, 85
+  offset: 0, 0
+  index: -1
+images/jackpot_sweep/jackpot_sweep_002
+  rotate: true
+  xy: 820, 34
+  size: 165, 85
+  orig: 290, 85
+  offset: 0, 0
+  index: -1
+images/jackpot_sweep/jackpot_sweep_003
+  rotate: false
+  xy: 994, 17
+  size: 177, 85
+  orig: 290, 85
+  offset: 33, 0
+  index: -1
+images/jackpot_sweep/jackpot_sweep_004
+  rotate: false
+  xy: 1196, 62
+  size: 177, 85
+  orig: 290, 85
+  offset: 78, 0
+  index: -1
+images/jackpot_sweep/jackpot_sweep_005
+  rotate: true
+  xy: 907, 2
+  size: 166, 85
+  orig: 290, 85
+  offset: 123, 0
+  index: -1
+images/jackpot_sweep/jackpot_sweep_006
+  rotate: true
+  xy: 988, 736
+  size: 122, 85
+  orig: 290, 85
+  offset: 168, 0
+  index: -1
+images/jackpot_sweep/jackpot_sweep_007
+  rotate: true
+  xy: 502, 624
+  size: 77, 84
+  orig: 290, 85
+  offset: 213, 1
+  index: -1
+images/major
+  rotate: false
+  xy: 2, 703
+  size: 566, 100
+  orig: 566, 100
+  offset: 0, 0
+  index: -1
+images/major_text
+  rotate: false
+  xy: 638, 841
+  size: 240, 64
+  orig: 240, 64
+  offset: 0, 0
+  index: -1
+images/mega
+  rotate: false
+  xy: 2, 805
+  size: 634, 100
+  orig: 634, 100
+  offset: 0, 0
+  index: -1
+images/mega_text
+  rotate: false
+  xy: 1051, 170
+  size: 240, 64
+  orig: 240, 64
+  offset: 0, 0
+  index: -1
+images/slices_glow/slices_glow_000
+  rotate: false
+  xy: 588, 201
+  size: 348, 158
+  orig: 400, 300
+  offset: 27, 71
+  index: -1
+images/slices_glow/slices_glow_001
+  rotate: false
+  xy: 1056, 556
+  size: 348, 158
+  orig: 400, 300
+  offset: 27, 71
+  index: -1
+images/slices_glow/slices_glow_002
+  rotate: false
+  xy: 1056, 396
+  size: 348, 158
+  orig: 400, 300
+  offset: 27, 71
+  index: -1
+images/slices_glow/slices_glow_003
+  rotate: false
+  xy: 1056, 236
+  size: 348, 158
+  orig: 400, 300
+  offset: 27, 71
+  index: -1
+images/slices_glow/slices_glow_004
+  rotate: false
+  xy: 470, 41
+  size: 348, 158
+  orig: 400, 300
+  offset: 27, 71
+  index: -1
+images/sparks/sparks_000
+  rotate: true
+  xy: 470, 216
+  size: 383, 116
+  orig: 396, 150
+  offset: 7, 0
+  index: -1
+images/sparks/sparks_001
+  rotate: true
+  xy: 938, 305
+  size: 374, 116
+  orig: 396, 150
+  offset: 14, 0
+  index: -1
+images/sparks/sparks_002
+  rotate: false
+  xy: 2, 483
+  size: 395, 116
+  orig: 396, 150
+  offset: 1, 0
+  index: -1
+images/sparks/sparks_003
+  rotate: false
+  xy: 1028, 1344
+  size: 396, 116
+  orig: 396, 150
+  offset: 0, 0
+  index: -1
+images/sparks/sparks_004
+  rotate: false
+  xy: 1028, 1226
+  size: 395, 116
+  orig: 396, 150
+  offset: 0, 0
+  index: -1
+images/sparks/sparks_005
+  rotate: true
+  xy: 352, 91
+  size: 390, 116
+  orig: 396, 150
+  offset: 0, 0
+  index: -1
+images/star
+  rotate: true
+  xy: 938, 206
+  size: 97, 111
+  orig: 125, 125
+  offset: 15, 7
+  index: -1
+images/super_text
+  rotate: false
+  xy: 2, 907
+  size: 926, 301
+  orig: 926, 302
+  offset: 0, 0
+  index: -1

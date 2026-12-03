@@ -1,0 +1,34 @@
+
+lowsymbols_animation.png
+size: 387, 387
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+sym_07
+  rotate: false
+  xy: 175, 195
+  size: 179, 190
+  orig: 272, 334
+  offset: 48, 71
+  index: -1
+sym_08
+  rotate: true
+  xy: 2, 11
+  size: 173, 196
+  orig: 272, 334
+  offset: 51, 68
+  index: -1
+sym_09
+  rotate: false
+  xy: 2, 186
+  size: 171, 199
+  orig: 272, 334
+  offset: 51, 68
+  index: -1
+sym_10
+  rotate: true
+  xy: 200, 58
+  size: 135, 185
+  orig: 272, 334
+  offset: 64, 75
+  index: -1

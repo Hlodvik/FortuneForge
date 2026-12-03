@@ -1,0 +1,160 @@
+
+fs_scatter_animation.png
+size: 699, 699
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+bg_sparks/bg_sparks_000
+  rotate: true
+  xy: 393, 94
+  size: 127, 150
+  orig: 136, 167
+  offset: 6, 6
+  index: -1
+bg_sparks/bg_sparks_001
+  rotate: true
+  xy: 274, 249
+  size: 126, 151
+  orig: 136, 167
+  offset: 6, 5
+  index: -1
+bg_sparks/bg_sparks_002
+  rotate: true
+  xy: 427, 223
+  size: 126, 151
+  orig: 136, 167
+  offset: 5, 5
+  index: -1
+bg_sparks/bg_sparks_003
+  rotate: true
+  xy: 427, 351
+  size: 128, 152
+  orig: 136, 167
+  offset: 4, 5
+  index: -1
+bg_sparks/bg_sparks_004
+  rotate: false
+  xy: 545, 72
+  size: 129, 149
+  orig: 136, 167
+  offset: 3, 9
+  index: -1
+bg_sparks/bg_sparks_005
+  rotate: false
+  xy: 259, 97
+  size: 132, 150
+  orig: 136, 167
+  offset: 1, 8
+  index: -1
+bg_sparks/bg_sparks_006
+  rotate: true
+  xy: 274, 377
+  size: 132, 151
+  orig: 136, 167
+  offset: 1, 7
+  index: -1
+lure
+  rotate: false
+  xy: 2, 80
+  size: 255, 283
+  orig: 272, 334
+  offset: 17, 0
+  index: -1
+lure_bg
+  rotate: false
+  xy: 2, 365
+  size: 270, 332
+  orig: 272, 334
+  offset: 1, 1
+  index: -1
+lure_shape
+  rotate: false
+  xy: 274, 511
+  size: 218, 186
+  orig: 272, 334
+  offset: 24, 86
+  index: -1
+lure_strips
+  rotate: true
+  xy: 494, 481
+  size: 216, 185
+  orig: 272, 334
+  offset: 25, 87
+  index: -1
+lure_swipe/lure_swipe_000
+  rotate: true
+  xy: 523, 83
+  size: 9, 20
+  orig: 136, 167
+  offset: 12, 115
+  index: -1
+lure_swipe/lure_swipe_001
+  rotate: true
+  xy: 427, 485
+  size: 24, 42
+  orig: 136, 167
+  offset: 12, 94
+  index: -1
+lure_swipe/lure_swipe_002
+  rotate: false
+  xy: 442, 33
+  size: 47, 59
+  orig: 136, 167
+  offset: 12, 77
+  index: -1
+lure_swipe/lure_swipe_003
+  rotate: false
+  xy: 95, 11
+  size: 73, 67
+  orig: 136, 167
+  offset: 13, 69
+  index: -1
+lure_swipe/lure_swipe_004
+  rotate: false
+  xy: 2, 2
+  size: 91, 76
+  orig: 136, 167
+  offset: 16, 59
+  index: -1
+lure_swipe/lure_swipe_005
+  rotate: false
+  xy: 259, 8
+  size: 96, 87
+  orig: 136, 167
+  offset: 21, 47
+  index: -1
+lure_swipe/lure_swipe_006
+  rotate: false
+  xy: 357, 9
+  size: 83, 83
+  orig: 136, 167
+  offset: 37, 44
+  index: -1
+lure_swipe/lure_swipe_007
+  rotate: false
+  xy: 170, 11
+  size: 58, 67
+  orig: 136, 167
+  offset: 63, 43
+  index: -1
+lure_swipe/lure_swipe_008
+  rotate: false
+  xy: 491, 51
+  size: 30, 41
+  orig: 136, 167
+  offset: 91, 43
+  index: -1
+lure_swipe/lure_swipe_009
+  rotate: false
+  xy: 681, 678
+  size: 15, 19
+  orig: 136, 167
+  offset: 106, 43
+  index: -1
+star
+  rotate: false
+  xy: 581, 364
+  size: 101, 115
+  orig: 125, 125
+  offset: 12, 6
+  index: -1

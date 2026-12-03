@@ -227,10 +227,48 @@ async function readLocalFile(file) {
 export async function loadResourceInputs(inputPaths) {
   const inputs = [];
   const inputFiles = [];
-  function maybeBundle(bytes, source) {
-    let value;
-    try { value = JSON.parse(bytes.toString('utf8')); } catch { return; }
-    if (resourceBundle(value)) inputs.push({ bundle: value, source: { ...source, sha256: digest(bytes), bytes: bytes.length } });
+  function retainedBundles(retained, inputPath) {
+    const resolve = declared => {
+      const safe = safeRelativeUrl(declared);
+      const matches = retained.filter(({ resource }) => {
+        if (resource.status !== 200 || !resource.url?.startsWith('http')) return false;
+        return decodeURIComponent(new URL(resource.url).pathname).endsWith(`/${safe}`);
+      });
+      if (!matches.length) return null;
+      if (new Set(matches.map(({ bytes }) => digest(bytes))).size > 1)
+        fail(`Ambiguous retained external media: ${declared}.`);
+      return matches[0];
+    };
+    for (const { resource, bytes } of retained) {
+      let bundle;
+      try { bundle = JSON.parse(bytes.toString('utf8')); } catch { continue; }
+      if (!resourceBundle(bundle)) continue;
+      for (const kind of ['image', 'texture', 'spineAsset']) {
+        for (const entry of bundle[kind] ?? []) {
+          if ('base64Data' in entry || 'spineAtlas' in entry || 'spineSkeleton' in entry) continue;
+          if (kind === 'spineAsset') {
+            const atlas = resolve(`${entry.url}.atlas`);
+            const skeleton = resolve(`${entry.url}.json`);
+            if (atlas && skeleton) {
+              entry.spineAtlas = atlas.bytes.toString('utf8');
+              entry.spineSkeleton = skeleton.bytes.toString('utf8');
+            }
+          } else {
+            const image = resolve(entry.url);
+            if (image) {
+              const media = image.resource.body.mediaType?.split(';', 1)[0];
+              if (!media?.startsWith('image/')) fail('An external image has no image media type.');
+              entry.base64Data = image.bytes.toString('base64');
+              entry.base64Header = `data:${media};base64,`;
+            }
+          }
+        }
+      }
+      inputs.push({ bundle, source: { inputPath, sourceUrl: resource.url ?? null,
+        evidenceId: resource.evidenceId ?? null, transactionId: resource.transactionId ?? null,
+        status: resource.status, sha256: digest(bytes), bytes: bytes.length,
+        externalMediaResolution: 'Declarations joined only to matching retained successful response bytes.' } });
+    }
   }
   for (const inputPath of inputPaths) {
     const absolute = path.resolve(inputPath);
@@ -242,23 +280,26 @@ export async function loadResourceInputs(inputPaths) {
     if (resourceBundle(value)) { inputs.push({ bundle: value, source }); continue; }
     if (Array.isArray(value.records)) {
       const captured = prepareCapture(value);
+      const retained = [];
       for (const resource of captured.manifest.resources) {
         if (!resource.file) continue;
         const body = captured.files.get(resource.file);
-        maybeBundle(body, { inputPath: absolute, sourceUrl: resource.url, evidenceId: resource.evidenceId,
-          transactionId: resource.transactionId, status: resource.status });
+        retained.push({ resource, bytes: body });
       }
+      retainedBundles(retained, absolute);
       continue;
     }
     if (value.formatVersion === 1 && Array.isArray(value.resources)) {
+      const retained = [];
       for (const resource of value.resources) {
         if (!resource.file) continue;
         const relative = safeRelativeUrl(resource.file);
         const body = await readLocalFile(path.join(path.dirname(absolute), relative));
         if (resource.body?.state !== 'captured' || resource.body.sha256 !== digest(body)
             || resource.body.bytes !== body.length) fail('Extracted manifest resource hash or length mismatch.');
-        maybeBundle(body, { inputPath: absolute, sourceUrl: resource.url ?? null, evidenceId: resource.evidenceId ?? null });
+        retained.push({ resource, bytes: body });
       }
+      retainedBundles(retained, absolute);
       continue;
     }
     fail(`Input is neither a resource bundle, extraction manifest nor REA Evidence: ${absolute}.`);

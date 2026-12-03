@@ -1,0 +1,20 @@
+
+frame_glow.png
+size: 1203, 1203
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+images/glow
+  rotate: false
+  xy: 2, 627
+  size: 904, 574
+  orig: 930, 630
+  offset: 13, 28
+  index: -1
+images/sparks_glow
+  rotate: false
+  xy: 2, 2
+  size: 805, 623
+  orig: 900, 666
+  offset: 42, 25
+  index: -1

@@ -1,0 +1,237 @@
+
+feature_splash.png
+size: 1873, 1356
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+100
+  rotate: true
+  xy: 1557, 22
+  size: 181, 111
+  orig: 196, 121
+  offset: 7, 4
+  index: -1
+150
+  rotate: false
+  xy: 1670, 92
+  size: 181, 111
+  orig: 194, 119
+  offset: 5, 4
+  index: -1
+50.00
+  rotate: false
+  xy: 1031, 442
+  size: 127, 111
+  orig: 145, 121
+  offset: 9, 5
+  index: -1
+5000x
+  rotate: true
+  xy: 2, 280
+  size: 1074, 372
+  orig: 1135, 382
+  offset: 31, 4
+  index: -1
+FreeSpins_swipe/text_swipe_000
+  rotate: false
+  xy: 1166, 743
+  size: 20, 45
+  orig: 68, 91
+  offset: 2, 7
+  index: -1
+FreeSpins_swipe/text_swipe_001
+  rotate: true
+  xy: 768, 290
+  size: 24, 48
+  orig: 68, 91
+  offset: 3, 4
+  index: -1
+FreeSpins_swipe/text_swipe_002
+  rotate: false
+  xy: 1821, 538
+  size: 32, 52
+  orig: 68, 91
+  offset: 4, 0
+  index: -1
+FreeSpins_swipe/text_swipe_003
+  rotate: false
+  xy: 1821, 592
+  size: 40, 52
+  orig: 68, 91
+  offset: 6, 0
+  index: -1
+FreeSpins_swipe/text_swipe_004
+  rotate: false
+  xy: 1140, 388
+  size: 48, 52
+  orig: 68, 91
+  offset: 7, 0
+  index: -1
+FreeSpins_swipe/text_swipe_005
+  rotate: false
+  xy: 1821, 686
+  size: 50, 52
+  orig: 68, 91
+  offset: 11, 1
+  index: -1
+FreeSpins_swipe/text_swipe_006
+  rotate: false
+  xy: 1140, 336
+  size: 46, 50
+  orig: 68, 91
+  offset: 17, 3
+  index: -1
+FreeSpins_swipe/text_swipe_007
+  rotate: true
+  xy: 1821, 646
+  size: 38, 43
+  orig: 68, 91
+  offset: 26, 9
+  index: -1
+FreeSpins_swipe/text_swipe_008
+  rotate: true
+  xy: 724, 284
+  size: 30, 42
+  orig: 68, 91
+  offset: 34, 10
+  index: -1
+FreeSpins_swipe/text_swipe_009
+  rotate: true
+  xy: 818, 292
+  size: 22, 41
+  orig: 68, 91
+  offset: 42, 11
+  index: -1
+FreeSpins_swipe/text_swipe_010
+  rotate: true
+  xy: 861, 294
+  size: 20, 41
+  orig: 68, 91
+  offset: 45, 11
+  index: -1
+FreeSpins_swipe/text_swipe_011
+  rotate: false
+  xy: 1166, 700
+  size: 18, 41
+  orig: 68, 91
+  offset: 47, 11
+  index: -1
+GoldBar_2
+  rotate: true
+  xy: 1526, 740
+  size: 268, 332
+  orig: 272, 334
+  offset: 3, 1
+  index: -1
+GoldBar_3
+  rotate: true
+  xy: 1191, 520
+  size: 268, 332
+  orig: 272, 334
+  offset: 2, 1
+  index: -1
+Sparkle
+  rotate: false
+  xy: 1557, 205
+  size: 248, 247
+  orig: 274, 336
+  offset: 16, 42
+  index: -1
+Sunset Free Spins
+  rotate: true
+  xy: 376, 284
+  size: 403, 346
+  orig: 403, 346
+  offset: 0, 0
+  index: -1
+Sym_02
+  rotate: true
+  xy: 571, 13
+  size: 269, 332
+  orig: 272, 334
+  offset: 1, 1
+  index: -1
+Wild_idle_000
+  rotate: true
+  xy: 1525, 454
+  size: 284, 294
+  orig: 290, 301
+  offset: 3, 4
+  index: -1
+backplate
+  rotate: true
+  xy: 376, 689
+  size: 665, 623
+  orig: 668, 626
+  offset: 2, 1
+  index: -1
+diamond
+  rotate: false
+  xy: 1031, 329
+  size: 107, 111
+  orig: 107, 112
+  offset: 0, 1
+  index: -1
+fill
+  rotate: false
+  xy: 1191, 17
+  size: 108, 501
+  orig: 108, 501
+  offset: 0, 0
+  index: -1
+flare
+  rotate: false
+  xy: 1526, 1010
+  size: 344, 344
+  orig: 500, 500
+  offset: 81, 81
+  index: -1
+glow
+  rotate: false
+  xy: 724, 316
+  size: 305, 371
+  orig: 333, 401
+  offset: 14, 15
+  index: -1
+hook
+  rotate: false
+  xy: 2, 2
+  size: 230, 276
+  orig: 272, 334
+  offset: 24, 58
+  index: -1
+meter_glow
+  rotate: false
+  xy: 1301, 26
+  size: 254, 426
+  orig: 521, 426
+  offset: 135, 0
+  index: -1
+particles
+  rotate: false
+  xy: 905, 10
+  size: 284, 304
+  orig: 300, 304
+  offset: 9, 0
+  index: -1
+scatter
+  rotate: true
+  xy: 234, 6
+  size: 272, 335
+  orig: 272, 335
+  offset: 0, 0
+  index: -1
+sockets
+  rotate: false
+  xy: 1001, 790
+  size: 523, 564
+  orig: 655, 614
+  offset: 49, 0
+  index: -1
+x25
+  rotate: true
+  xy: 1031, 555
+  size: 233, 133
+  orig: 257, 216
+  offset: 13, 41
+  index: -1

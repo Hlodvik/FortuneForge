@@ -1,0 +1,34 @@
+
+spin_button.png
+size: 330, 330
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+spin
+  rotate: true
+  xy: 176, 102
+  size: 93, 143
+  orig: 98, 144
+  offset: 2, 0
+  index: -1
+spin_base
+  rotate: false
+  xy: 2, 156
+  size: 172, 172
+  orig: 178, 178
+  offset: 4, 0
+  index: -1
+spin_icon_autoplay_start
+  rotate: false
+  xy: 176, 197
+  size: 131, 131
+  orig: 159, 159
+  offset: 15, 13
+  index: -1
+spin_icon_autoplay_stop
+  rotate: false
+  xy: 2, 2
+  size: 152, 152
+  orig: 180, 180
+  offset: 15, 13
+  index: -1

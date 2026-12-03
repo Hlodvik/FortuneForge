@@ -1,0 +1,118 @@
+
+win_box.png
+size: 731, 731
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+images/win_box
+  rotate: false
+  xy: 2, 365
+  size: 302, 364
+  orig: 400, 450
+  offset: 49, 43
+  index: -1
+images/win_box/win box_000
+  rotate: false
+  xy: 2, 174
+  size: 159, 189
+  orig: 200, 225
+  offset: 13, 36
+  index: -1
+images/win_box/win box_001
+  rotate: false
+  xy: 467, 564
+  size: 165, 165
+  orig: 200, 225
+  offset: 16, 60
+  index: -1
+images/win_box/win box_002
+  rotate: true
+  xy: 454, 359
+  size: 172, 134
+  orig: 200, 225
+  offset: 20, 89
+  index: -1
+images/win_box/win box_003
+  rotate: true
+  xy: 158, 2
+  size: 170, 116
+  orig: 200, 225
+  offset: 26, 103
+  index: -1
+images/win_box/win box_004
+  rotate: true
+  xy: 2, 6
+  size: 166, 154
+  orig: 200, 225
+  offset: 30, 61
+  index: -1
+images/win_box/win box_005
+  rotate: false
+  xy: 306, 543
+  size: 159, 186
+  orig: 200, 225
+  offset: 37, 24
+  index: -1
+images/win_box/win box_006
+  rotate: false
+  xy: 442, 162
+  size: 121, 195
+  orig: 200, 225
+  offset: 74, 10
+  index: -1
+images/win_box/win box_007
+  rotate: true
+  xy: 276, 56
+  size: 104, 197
+  orig: 200, 225
+  offset: 89, 6
+  index: -1
+images/win_box/win box_008
+  rotate: false
+  xy: 634, 533
+  size: 90, 196
+  orig: 200, 225
+  offset: 102, 4
+  index: -1
+images/win_box/win box_009
+  rotate: true
+  xy: 475, 37
+  size: 102, 196
+  orig: 200, 225
+  offset: 88, 3
+  index: -1
+images/win_box/win box_010
+  rotate: false
+  xy: 565, 141
+  size: 115, 195
+  orig: 200, 225
+  offset: 74, 2
+  index: -1
+images/win_box/win box_011
+  rotate: false
+  xy: 590, 338
+  size: 125, 193
+  orig: 200, 225
+  offset: 62, 3
+  index: -1
+images/win_box/win box_012
+  rotate: false
+  xy: 306, 165
+  size: 134, 192
+  orig: 200, 225
+  offset: 52, 3
+  index: -1
+images/win_box/win box_013
+  rotate: false
+  xy: 163, 175
+  size: 141, 188
+  orig: 200, 225
+  offset: 44, 3
+  index: -1
+images/win_box/win box_014
+  rotate: false
+  xy: 306, 359
+  size: 146, 182
+  orig: 200, 225
+  offset: 38, 3
+  index: -1

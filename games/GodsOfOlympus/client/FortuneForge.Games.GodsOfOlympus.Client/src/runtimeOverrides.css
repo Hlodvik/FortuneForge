@@ -81,52 +81,6 @@
   border-right-color: rgb(255 237 180 / 36%);
 }
 
-.slots-page[data-slot-theme='gods-of-olympus-cabinet-v1'] .spin-button {
-  cursor: pointer;
-  border-color: #fff1a3;
-  background:
-    radial-gradient(circle at 50% 50%, #fff2a9 0 8%, #c58d20 9% 22%, #3b367c 23% 34%, transparent 35%),
-    repeating-conic-gradient(from 0deg, #e6b642 0 8deg, #4b438e 9deg 29deg, #f6d76e 30deg 38deg, #252355 39deg 46deg),
-    linear-gradient(145deg, #5e59a4, #1d1b49);
-  box-shadow:
-    inset 0 0 0 0.14rem rgb(29 25 79 / 74%),
-    inset 0.14rem 0.14rem 0.3rem rgb(255 246 189 / 42%),
-    0 0 0 1px rgb(255 233 142 / 46%),
-    0 0.48rem 0.8rem rgb(6 7 35 / 58%);
-  color: #fff9df;
-}
-
-.slots-page[data-slot-theme='gods-of-olympus-cabinet-v1'] .spin-button:hover:not(:disabled),
-.slots-page[data-slot-theme='gods-of-olympus-cabinet-v1'] .spin-button:focus-visible {
-  background:
-    radial-gradient(circle at 50% 50%, #fffbd2 0 9%, #e0a82c 10% 23%, #5b55ad 24% 35%, transparent 36%),
-    repeating-conic-gradient(from 0deg, #ffd862 0 8deg, #5d56b3 9deg 29deg, #fff0a5 30deg 38deg, #302b76 39deg 46deg),
-    linear-gradient(145deg, #7069c0, #25205e);
-  box-shadow:
-    inset 0 0 0 0.14rem rgb(35 30 92 / 76%),
-    inset 0.14rem 0.14rem 0.32rem rgb(255 249 210 / 56%),
-    0 0 0 1px rgb(255 242 177 / 68%),
-    0 0 1.08rem rgb(255 213 87 / 52%),
-    0 0.48rem 0.8rem rgb(6 7 35 / 58%);
-}
-
-.slots-page[data-slot-theme='gods-of-olympus-cabinet-v1'] .spin-button--active:not(.spin-button--stopping) {
-  border-color: #94ddff;
-  background:
-    radial-gradient(circle at 50% 50%, #f8f5bf 0 8%, #69c8ff 9% 23%, #303782 24% 35%, transparent 36%),
-    repeating-conic-gradient(from 0deg, #65c8ff 0 8deg, #353682 9deg 29deg, #d6f6ff 30deg 38deg, #1d215b 39deg 46deg),
-    linear-gradient(145deg, #3d70b2, #181b58);
-  box-shadow:
-    inset 0 0 0 0.14rem rgb(23 26 83 / 76%),
-    0 0 0 1px rgb(157 224 255 / 56%),
-    0 0 1.08rem rgb(86 193 255 / 60%),
-    0 0.48rem 0.8rem rgb(6 7 35 / 58%);
-}
-
-.slots-page[data-slot-theme='gods-of-olympus-cabinet-v1'] .spin-button:disabled {
-  cursor: not-allowed;
-}
-
 @media (max-width: 640px) {
   .slots-page[data-slot-theme='gods-of-olympus-cabinet-v1'] .slot-game-frame {
     width: min(96%, 34rem);

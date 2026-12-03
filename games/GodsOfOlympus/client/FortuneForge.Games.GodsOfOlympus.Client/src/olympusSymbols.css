@@ -1,0 +1,63 @@
+/* Symbol frames and landing curve come from the captured reference, owned by this package. */
+.olympus-game .olympus-reel .slot-symbol {
+  border: 0; background: none; box-shadow: none; overflow: visible;
+}
+.olympus-game .olympus-reel .slot-symbol::before,
+.olympus-game .olympus-reel .slot-symbol::after { display: none; }
+.olympus-game .olympus-reel .slot-symbol__image {
+  width: 90%; height: 94%; max-width: 90%; max-height: 94%; object-fit: contain;
+  filter: drop-shadow(0 3px 2px #09030a88);
+}
+.olympus-game .olympus-reel .slot-symbol[data-symbol='ACE'] .slot-symbol__artwork::after {
+  font: 900 clamp(.5rem,1.6vw,1.2rem)/1 Georgia,serif; letter-spacing: -.05em;
+}
+.olympus-game .olympus-reel .olympus-symbol--landed .slot-symbol__artwork {
+  animation: olympus-reference-landing 750ms linear both;
+}
+.olympus-game .olympus-reel .gods-tumble__cell--award {
+  filter: none; animation: none;
+}
+.olympus-game .olympus-reel .gods-tumble__cell--award::after {
+  inset: -3%; z-index: 3; border-radius: 0; box-shadow: none;
+  background: url('./assets/art/reference/win-frame.png') 0 0 / 900% 100% no-repeat;
+  animation: olympus-reference-win-frame 600ms steps(9,end) infinite;
+}
+.olympus-game .olympus-reel .gods-tumble__cell--award .slot-symbol__image {
+  animation: olympus-reference-prize 900ms ease-in-out infinite;
+}
+.olympus-game[data-phase='clear'] .olympus-reel .gods-tumble__cell--clear {
+  animation: none; filter: none;
+}
+.olympus-game[data-phase='clear'] .olympus-reel .gods-tumble__cell--clear .slot-symbol__image {
+  animation: olympus-reference-vanish 130ms ease-in forwards;
+}
+.olympus-game[data-phase='clear'] .olympus-reel .gods-tumble__cell--clear::after {
+  content: ''; position: absolute; inset: -20%; z-index: 4; pointer-events: none;
+  background: url('./assets/art/reference/disappear.png') 0 0 / 1500% 100% no-repeat;
+  animation: olympus-reference-disappear var(--olympus-clear-time) steps(15,end) forwards;
+}
+@keyframes olympus-reference-landing {
+  0%,100% { transform: translateY(0) scaleY(1); }
+  11.1111% { transform: translateY(3.112%) scaleY(.85); }
+  28.8889% { transform: translateY(-1.037%) scaleY(1.05); }
+  46.6667% { transform: translateY(2.075%) scaleY(.9); }
+  64.4444% { transform: translateY(-.622%) scaleY(1.03); }
+  82.2222% { transform: translateY(1.037%) scaleY(.95); }
+}
+/* One frame width is 1/9 or 1/15 of the strip; step past the last frame at cycle end. */
+@keyframes olympus-reference-win-frame { to { background-position: 112.5% 0; } }
+@keyframes olympus-reference-disappear { to { background-position: 107.142857% 0; } }
+@keyframes olympus-reference-prize {
+  0%,100% { transform: scale(1); filter: drop-shadow(0 3px 2px #09030a88); }
+  35% { transform: scale(1.12); filter: brightness(1.16) drop-shadow(0 0 7px #fff3bd66); }
+  65% { transform: scale(1.05); }
+}
+@keyframes olympus-reference-vanish { to { transform: scale(.3); opacity: 0; } }
+@media(prefers-reduced-motion:reduce) {
+  .olympus-game .olympus-reel .slot-symbol__artwork,
+  .olympus-game .olympus-reel .slot-symbol__image,
+  .olympus-game .olympus-reel .gods-tumble__cell::after { animation: none!important; }
+}
+.olympus-game[data-reveal-immediately] .olympus-reel .slot-symbol__artwork,
+.olympus-game[data-reveal-immediately] .olympus-reel .slot-symbol__image,
+.olympus-game[data-reveal-immediately] .olympus-reel .gods-tumble__cell::after { animation: none!important; }

@@ -15,5 +15,5 @@ public static class OlympusRoundStateCodec
         {
             // Weighted legacy collections could save a one-point lock. Preserve it for reconciliation.
             if (wager != 1) GodsOfOlympusEngine.ValidateWager(wager, isFreeSpin: true);
-        });
+        }, validateNativeState: static json => _ = OlympusDivineState.Parse(json));
 }

@@ -14,13 +14,17 @@ public sealed class OlympusSpinReportingTests
     private const string Account = "olympus-report-compatibility";
 
     [Fact]
-    public void CurrentTumbleKeepsBothBoardsAndMultiplierWithExactIntegerDrawsAndCents()
+    public void HistoricalV4KeepsBothBoardsAndMultiplierWithExactIntegerDrawsAndCents()
     {
         var before = new ClassicSlotRoundState(0, 0, null, 11, 55, 7,
             new Dictionary<string, long> { ["sync"] = 7 }, new Dictionary<string, long> { ["sync"] = 14 });
         var indexes = DrawsFor(OlympusTumbleRules.EngineVersion);
-        var round = OlympusRoundPolicy.Prepare(Account, new("olympus-tumble-native-test", 6, false), before,
-            DateTime.UtcNow, null, new ScriptedDraws(indexes));
+        var saved = new GodsOfOlympusEngine(new ScriptedDraws(indexes)).SpinTumble(6,
+            engineVersion: OlympusTumbleRules.EngineVersion);
+        var engine = new OlympusRoundEngineResult(saved, null, null, DateTime.UtcNow);
+        var round = new OlympusPreparedRound(Guid.NewGuid(), Account, new("olympus-tumble-native-test", 6, false),
+            before, engine, OlympusRoundPolicy.Advance(before, engine, false), OlympusRoundPolicy.OutcomeDigest(engine),
+            150, 900, false, engine.GeneratedAtUtc, null);
         var result = Settle(round);
         var response = OlympusSpinResponse.From(result);
         var report = OlympusSpinReport.Capture(round, result, round.Engine.GeneratedAtUtc);

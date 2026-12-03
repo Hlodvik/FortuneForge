@@ -17,3 +17,19 @@ export function tumbleWin(): OlympusResult {
     steps:[{reels:next,cleared,dropRows:[[5,5,5,5,5],[3,3,3,0,0],...[0,0,0,0].map(()=>[0,0,0,0,0])],amountPoints:6,
       awards:[{symbol:'2',amountPoints:6,positions:cleared}]}]}}
 }
+export function councilState(): OlympusState {
+  return { ...state(), freeSpinsRemaining: 15, freeSpinWagerPoints: 12,
+    councilRules: { chargeTarget: 40, initialSpins: 15, maximumSpins: 30, multiplierCap: 100, promiseMultiplier: 8, powerInterval: 5 },
+    divine: { charge: 0, fundedWagerPoints: 0, remaining: 15, wagerPoints: 12, god: null, multiplier: 1, played: 0, awardedPoints: 0 } }
+}
+export function councilResult(): OlympusResult {
+  const paid = result()
+  const power = paid.reels.map(column => [...column])
+  power[0][0] = 'ACE'; power[1][0] = 'ACE'
+  return { ...paid, ...councilState(), slotsCreditsBalance: 100, isFreeSpin: true, freeSpinsRemaining: 14,
+    divine: { ...councilState().divine!, remaining: 14, god: 'poseidon', played: 1 },
+    olympusTumble: { ...paid.olympusTumble!, divine: {
+      context: { isBonus: true, god: 'poseidon', multiplierBefore: 1, spinsPlayed: 0, spinsRemaining: 15, previousAwardedPoints: 0 },
+      power: { god: 'poseidon', positions: [{reel: 0, row: 0}, {reel: 1, row: 0}], reels: power },
+      scatters: 0, freeSpinsAwarded: 0, collectedMultiplier: 0, clearGridPoints: 0, promisePoints: 0 } } }
+}

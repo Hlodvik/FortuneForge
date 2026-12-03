@@ -37,6 +37,10 @@ public sealed record OlympusSpinResponse(
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public OlympusTumbleOutcome? OlympusTumble { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public OlympusDivineState? Divine { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public OlympusCouncilRules? CouncilRules { get; init; }
 
     public static OlympusSpinResponse From(OlympusRoundResult result)
     {
@@ -52,7 +56,9 @@ public sealed record OlympusSpinResponse(
             SpecialPointsBalance = features.SpecialPointsBalance,
             EnergyBalance = features.EnergyBalance,
             SealCollections = features.SealCollections,
-            FreeSpinFeatureMode = features.FreeSpinFeatureMode
+            FreeSpinFeatureMode = features.FreeSpinFeatureMode,
+            Divine = features.Divine,
+            CouncilRules = features.CouncilRules
         };
     }
 
@@ -63,10 +69,14 @@ public sealed record OlympusSpinResponse(
             var reels = tumble.Outcome.InitialReels;
             return new(tumble.SpinId, tumble.GameId, tumble.EngineVersion, tumble.BaseGame.Symbols.SymbolSetId,
                 tumble.EngineVersion, tumble.WagerPoints, tumble.PointValueInCents, new int[reels.Count], reels,
-                new(tumble.Outcome.TotalPoints, []), round.Before.Pity, false, 0, 0, 0, false)
+                new(tumble.Outcome.TotalPoints, []), round.Before.Pity, false,
+                tumble.Outcome.Divine is null ? 0 : round.Progress.CollectionFreeSpinsAwarded, 0, 0, false)
             {
                 OlympusTumble = tumble.Outcome,
-                ChargedWagerCents = round.WagerCents
+                ChargedWagerCents = round.WagerCents,
+                IsFreeSpin = tumble.DivineContext?.IsBonus == true,
+                Divine = tumble.Outcome.Divine is null ? null : OlympusDivineState.Parse(round.Progress.After.NativeStateJson),
+                CouncilRules = tumble.Outcome.Divine is null ? null : OlympusCouncilRules.ForEngineVersion(tumble.EngineVersion)
             };
         }
 

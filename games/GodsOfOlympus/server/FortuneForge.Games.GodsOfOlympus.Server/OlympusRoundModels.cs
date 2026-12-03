@@ -5,7 +5,8 @@ using FortuneForge.Games.Slots.Runtime;
 
 namespace FortuneForge.Games.GodsOfOlympus.Server;
 
-public sealed record OlympusRoundRequest(string OperationId, long WagerPoints, bool UseFreeSpin, bool UseSpecialBoost = false)
+public sealed record OlympusRoundRequest(string OperationId, long WagerPoints, bool UseFreeSpin, bool UseSpecialBoost = false,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? God = null)
     : IClassicSlotRoundRequest
 {
     public static bool IsValidOperationId(string? operationId) => IClassicSlotRoundRequest.IsValidOperationId(operationId);
@@ -17,6 +18,8 @@ public sealed record OlympusRoundStateReply(int FreeSpinsRemaining, long? FreeSp
     int SpecialPointsBalance, long EnergyBalance, IReadOnlyList<OlympusSealCollection> SealCollections,
     OlympusRoundRequest? PendingOperation = null, decimal? SlotsCreditsBalance = null)
 {
+    public OlympusDivineState Divine { get; init; } = OlympusDivineState.Empty;
+    public OlympusCouncilRules CouncilRules { get; init; } = OlympusCouncilRules.Current;
     internal static OlympusRoundStateReply From(ClassicSlotRoundState state, OlympusRoundRequest? pending = null,
         long? balanceCents = null)
     {
@@ -28,8 +31,11 @@ public sealed record OlympusRoundStateReply(int FreeSpinsRemaining, long? FreeSp
             var average = count == 0 ? 0 : checked((long)Math.Round(wager / (decimal)count, MidpointRounding.AwayFromZero));
             return new OlympusSealCollection(track, (int)count, average, required);
         }).ToArray();
-        return new(state.Carry?.Remaining ?? 0, state.Carry?.WagerPoints, state.Carry?.Mode, state.SpecialPoints,
-            state.Energy, collections, pending, balanceCents / 100m);
+        var divine = OlympusDivineState.Parse(state.NativeStateJson);
+        return new(divine.Remaining > 0 ? divine.Remaining : state.Carry?.Remaining ?? 0,
+            divine.Remaining > 0 ? divine.WagerPoints : state.Carry?.WagerPoints,
+            divine.Remaining > 0 ? null : state.Carry?.Mode, state.SpecialPoints,
+            state.Energy, collections, pending, balanceCents / 100m) { Divine = divine, CouncilRules = OlympusCouncilRules.For(divine) };
     }
 }
 

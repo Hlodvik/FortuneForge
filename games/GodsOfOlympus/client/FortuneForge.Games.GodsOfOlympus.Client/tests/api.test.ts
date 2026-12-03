@@ -1,7 +1,30 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { createOlympusApi, isOlympusResult } from '../src/api'
-import { state, result, reply, classic, tumbleWin } from './fixtures'
+import { createOlympusApi, isOlympusResult, isOlympusState } from '../src/api'
+import { state, result, reply, classic, tumbleWin, councilState, councilResult } from './fixtures'
 beforeEach(()=>sessionStorage.clear())
+it('accepts an eight-spin v7 Council with the forty-spark terms supplied by the server', () => {
+ const legacy = councilResult()
+ const current = { ...legacy, freeSpinsRemaining: 7,
+   councilRules: { ...legacy.councilRules!, chargeTarget: 40, initialSpins: 8 },
+   divine: { ...legacy.divine!, remaining: 7, mathVersion: 'olympus-divine-v7' },
+   olympusTumble: { ...legacy.olympusTumble!, divine: { ...legacy.olympusTumble!.divine!,
+     context: { ...legacy.olympusTumble!.divine!.context, spinsRemaining: 8 } } } }
+ expect(isOlympusResult(current)).toBe(true)
+ expect(isOlympusResult({ ...current, olympusTumble: { ...current.olympusTumble,
+   divine: { ...current.olympusTumble.divine, freeSpinsAwarded: 15 } } })).toBe(false)
+})
+it('accepts server-owned v6 meter terms while preserving v5 bonus recovery', () => {
+ const legacy = councilState()
+ expect(isOlympusState(legacy)).toBe(true)
+ const current = { ...legacy, councilRules: { ...legacy.councilRules!, chargeTarget: 100 },
+   divine: { ...legacy.divine!, charge: 99, fundedWagerPoints: 1188, mathVersion: 'olympus-divine-v6' } }
+ expect(isOlympusState(current)).toBe(true)
+ expect(isOlympusState({ ...current, divine: { ...current.divine, charge: 100 } })).toBe(false)
+ expect(isOlympusState({ ...current, divine: { ...current.divine, mathVersion: 'unknown' } })).toBe(false)
+ const settled = councilResult()
+ expect(isOlympusResult({ ...settled, councilRules: current.councilRules,
+   divine: { ...settled.divine!, mathVersion: 'olympus-divine-v6' } })).toBe(true)
+})
 describe('Olympus package paid contract',()=>{
  it('accepts its own server board and rejects malformed identities, coordinates and totals',()=>{
   expect(isOlympusResult(result())).toBe(true)
@@ -45,6 +68,31 @@ describe('Olympus package paid contract',()=>{
   const api=createOlympusApi(fetch,'funded');await api.state();await expect(api.spin(101,true,true)).rejects.toThrow('wager')
   await expect(api.spin(101,true)).resolves.toMatchObject({wagerPoints:101,isFreeSpin:true})
  })
+})
+it('retains the patron choice and exact free operation across a lost reply and a fresh API client', async () => {
+ let lost = true
+ const posts: RequestInit[] = []
+ const fetch = vi.fn(async (_path: string, init?: RequestInit) => {
+  if (init?.method === 'GET') return reply(councilState())
+  posts.push(init!); if (lost) throw Error('lost bonus reply')
+  return reply(councilResult())
+ })
+ const first = createOlympusApi(fetch, 'council-recovery-player'); await first.state()
+ await expect(first.spin(12, true, false, 'poseidon')).rejects.toThrow('lost bonus reply')
+ const restored = createOlympusApi(fetch, 'council-recovery-player'); await restored.state(); lost = false
+ await expect(restored.resume()).resolves.toMatchObject({ isFreeSpin: true, divine: { god: 'poseidon', remaining: 14 } })
+ expect(posts).toHaveLength(2); expect(posts[1]).toEqual(posts[0])
+ expect(JSON.parse(String(posts[0].body))).toMatchObject({ god: 'poseidon', useFreeSpin: true })
+ expect(restored.pending()).toBeUndefined()
+})
+it('validates patron mutations and rejects duplicated positions, altered totals and inconsistent bonus banks', () => {
+ expect(isOlympusResult(councilResult())).toBe(true)
+ for (const mutate of [
+  (v: ReturnType<typeof councilResult>) => { v.olympusTumble!.divine!.power!.positions.push({reel: 0, row: 0}) },
+  (v: ReturnType<typeof councilResult>) => { v.olympusTumble!.divine!.power!.reels[3][2] = 'ACE' },
+  (v: ReturnType<typeof councilResult>) => { v.olympusTumble!.divine!.promisePoints = 96 },
+  (v: ReturnType<typeof councilResult>) => { v.divine!.remaining = 30 },
+ ]) { const value = councilResult(); mutate(value); expect(isOlympusResult(value)).toBe(false) }
 })
 it('validates every tumble award, clear, refill and multiplier against the settled presentation',()=>{
  const win=tumbleWin();expect(isOlympusResult(win)).toBe(true)

@@ -1,0 +1,57 @@
+.olympus-controls {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: max(480px, var(--olympus-board-width, 900px));
+  min-width: 0;
+  margin: 0 auto;
+  padding: .25rem clamp(.6rem, 3vw, 2rem) .35rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 1px solid #d9b55d80;
+  border-radius: .7rem;
+  background: linear-gradient(180deg, #171b32e6, #090c1ce8);
+  box-shadow: inset 0 -1px 0 #f8dd8d26, 0 12px 28px #04061040;
+}
+.olympus-controls__wager { display: grid; gap: .25rem; min-width: 0; }
+.olympus-controls__wager label { font: 700 .65rem/1.4 Arial, sans-serif; letter-spacing: .16em; color: #d7bc7a; }
+.olympus-controls__wager select, .olympus-controls__wager output { font: 700 clamp(1.25rem, 3vw, 1.8rem)/1.25 Georgia, serif; font-variant-numeric: tabular-nums; color: #fff5dc; }
+.olympus-controls__wager select { max-width: 100%; border: 0; border-radius: .25rem; padding: .1rem 1rem .1rem 0; background: transparent; cursor: pointer; color-scheme: dark; }
+.olympus-controls__wager small { font: 600 .6rem/1.5 Arial, sans-serif; letter-spacing: .1em; color: #c4c7d1; }
+.olympus-controls__cluster { display: grid; justify-items: center; gap: .25rem; }
+.olympus-controls__row { display: flex; align-items: center; gap: .65rem; }
+.olympus-controls button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; cursor: pointer; color: #fff9e9; }
+.olympus-controls__step { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1px solid #e7d6a980; border-radius: 50%; background: #ffffff07; transition: background .15s, border-color .15s; }
+.olympus-controls__step svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.olympus-controls__step:hover:enabled { background: #d5b56824; border-color: #ffe6a4; }
+.olympus-controls__spin { position: relative; isolation: isolate; width: 82px; height: 82px; display: grid; place-items: center; padding: 14px; border: 2px solid #fff9e9; border-radius: 50%; background: #0b0e1b99; box-shadow: 0 0 0 3px #080c1770; transition: background .18s, box-shadow .18s, transform .12s; }
+.olympus-controls__spin-icon { width: 100%; height: 100%; fill: currentColor; filter: drop-shadow(0 2px 2px #0008); transition: transform .25s; }
+.olympus-controls__spin:hover:enabled { background: radial-gradient(circle at 40% 30%, #bd9c5455, #161b30 75%); box-shadow: 0 0 0 4px #080c1770, 0 0 0 5px #ffe2a3a6, 0 0 24px #e9c36633; }
+.olympus-controls__spin:hover:enabled:not([data-running]) .olympus-controls__spin-icon { transform: rotate(18deg); }
+.olympus-controls__spin:active:enabled { transform: scale(.94); }
+.olympus-controls__spin[data-stopping] { opacity: .6; }
+.olympus-controls__auto { min-height: 30px; min-width: 102px; display: flex; align-items: center; justify-content: center; gap: .25rem; padding: .1rem .55rem; border: 1px solid #e7d6a980; border-radius: 20px; background: #090d1c; font: 700 .61rem/1 Arial, sans-serif; letter-spacing: .06em; }
+.olympus-controls__auto svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.olympus-controls__auto[aria-pressed=true] { color: #ffe5a3; background: #6c521c80; border-color: #ffe5a3; }
+@media (max-width: 480px) {
+  .olympus-controls { padding: .3rem .6rem .4rem; gap: .5rem; }
+  .olympus-controls__row { gap: .5rem; }
+  .olympus-controls__spin { width: 72px; height: 72px; padding: 11px; }
+  .olympus-controls__wager small { font-size: .52rem; letter-spacing: .05em; }
+}
+@media (max-height: 500px) {
+  .olympus-controls__spin { width: 60px; height: 60px; padding: 9px; }
+  .olympus-controls__row { gap: .5rem; }
+  .olympus-controls__auto { min-height: 24px; }
+  .olympus-controls__wager select, .olympus-controls__wager output { font-size: 1.2rem; }
+}
+@media (max-width: 350px) {
+  .olympus-controls__row { gap: .3rem; }
+  .olympus-controls { padding-inline: .55rem; }
+  .olympus-controls__spin { width: 68px; height: 68px; }
+  .olympus-controls__wager select, .olympus-controls__wager output { font-size: 1.15rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .olympus-controls *, .olympus-controls__spin { transition: none; animation: none !important; }
+}

@@ -80,8 +80,9 @@ it('mounts Sunstone through its package host after authentication, without the r
 
 it('blocks a maintenance title before loading a manifest, authentication or a game runtime', async () => {
   const paused = SLOT_ROUTE_DEFINITIONS.filter(isGameUnderMaintenance)
-  expect(paused).toHaveLength(10)
+  expect(paused).toHaveLength(9)
   expect(paused.some(game => game.id === 'robot-revolution')).toBe(false)
+  expect(paused.some(game => game.id === 'gods-of-olympus')).toBe(false)
   for (const definition of paused) {
     const load = await renderRoute(definition.playPath!)
     expect(host.querySelector('[role="status"]')?.textContent).toContain('Under Maintenance')

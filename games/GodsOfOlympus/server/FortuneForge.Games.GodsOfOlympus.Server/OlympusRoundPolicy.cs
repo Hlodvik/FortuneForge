@@ -15,8 +15,12 @@ internal static class OlympusRoundPolicy
         ClassicSlotRoundState before, DateTime started, GameRequestObservation? observation, IGameRandomSource random)
     {
         var (mode, wagerCents, spendsLegacy) = Terms(request, before);
+        var divine = OlympusDivineState.Parse(before.NativeStateJson);
+        var context = request.UseFreeSpin && divine.Remaining > 0
+            ? new OlympusDivineContext(true, divine.God ?? request.God, divine.Multiplier, divine.Played, divine.Remaining, divine.AwardedPoints)
+            : null;
         var engine = OlympusSpinEvidence.Record(random, account, request.WagerPoints, request.UseSpecialBoost,
-            before.Energy, mode, before.Pity, request.UseFreeSpin);
+            before.Energy, mode, before.Pity, request.UseFreeSpin, context, divine.NextEngineVersion);
         var progress = Advance(before, engine, spendsLegacy);
         var round = new OlympusPreparedRound(Guid.NewGuid(), account, request, before, engine, progress,
             OutcomeDigest(engine), wagerCents, PayoutCents(engine), spendsLegacy, started, observation);
@@ -51,7 +55,21 @@ internal static class OlympusRoundPolicy
             round.OutcomeSha256 != OutcomeDigest(engine))
             throw new GameWalletUnavailableException();
 
-        if (round.Request.UseFreeSpin)
+        if (engine.Tumble is { DivineContext: { } context } divineTumble)
+        {
+            var saved = OlympusDivineState.Parse(round.Before.NativeStateJson);
+            var expected = round.Request.UseFreeSpin
+                ? new OlympusDivineContext(true, saved.God ?? round.Request.God, saved.Multiplier, saved.Played, saved.Remaining, saved.AwardedPoints)
+                : new OlympusDivineContext(false, null, 1, 0, 0, 0);
+            if (context != expected || !OlympusTumbleRules.SupportsDivineEngineVersion(divineTumble.EngineVersion) ||
+                (round.Request.UseFreeSpin || saved.Remaining > 0 || saved.Charge > 0) &&
+                    divineTumble.EngineVersion != saved.NextEngineVersion ||
+                divineTumble.GameId != GodsOfOlympusEngine.GameId || divineTumble.WagerPoints != round.Request.WagerPoints ||
+                divineTumble.PointValueInCents != GodsOfOlympusEngine.WagerPointValueInCents ||
+                engine.Classic is not null || engine.ClassicDraws is not null)
+                throw new GameWalletUnavailableException();
+        }
+        else if (round.Request.UseFreeSpin)
         {
             if (engine.Classic is not { } classic || engine.Tumble is not null || classic.GameId != GodsOfOlympusEngine.GameId ||
                 classic.Audit.EngineVersion != GodsOfOlympusEngine.ClassicEngineVersion || classic.WagerPoints != round.Request.WagerPoints ||
@@ -62,7 +80,7 @@ internal static class OlympusRoundPolicy
                 throw new GameWalletUnavailableException();
         }
         else if (engine.Tumble is not { } tumble || engine.Classic is not null || engine.ClassicDraws is not null ||
-            tumble.GameId != GodsOfOlympusEngine.GameId || tumble.EngineVersion != OlympusTumbleRules.EngineVersion ||
+            tumble.GameId != GodsOfOlympusEngine.GameId || !OlympusTumbleRules.SupportsPaidEngineVersion(tumble.EngineVersion) ||
             tumble.WagerPoints != round.Request.WagerPoints || tumble.PointValueInCents != GodsOfOlympusEngine.WagerPointValueInCents)
         {
             throw new GameWalletUnavailableException();
@@ -77,7 +95,16 @@ internal static class OlympusRoundPolicy
         if (!request.UseFreeSpin && request.UseSpecialBoost)
             throw new ArgumentException("Olympus tumble spins do not use the classic special-point boost.", nameof(request));
 
-        var carry = before.Carry;
+        var divine = OlympusDivineState.Parse(before.NativeStateJson);
+        var carry = divine.Remaining > 0 ? new ClassicSlotRoundCarry(divine.Remaining, divine.WagerPoints, null) : before.Carry;
+        if (divine.Remaining > 0 && before.Carry is not null) throw new GameWalletUnavailableException();
+        if (request.God is not null && (!request.UseFreeSpin || divine.Remaining == 0 ||
+            !OlympusDivineState.IsGod(request.God) || divine.God is not null && divine.God != request.God))
+            throw new ArgumentException("Choose an available Olympian patron.", nameof(request));
+        if (request.UseFreeSpin && divine.Remaining > 0 && (divine.God ?? request.God) is null)
+            throw new ArgumentException("Choose Zeus, Poseidon or Hades before entering the Council.", nameof(request));
+        if (divine.Remaining > 0 && request.UseSpecialBoost)
+            throw new ArgumentException("The Council does not use the historical boost.", nameof(request));
         if (request.UseFreeSpin && carry is null) throw new OlympusFreeSpinsUnavailableException();
         if (!request.UseFreeSpin && carry is not null) throw new OlympusFreeSpinsRequiredException();
         if (carry?.WagerPoints is { } saved && saved < GodsOfOlympusEngine.MinimumWagerPoints)
@@ -98,7 +125,15 @@ internal static class OlympusRoundPolicy
 
     internal static OlympusRoundProgress Advance(ClassicSlotRoundState before, OlympusRoundEngineResult engine, bool spendsLegacy)
     {
-        // Cash tumbles leave all classic carry, seals, and dormant meter state unchanged.
+        if (engine.Tumble is { Outcome.Divine: { } outcome } tumble)
+        {
+            var saved = OlympusDivineState.Parse(before.NativeStateJson);
+            var divineAfter = OlympusDivineState.Advance(saved, tumble.WagerPoints, tumble.Outcome, tumble.EngineVersion);
+            var award = outcome.Context.IsBonus ? outcome.FreeSpinsAwarded : divineAfter.Remaining;
+            return new(before with { NativeStateJson = OlympusDivineState.Serialize(divineAfter) }, award, null,
+                award > 0 ? divineAfter.WagerPoints : 0);
+        }
+        // Historical tumble settlements keep their original dormant classic state.
         if (engine.Tumble is not null) return new(before, 0, null, 0);
         var classic = engine.Classic ?? throw new GameWalletUnavailableException();
         var profile = GodsOfOlympusEngine.Profile;
@@ -119,7 +154,8 @@ internal static class OlympusRoundPolicy
             checked(before.SpecialPoints - (classic.SpecialBoostApplied ? BoostCost : 0) + classic.SpecialPointsAwarded),
             0, classic.ConsecutiveFiveMisses,
             collections.Collections.ToDictionary(track => track.Mode, track => (long)track.Count, StringComparer.Ordinal),
-            collections.Collections.ToDictionary(track => track.Mode, track => track.WagerPointTotal, StringComparer.Ordinal));
+            collections.Collections.ToDictionary(track => track.Mode, track => track.WagerPointTotal, StringComparer.Ordinal))
+            { NativeStateJson = before.NativeStateJson };
         return new(after, collections.FreeSpinsAwarded, awardMode, collections.FreeSpinWagerPoints);
     }
 

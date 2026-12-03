@@ -1,0 +1,248 @@
+{
+  "provider": "Pragmatic Play",
+  "game": "Gates of Olympus 1000",
+  "rightsBasis": "User explicitly confirmed reuse rights in this conversation.",
+  "sourcePack": "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/sounds.ogg.json?key=168518f59d7008cfbe6b62e75af2c474",
+  "sourceMapping": "Reference MusicLogic MusicClip metadata; exact decoded Ogg bytes, without recomposition or pitch shifting.",
+  "clips": [
+    {
+      "name": "IdleMusic",
+      "id": "ace549f4ad5667147bb1e7fbd386d7ff",
+      "file": "gates-idle-music.ogg",
+      "role": "Base music",
+      "sha256": "5b27611518c66b0705c8d75026dc785018c301b18adbd7ada927db90813f475c",
+      "bytes": 283301
+    },
+    {
+      "name": "FreeMusic",
+      "id": "7e85f50bf3f20ff488d9abaef2aeb709",
+      "file": "gates-free-spins-music.ogg",
+      "role": "Council music",
+      "sha256": "59205fe93522c0790b299e2bdae647db7213132d51ca0a9750e5712b1705a958",
+      "bytes": 336857
+    }
+  ],
+  "scope": "Reference music and effects",
+  "effects": [
+    {
+      "name": "button-click",
+      "id": "ac8c53df56f9f2141b4ed263cfa094ce",
+      "file": "gates-button-click.ogg",
+      "sourceRole": "GUI button",
+      "bytes": 4863,
+      "sha256": "26db20cd88b0a1f1298a8eedd6ddbaa3cde51f247f8de74c2b4253dce635b94b",
+      "sourcePack": "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/sounds.ogg.json?key=168518f59d7008cfbe6b62e75af2c474"
+    },
+    {
+      "name": "bet-step",
+      "id": "ab12c2e649c957b4fbb47fb106a2775a",
+      "file": "gates-bet-step.ogg",
+      "sourceRole": "BetButtons/snd_BetButton_On",
+      "bytes": 22316,
+      "sha256": "736c7105552c0ef4fc75f137522361dc61c499eb849fcdbd9445e9151e89a69f",
+      "sourcePack": "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/sounds.ogg.json?key=168518f59d7008cfbe6b62e75af2c474"
+    },
+    {
+      "name": "spin-launch",
+      "id": "fb679d7b77b4ef140ae6e89892ab6bdc",
+      "file": "gates-spin-launch.ogg",
+      "sourceRole": "GUI press",
+      "bytes": 4226,
+      "sha256": "4d237f25bf8539002044b2a03d67a6c13aa309bb08e244ef22413ed8bd57df6e",
+      "sourcePack": "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/sounds.ogg.json?key=168518f59d7008cfbe6b62e75af2c474"
+    },
+    {
+      "name": "reel-spin",
+      "id": "9d9ca9135964b754fbd245dd6bfdfcb3",
+      "file": "gates-reel-spin.ogg",
+      "sourceRole": "MusicLogic/ReelSpinning",
+      "bytes": 479383,
+      "sha256": "6b9698e7b289f735e5e7f7624b7fab4f07a795dbf7985eca6240c984fb4b49f5",
+      "sourcePack": "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/sounds.ogg.json?key=168518f59d7008cfbe6b62e75af2c474"
+    },
+    {
+      "name": "reel-land",
+      "id": "212fd2438e9a0694598e465e1bf44588",
+      "file": "gates-reel-land.ogg",
+      "sourceRole": "SymbolTumbleController/audioClips/0",
+      "bytes": 12278,
+      "sha256": "90a25df271498bfa0cec1710ec03f2ac7b723231ca66ec623f5b8758df0b9a31",
+      "sourcePack": "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/sounds.ogg.json?key=168518f59d7008cfbe6b62e75af2c474"
+    },
+    {
+      "name": "tumble-win",
+      "id": "26090d374fe212e4a9324ab5b6b898e3",
+      "file": "gates-tumble-win.ogg",
+      "sourceRole": "SoundLogic/clipsSymbolWinOverride",
+      "bytes": 14737,
+      "sha256": "ec3a99df8fec4ec6b94c6d9b52d44d539d23820cfdde56ad5e4e3d6220aab6a3",
+      "sourcePack": "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/sounds.ogg.json?key=168518f59d7008cfbe6b62e75af2c474"
+    },
+    {
+      "name": "tumble-clear-1",
+      "id": "ab24b7b604c18f4408a24d90b82d1a43",
+      "file": "gates-tumble-clear-1.ogg",
+      "sourceRole": "SymbolVanishController/cycleAudioClips/0",
+      "bytes": 33219,
+      "sha256": "5cb41553cd9aac0f9bcedeb1b002314756d7f470718d14352155bfc92208192e",
+      "sourcePack": "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/sounds.ogg.json?key=168518f59d7008cfbe6b62e75af2c474"
+    },
+    {
+      "name": "tumble-clear-2",
+      "id": "018158fc1d6862541b8e2afa934c1b5f",
+      "file": "gates-tumble-clear-2.ogg",
+      "sourceRole": "SymbolVanishController/cycleAudioClips/2",
+      "bytes": 34017,
+      "sha256": "917dfced4c820eb3e6f42e259183a16c17e371ef9137cea08a104bed725ba9b9",
+      "sourcePack": "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/sounds.ogg.json?key=168518f59d7008cfbe6b62e75af2c474"
+    },
+    {
+      "name": "tumble-clear-3",
+      "id": "72b1aa6f5e331fb49bf7ba653d4cabaa",
+      "file": "gates-tumble-clear-3.ogg",
+      "sourceRole": "SymbolVanishController/cycleAudioClips/4",
+      "bytes": 34104,
+      "sha256": "509c3bfc317c34ee439580e7b1c7a3c05e58b62b816b00eca8fe55812b598bf6",
+      "sourcePack": "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/sounds.ogg.json?key=168518f59d7008cfbe6b62e75af2c474"
+    },
+    {
+      "name": "tumble-drop-2",
+      "id": "149dfc6b276037243a37a7926fb9071f",
+      "file": "gates-tumble-drop-2.ogg",
+      "sourceRole": "SymbolTumbleController/audioClips/1",
+      "bytes": 11766,
+      "sha256": "4e1eb45b1c04d33471532d743dacee30492b86497be7adb7bdbdff2949d0674e",
+      "sourcePack": "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/sounds.ogg.json?key=168518f59d7008cfbe6b62e75af2c474"
+    },
+    {
+      "name": "tumble-drop-3",
+      "id": "0b22bf4c63db08b46ae1410250fc8a4c",
+      "file": "gates-tumble-drop-3.ogg",
+      "sourceRole": "SymbolTumbleController/audioClips/2",
+      "bytes": 11907,
+      "sha256": "50fa546bcb9d99091364f2beb26cc6f08e30b719461c7fa68a9b334c40e4a76c",
+      "sourcePack": "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/sounds.ogg.json?key=168518f59d7008cfbe6b62e75af2c474"
+    },
+    {
+      "name": "multiplier-collect",
+      "id": "303e22c62eedd0744986fd093b8f7a4a",
+      "file": "gates-multiplier-collect.ogg",
+      "sourceRole": "SFX/snd_Multiplier",
+      "bytes": 18581,
+      "sha256": "a83a3b448f827bbd961c5c29b26c2b0f8204378d5bc903b60e51f70c385e5bf1",
+      "sourcePack": "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/sounds.ogg.json?key=168518f59d7008cfbe6b62e75af2c474"
+    },
+    {
+      "name": "multiplier-impact",
+      "id": "11f5ea90da6cf1348b7f4a165775e525",
+      "file": "gates-multiplier-impact.ogg",
+      "sourceRole": "SFX/snd_Sum_Colide",
+      "bytes": 20821,
+      "sha256": "0bca7973c865ab6b717fb499ee15f7ec130dd57703513e164fd8f594087ea7d8",
+      "sourcePack": "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/sounds.ogg.json?key=168518f59d7008cfbe6b62e75af2c474"
+    },
+    {
+      "name": "patron-power",
+      "id": "98310f56c0782344cb1a96dd72f71ccc",
+      "file": "gates-patron-power.ogg",
+      "sourceRole": "SFX/snd_Zeus",
+      "bytes": 20346,
+      "sha256": "4e84d4044d98e7dbd0d1a3cfd1a2b5e3ec0440d10abb5ba9f74b50d462f0a67a",
+      "sourcePack": "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/sounds.ogg.json?key=168518f59d7008cfbe6b62e75af2c474"
+    },
+    {
+      "name": "patron-transition",
+      "id": "8f484dec51446834fbc8f3112c046bc1",
+      "file": "gates-patron-transition.ogg",
+      "sourceRole": "SFX/snd_Transition",
+      "bytes": 36100,
+      "sha256": "9cd1e9338bb72abd443c509d2c390868608504ef393c9522aea5f04db645ce33",
+      "sourcePack": "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/sounds.ogg.json?key=168518f59d7008cfbe6b62e75af2c474"
+    },
+    {
+      "name": "scatter-land",
+      "id": "785fcb57b7c57f94f831aa76b4fd7a28",
+      "file": "gates-scatter-land.ogg",
+      "sourceRole": "SoundLogic/playSpecialSymbolSoundsInOrder",
+      "bytes": 22533,
+      "sha256": "12852e901ab3382fd1356446e044f0a52f3e8d26df7718586ac379826bf6abe5",
+      "sourcePack": "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/sounds.ogg.json?key=168518f59d7008cfbe6b62e75af2c474"
+    },
+    {
+      "name": "bonus-entry",
+      "id": "03b336f8b4464d3459726fb1d5376756",
+      "file": "gates-bonus-entry.ogg",
+      "sourceRole": "SoundLogic/clipFSWonBeforeResult",
+      "bytes": 23917,
+      "sha256": "af47841f42f5ca69003c17ea711ec70ab9db9f6ce79fdb4589aee6ecac8e5f31",
+      "sourcePack": "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/sounds.ogg.json?key=168518f59d7008cfbe6b62e75af2c474"
+    },
+    {
+      "name": "win-small",
+      "id": "525f6943355638f4bbcab361dd60cea6",
+      "file": "gates-win-small.ogg",
+      "sourceRole": "CoinCounter/finalSound",
+      "bytes": 26732,
+      "sha256": "49b58bb7b5dbcc49f5463f5c90efeaf6bf8dd69b6764100a2b50664d40a8af91",
+      "sourcePack": "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/sounds.ogg.json?key=168518f59d7008cfbe6b62e75af2c474"
+    },
+    {
+      "name": "win-medium",
+      "id": "c3d156f99863c604080c38863d943c75",
+      "file": "gates-win-medium.ogg",
+      "sourceRole": "CoinCounter/finalIndividualBigWinSound",
+      "bytes": 42006,
+      "sha256": "fc9253bfcc02a092eac1194a266ace7bd5bdfe8a3ce200876b8108d62433d6eb",
+      "sourcePack": "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/sounds.ogg.json?key=168518f59d7008cfbe6b62e75af2c474"
+    },
+    {
+      "name": "win-count",
+      "id": "be9906e3ebb87f644b77189f8fee5d5f",
+      "file": "gates-win-count.ogg",
+      "sourceRole": "CoinCounter/levels/0",
+      "bytes": 24724,
+      "sha256": "cf1a4b68c9c0c861dd7ffd5b83849fd7f5e5d1fa023c557f775550c9b7aef8b3",
+      "sourcePack": "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/sounds.ogg.json?key=168518f59d7008cfbe6b62e75af2c474"
+    },
+    {
+      "name": "big-win",
+      "id": "80bc2ea13b7585d4dad6982a861cc9d9",
+      "file": "gates-big-win.ogg",
+      "sourceRole": "CoinCounter/finalAlternateSound/0",
+      "bytes": 124515,
+      "sha256": "04da18b1bb3ff9c9dec77abe04c2485c159a91d07be021cdebf571fa430f7e41",
+      "sourcePack": "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/sounds.ogg.json?key=168518f59d7008cfbe6b62e75af2c474"
+    },
+    {
+      "name": "mega-win",
+      "id": "0c1d92aaace8dc348a4ac14803a41f91",
+      "file": "gates-mega-win.ogg",
+      "sourceRole": "CoinCounter/finalAlternateSound/1",
+      "bytes": 135854,
+      "sha256": "25f73aac88eb900a0ab32d0648551b801988a8539e232fb93f68025784b048a3",
+      "sourcePack": "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/sounds.ogg.json?key=168518f59d7008cfbe6b62e75af2c474"
+    },
+    {
+      "name": "legendary-win",
+      "id": "49af44e894c7549498624a77e5019f29",
+      "file": "gates-legendary-win.ogg",
+      "sourceRole": "CoinCounter/finalAlternateSound/2",
+      "bytes": 100255,
+      "sha256": "34bd41e74bc93ceb67b8dddeec7081bb2ac277487c2c0db8ea49db9a1a4b9428",
+      "sourcePack": "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/sounds.ogg.json?key=168518f59d7008cfbe6b62e75af2c474"
+    },
+    {
+      "name": "ultimate-win",
+      "id": "e620a07c9d5f14b45a03dfaa9bb488a5",
+      "file": "gates-ultimate-win.ogg",
+      "sourceRole": "CoinCounter/finalAlternateSound/3",
+      "bytes": 111657,
+      "sha256": "c746ac691eac1917fd78b4c2bfa4d303246b2e559cf3573b174caee366c41197",
+      "sourcePack": "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/sounds.ogg.json?key=168518f59d7008cfbe6b62e75af2c474"
+    }
+  ],
+  "soundPacks": [
+    "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/sounds.ogg.json?key=168518f59d7008cfbe6b62e75af2c474",
+    "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/GUI_sounds.ogg.json?key=e10d3b96b4219cab3fe70aa10d5b35ca"
+  ]
+}

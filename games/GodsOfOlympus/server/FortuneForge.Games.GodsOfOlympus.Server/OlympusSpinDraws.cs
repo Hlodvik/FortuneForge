@@ -12,11 +12,12 @@ internal sealed record OlympusRoundEngineResult(GodsOfOlympusTumbleSpinOutcome? 
 public static partial class OlympusSpinEvidence
 {
     internal static OlympusRoundEngineResult Record(IGameRandomSource random, string accountId, long wagerPoints,
-        bool useBoost, long energy, string? mode, int pity, bool isFreeSpin)
+        bool useBoost, long energy, string? mode, int pity, bool isFreeSpin, OlympusDivineContext? divine = null,
+        string engineVersion = GodsOfOlympusEngine.EngineVersion)
     {
-        if (!isFreeSpin)
+        if (!isFreeSpin || divine?.IsBonus == true)
         {
-            var tumble = new GodsOfOlympusEngine(random).SpinTumble(wagerPoints);
+            var tumble = new GodsOfOlympusEngine(random).SpinTumble(wagerPoints, engineVersion: engineVersion, divine: divine);
             return new(tumble, null, null, DateTime.UtcNow);
         }
 
@@ -36,7 +37,8 @@ public static partial class OlympusSpinEvidence
             if (!OlympusTumbleRules.SupportsPaidEngineVersion(tumble.EngineVersion) || tumble.DrawIndexes is null)
                 throw InvalidDraws();
             var replay = new TumbleDrawReplay(tumble.DrawIndexes);
-            var reproduced = new GodsOfOlympusEngine(replay).SpinTumble(tumble.WagerPoints, engineVersion: tumble.EngineVersion);
+            var reproduced = new GodsOfOlympusEngine(replay).SpinTumble(tumble.WagerPoints, engineVersion: tumble.EngineVersion,
+                divine: tumble.DivineContext);
             if (!replay.Finished) throw InvalidDraws();
             replayed = new(reproduced with { SpinId = tumble.SpinId }, null, null, engine.GeneratedAtUtc);
         }

@@ -7,7 +7,11 @@ using FortuneForge.Games.Slots.Runtime;
 
 namespace FortuneForge.Games.GodsOfOlympus.Server;
 
-internal sealed record OlympusTumbleDrawEvidence(bool Showcase, IReadOnlyList<int> DrawIndexes);
+internal sealed record OlympusTumbleDrawEvidence(bool Showcase, IReadOnlyList<int> DrawIndexes)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public OlympusDivineContext? DivineContext { get; init; }
+}
 
 internal sealed record OlympusRecordedTumbleAudit(string EngineVersion, DateTime GeneratedAtUtc, GameDefinition BaseGame,
     ReelSetDefinition ReelSet, SymbolSetDefinition SymbolSet, PaytableDefinition Paytable, int PityMissesBefore,
@@ -71,7 +75,8 @@ public static partial class OlympusSpinEvidence
                 throw InvalidEvidence();
 
             _ = OlympusRoundStateCodec.Storage.Write(source.Before);
-            var request = new OlympusRoundRequest(source.OperationId, result.WagerPoints, free, result.SpecialBoostApplied);
+            var request = new OlympusRoundRequest(source.OperationId, result.WagerPoints, free, result.SpecialBoostApplied,
+                engine.Tumble?.DivineContext?.God);
             var progress = new OlympusRoundProgress(source.After, source.CollectionFreeSpinsAwarded,
                 source.AwardedFeatureMode, source.CollectionFreeSpinWagerPoints);
             var round = new OlympusPreparedRound(data.GetProperty("admissionId").GetGuid(), participant.ActorId,
@@ -100,7 +105,8 @@ public static partial class OlympusSpinEvidence
         var tumble = round.Engine.Tumble ?? throw InvalidEvidence();
         return new OlympusRecordedTumbleAudit(tumble.EngineVersion, round.Engine.GeneratedAtUtc, tumble.BaseGame,
             GodsOfOlympusEngine.CreateReelSet(), GodsOfOlympusEngine.CreateSymbolSet(), GodsOfOlympusEngine.CreatePaytable(),
-            round.Before.Pity, round.Before.Energy, tumble.Outcome.InitialReels, new(false, tumble.DrawIndexes));
+            round.Before.Pity, round.Before.Energy, tumble.Outcome.InitialReels,
+            new(false, tumble.DrawIndexes) { DivineContext = tumble.DivineContext });
     }
 
     internal static string RulesDigest(object recorded)
@@ -125,7 +131,8 @@ public static partial class OlympusSpinEvidence
             var audit = rawAudit.Deserialize<OlympusRecordedTumbleAudit>(RoundAuditCapture.Json) ?? throw InvalidEvidence();
             if (audit.OlympusTumble.Showcase || classicDraws.ValueKind != JsonValueKind.Null) throw InvalidEvidence();
             var tumble = new GodsOfOlympusTumbleSpinOutcome(result.SpinId, result.GameId, audit.EngineVersion,
-                result.WagerPoints, result.PointValueInCents, outcome, audit.OlympusTumble.DrawIndexes, audit.BaseGame);
+                result.WagerPoints, result.PointValueInCents, outcome, audit.OlympusTumble.DrawIndexes, audit.BaseGame)
+                { DivineContext = audit.OlympusTumble.DivineContext };
             return new(tumble, null, null, audit.GeneratedAtUtc);
         }
 

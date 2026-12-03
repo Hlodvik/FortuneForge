@@ -1,0 +1,138 @@
+.olympus-game__tumble-total {
+  display: grid;
+  justify-items: center;
+  gap: .15rem;
+  min-height: 3.5rem;
+  color: #dec49a;
+  text-align: center;
+}
+.olympus-game__tumble-total small { font: 700 .65rem/1.3 Georgia, serif; letter-spacing: .2em; }
+.olympus-game__tumble-total strong { font: 800 clamp(1.4rem, 3vw, 2.3rem)/1 Georgia, serif; color: #fff0b1; }
+.olympus-game__tumble-total.has-win strong { text-shadow: 0 2px #6b381e, 0 0 18px #f6b65266; }
+.olympus-count-up { display: inline-block; font-variant-numeric: tabular-nums; }
+.olympus-game .gods-tumble__cell { position: relative; transform-origin: center; }
+.olympus-game[data-phase='win'] .gods-tumble__cell:not(.gods-tumble__cell--award) { filter: brightness(.42) saturate(.65); transition: filter 160ms; }
+.olympus-game .gods-tumble__cell--award {
+  z-index: 2;
+  animation: olympus-symbol-win var(--olympus-win-hold) cubic-bezier(.2,.8,.2,1) both;
+  filter: brightness(1.2) drop-shadow(0 0 8px #b9edff);
+}
+.olympus-game .gods-tumble__cell--award::after {
+  content: '';
+  position: absolute;
+  inset: 13%;
+  z-index: -1;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse,#eafaff99,#66b8ff55 45%,transparent 72%);
+  box-shadow: 0 0 25px #83c9ff55;
+  pointer-events: none;
+}
+.olympus-game .gods-tumble__cell--award .slot-symbol--winner::before {
+  inset: 10%; border: 0; box-shadow: none;
+  background: radial-gradient(ellipse,#f2fdff99,#71c6ff55 48%,transparent 72%);
+}
+.olympus-game[data-phase='clear'] .gods-tumble__cell--clear { animation: olympus-symbol-burst 210ms ease-in both; }
+.olympus-game .gods-tumble__award {
+  border: 0;
+  padding: .35em .9em .45em;
+  border-radius: 45%;
+  background: radial-gradient(ellipse,#101a45e8,#1e3576b8 40%,#67a7ef33 64%,transparent 78%);
+  box-shadow: none;
+  color: #fff0b5;
+  font: 900 clamp(1.8rem, 5vw, 3.8rem)/1.15 Georgia, serif;
+  text-align: center;
+  text-shadow: 0 2px #ba7227,0 4px #472316,0 6px 12px #030a22;
+  animation: olympus-award-float var(--olympus-win-hold) cubic-bezier(.2,.8,.2,1) both;
+}
+.olympus-game .gods-tumble__award > small { display: block; margin-bottom: .25em; color: #d5edff; font: 700 clamp(.5rem,1.1vw,.8rem)/1 Arial,sans-serif; letter-spacing: .2em; }
+.olympus-game .gods-tumble__award[data-award-kind=total] { left: 50%; top: 45%; }
+.olympus-game .gods-tumble__award::before {
+  content: '';
+  position: absolute;
+  inset: 45% -45%;
+  z-index: -1;
+  background: linear-gradient(90deg, transparent, #d1deffcc 40% 60%, transparent);
+  filter: blur(5px);
+}
+.olympus-multiplier-collection { position: absolute; inset: 6% 4%; z-index: 7; pointer-events: none; }
+.olympus-multiplier-collection__flights { position: absolute; inset: 0; }
+.olympus-multiplier-collection__flights > span {
+  position: absolute;
+  left: var(--coin-left);
+  top: var(--coin-top);
+  width: clamp(40px, 7vw, 80px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  animation: olympus-coin-collect 900ms cubic-bezier(.4,.1,.3,1) var(--flight-delay) both;
+}
+.olympus-multiplier-collection__flights img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 12px #ffcb48); }
+.olympus-multiplier-collection__flights b { position: absolute; inset: 27% -25% auto; text-align: center; color: #fff3b0; font: 900 clamp(1.1rem,3vw,2.3rem)/1 Georgia,serif; text-shadow: 0 2px #351630, 0 0 8px #351630; }
+.olympus-multiplier-collection__total {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  padding: .5rem 1.4rem;
+  border-block: 1px solid #f0dca48a;
+  background: radial-gradient(ellipse, #162354f0, #12152bcc 55%, transparent 75%);
+  color: #fff0af;
+  text-align: center;
+  min-width: 40%;
+  animation: olympus-readout-arrival 350ms ease-out both;
+}
+.olympus-multiplier-collection__total small { font-size: clamp(.6rem,1.7vw,.9rem); letter-spacing: .14em; }
+.olympus-multiplier-collection__total strong { font: 900 clamp(2.8rem,8vw,6.5rem)/1 Georgia,serif; text-shadow: 0 3px #915316,0 0 24px #eec86a; }
+.olympus-multiplier-collection__total p { margin: .3rem 0 0; color: #f4dfae; font-size: clamp(.7rem,1.7vw,1rem); }
+.olympus-game .olympus-celebration { padding: clamp(.75rem,2vw,1.5rem); background: #070b24dc; backdrop-filter: blur(5px); }
+.olympus-game .olympus-celebration__content {
+  position: relative;
+  box-sizing: border-box;
+  width: min(900px, 100%);
+  min-width: 0;
+  max-width: 900px;
+  max-height: 94svh;
+  overflow: auto;
+  padding: 1.4rem clamp(1rem,4vw,3.5rem) 2rem;
+  border: 3px solid #d9b454;
+  border-radius: 12% 12% 8px 8px / 5% 5% 8px 8px;
+  background: radial-gradient(ellipse at 50% 0, #4d3765, #17152b 64%);
+  box-shadow: inset 0 0 0 5px #281e38, inset 0 0 0 7px #bd8f4b, 0 0 60px #b48bf233;
+  animation: olympus-banner-arrival 530ms cubic-bezier(.15,.8,.3,1.16) both;
+}
+.olympus-game .olympus-celebration__content::before { content: ''; position: absolute; inset: 13px; border: 1px solid #ffdf9277; border-radius: inherit; pointer-events: none; }
+.olympus-game .olympus-celebration__content > img { width: 110px; height: 95px; margin-top: -.5rem; filter: drop-shadow(0 0 18px #f8c667); }
+.olympus-game .olympus-celebration h2 { font-size: clamp(1.8rem, 6.6vw, 4.7rem); font-weight: 900; text-transform: uppercase; letter-spacing: -.025em; color: #ffe9a6; text-shadow: 0 2px #ce8437, 0 4px #6f3e32, 0 6px 12px #050617; animation: olympus-title-arrival 650ms cubic-bezier(.15,.8,.3,1.2) both; }
+.olympus-celebration__counter { position: relative; margin: 1.4rem 0; padding: .5rem 0; border-block: 1px solid #ddb76c77; background: linear-gradient(90deg,transparent,#4866b34d,transparent); }
+.olympus-celebration__counter > .olympus-count-up { font: 900 clamp(1.8rem,7.6vw,6.3rem)/1.2 Georgia,serif; color: #fff0b8; text-shadow: 0 2px #dfab4a, 0 4px #a45e22, 0 6px #452332, 0 0 30px #e6ae5555; }
+.olympus-celebration__counter > small { display: block; color: #ffe1a1; font-size: 1rem; letter-spacing: .18em; }
+.olympus-game .olympus-celebration.is-complete .olympus-celebration__counter { animation: olympus-count-impact 350ms ease-out both; }
+.olympus-game .olympus-celebration--mega .olympus-celebration__content { box-shadow: inset 0 0 0 5px #281e38,inset 0 0 0 7px #bd8f4b,0 0 85px #faac4c66; }
+.olympus-game .olympus-celebration--legendary .olympus-celebration__content { background: radial-gradient(ellipse at top,#653471,#191334 65%); box-shadow: inset 0 0 0 5px #281e38,inset 0 0 0 7px #bd8f4b,0 0 100px #ca6fe077; }
+.olympus-celebration__coins { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.olympus-celebration__coins i { position: absolute; top: -10%; left: var(--coin-x); width: clamp(12px,2.2vw,30px); aspect-ratio: 1; border: 2px solid #ffeaa5; border-radius: 50%; background: radial-gradient(ellipse at 30% 20%,#fff2bb,#d79b32 45%,#7d461b); box-shadow: 0 0 12px #ffcc6f66; animation: olympus-coin-rain 2.6s linear var(--coin-delay) infinite; }
+@keyframes olympus-symbol-win { 0%{transform:scale(1)} 38%{transform:scale(1.16)} 68%{transform:scale(1.04)} 100%{transform:scale(1.1)} }
+@keyframes olympus-symbol-burst { 0%{transform:scale(1.1);opacity:1;filter:brightness(1.8)} 100%{transform:scale(.15);opacity:0;filter:brightness(2)} }
+@keyframes olympus-award-float { 0%{transform:translate(-50%,-30%) scale(.45);opacity:0} 30%{transform:translate(-50%,-50%) scale(1.16);opacity:1} 65%{transform:translate(-50%,-50%) scale(1)} 100%{transform:translate(-50%,-66%) scale(1.04);opacity:1} }
+@keyframes olympus-coin-collect { 0%{left:var(--coin-left);top:var(--coin-top);transform:translate(-50%,-50%) scale(1);opacity:1} 28%{transform:translate(-50%,-50%) scale(1.3)} 85%{opacity:1} 100%{left:50%;top:30%;transform:translate(-50%,-50%) scale(.25);opacity:0} }
+@keyframes olympus-readout-arrival { from{transform:translate(-50%,10px) scale(.8);opacity:0} to{transform:translateX(-50%) scale(1);opacity:1} }
+@keyframes olympus-banner-arrival { from{transform:scale(.6);opacity:0} 70%{transform:scale(1.035);opacity:1} to{transform:scale(1);opacity:1} }
+@keyframes olympus-title-arrival { from{transform:scale(.55) translateY(-20px);opacity:0} 65%{transform:scale(1.06);opacity:1} to{transform:scale(1);opacity:1} }
+@keyframes olympus-count-impact { 0%{transform:scale(1)} 45%{transform:scale(1.08);filter:brightness(1.25)} 100%{transform:scale(1);filter:none} }
+@keyframes olympus-coin-rain { from{transform:translate(0,0) rotateY(0) rotateZ(0);opacity:0} 10%{opacity:.85} 90%{opacity:.85} to{transform:translate(var(--coin-drift),115vh) rotateY(720deg) rotateZ(180deg);opacity:0} }
+@media (prefers-reduced-motion: reduce) {
+  .olympus-game .olympus-celebration *, .olympus-game .gods-tumble__cell,
+  .olympus-game .gods-tumble__award, .olympus-game .olympus-game__column,
+  .olympus-game .olympus-multiplier-collection * { animation: none !important; transition: none !important; }
+  .olympus-celebration__coins, .olympus-multiplier-collection__flights { display: none; }
+  .olympus-game[data-phase='spin'] .olympus-game__column { filter: none; opacity: 1; }
+}
+@media (max-height: 550px) {
+  .olympus-game .olympus-celebration__content { padding-block: .6rem; }
+  .olympus-game .olympus-celebration__content > img { width: 55px; height: 45px; margin-top: 0; }
+  .olympus-game .olympus-celebration h2 { font-size: 2rem; margin-block: .3rem; }
+  .olympus-celebration__counter { margin-block: .5rem; }
+  .olympus-celebration__counter > .olympus-count-up { font-size: 3rem; }
+}

@@ -1,0 +1,74 @@
+{
+  "reference": "Gates of Olympus 1000",
+  "capture": "artifacts/olympus-reference-audio",
+  "auraSkeleton": "83b3b04fbcec95e4b8086a00ca288fe2",
+  "blueAtlas": "2036c9a84d57ebc448a5f0a3ed74157a",
+  "pinkParticleAtlas": "c34f87a90751faf428ccbd2cdd9b74cd",
+  "tierAtlas": "38d60ddd210643f4ba13165a82721f75",
+  "approvedFrameGenerator": "built-in imagegen",
+  "approvedFrameSource": "exec-3650a055-0515-4059-9aca-c2bff97db50f.png",
+  "files": [
+    {
+      "file": "fonts/wild-breath.woff",
+      "sha256": "47ac4b0874231c0bb1ffe7ac8794a51aa9db8ef630a7114e4f60c98f7c8d6f02"
+    },
+    {
+      "file": "fonts/dalek-pinpoint-bold.woff",
+      "sha256": "88be4367e71ed715f5fda409099e8031ae275fb12dbcb467c59a7dbadd4bbc92"
+    },
+    {
+      "file": "fonts/futura-condensed-extra-bold.woff",
+      "sha256": "11a45004587daa0362d394af4c1d6290d4dadebf950f4ad656a9f8c76aa98760"
+    },
+    {
+      "file": "art/reference/nice.png",
+      "sha256": "c5b0ea32e7ffb6ca6b587015a0f23f5ca48918e45f10a6c890b5bc2b9f1bfd80"
+    },
+    {
+      "file": "art/reference/sensational.png",
+      "sha256": "604e5d3734c72b4f4a9cae8e0cd0ac23c1e2b2ab62cf338d0f9bd00b3f740eca"
+    },
+    {
+      "file": "art/reference/superb.png",
+      "sha256": "8e130b26deef46a26cb039e89284e09769e4d80f9bb84a52b4af4a1c1715f970"
+    },
+    {
+      "file": "art/reference/mega.png",
+      "sha256": "3aeb79bd380064f8c79b767d12eb98f56a5fd4296f9b69cdde71e60a953987e9"
+    },
+    {
+      "file": "art/reference/plate.png",
+      "sha256": "206db6cc21ef0ad2253c7f3e2796cdc9d7e4980f4be87fe6cf0042d4f83221fb"
+    },
+    {
+      "file": "art/reference/popup-frame-sapphire.png",
+      "sha256": "3a4c35e94d18e5811d8d089956a71d77ec4db68200f661a90ac61b9829dfcbe1"
+    },
+    {
+      "file": "art/reference/popup-frame-sapphire.webp",
+      "sha256": "ee388beef64a922aa490a45c82dc6729b3f485e2f7b6efdf00f03745fccf3a23"
+    },
+    {
+      "file": "art/reference/aura-blue.png",
+      "sha256": "494ea30da2c6e1b3a0ea730e26e3ba7811ec9c8e027f45c1374a30c7d085caec"
+    },
+    {
+      "file": "art/reference/aura-pink.png",
+      "sha256": "bb18bb41cf89bbe976f63ee55d2d6ae99a90bd0f36d4d83af07f1b40d1bd3601"
+    },
+    {
+      "file": "art/reference/aura-particles.png",
+      "sha256": "8b67ffef8636008c56a58bb7188d9fc159b91f985bb56ad799590ac9c1dcd2e3"
+    },
+    {
+      "file": "art/reference/aura-motion.json",
+      "sha256": "6bc95281cf6221921cbdcbf2890859cec4c162834de6e35da358db789f8bd614"
+    },
+    {
+      "file": "art/reference/multiplier-marker.png",
+      "sha256": "aa00c6dcec2d89d82a6dc47e5bf5704f4c66b6a847d0f98c49cb8b8cc0fe06a8"
+    }
+  ],
+  "headingSelection": "Captured Dalek Pinpoint Bold with gold treatment; blue tier-text images retained as source evidence but not selected.",
+  "markerSelection": "Captured multiplier-green and wild-orb artwork; no boxed meter panels."
+}

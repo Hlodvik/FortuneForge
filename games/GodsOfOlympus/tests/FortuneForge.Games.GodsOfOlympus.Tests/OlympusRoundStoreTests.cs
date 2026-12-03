@@ -2,6 +2,7 @@ using FortuneForge.Games.Abstractions.Auditing;
 using FortuneForge.Games.Abstractions.Wallet;
 using FortuneForge.Games.GodsOfOlympus.Server;
 using FortuneForge.Games.Slots;
+using FortuneForge.Games.Slots.Persistence;
 using Google.Api.Gax;
 using Google.Cloud.Firestore;
 using Xunit;
@@ -14,7 +15,7 @@ public sealed class OlympusRoundStoreTests
     private const string GameId = GodsOfOlympusEngine.GameId;
 
     [OlympusStoreEmulatorFact]
-    public async Task PaidV4TumblesRetainClassicProgressAndReplayAnInterruptedWalletCommit()
+    public async Task PaidDivineTumblesRetainClassicProgressAndReplayAnInterruptedWalletCommit()
     {
         var database = Connect();
         var wallet = new Wallet { LoseNextReply = true };
@@ -50,22 +51,23 @@ public sealed class OlympusRoundStoreTests
         var round = Assert.IsType<OlympusPreparedRound>(result.Round);
         var tumble = Assert.IsType<GodsOfOlympusTumbleSpinOutcome>(round.Engine.Tumble);
         Assert.Null(round.Engine.Classic);
-        Assert.Equal("olympus-tumble-demo-v4", tumble.EngineVersion);
+        Assert.Equal(GodsOfOlympusEngine.EngineVersion, tumble.EngineVersion);
         Assert.Equal(6, tumble.Outcome.InitialReels.Count);
         Assert.All(tumble.Outcome.InitialReels, reel => Assert.Equal(5, reel.Count));
         Assert.Equal(2, tumble.Outcome.Steps.Count);
-        Assert.Equal(18, tumble.Outcome.BaseTotalPoints);
+        Assert.Equal(12, tumble.Outcome.BaseTotalPoints);
         Assert.Equal(2, tumble.Outcome.Multiplier);
-        Assert.Equal(36, tumble.Outcome.TotalPoints);
-        Assert.Contains(200_000, tumble.DrawIndexes);
-        Assert.True(round.Before.Matches(round.Progress.After));
+        Assert.Equal(24, tumble.Outcome.TotalPoints);
+        Assert.Contains(1_000_000, tumble.DrawIndexes);
+        Assert.True(round.Before.Matches(round.Progress.After with { NativeStateJson = round.Before.NativeStateJson }));
+        Assert.Equal(1, OlympusDivineState.Parse(round.Progress.After.NativeStateJson).Charge);
         Assert.Equal(7, round.Progress.After.Pity);
         Assert.Equal(7, result.Features!.SealCollections.Single(track => track.SealId == "sync").Count);
         Assert.Equal(2, result.Features.SealCollections.Single(track => track.SealId == "sync").AverageWagerPoints);
         Assert.Equal(43, result.Features.EnergyBalance);
         Assert.Equal(9, result.Features.SpecialPointsBalance);
         Assert.Equal(150, result.ChargedWagerCents);
-        Assert.Equal(900, wallet.Last!.PayoutCents);
+        Assert.Equal(600, wallet.Last!.PayoutCents);
         Assert.Equal(tumble.SpinId.ToString("N"), wallet.Last.OperationId);
         Assert.Equal(1, wallet.Approvals);
         Assert.Equal(2, wallet.Calls);
@@ -76,6 +78,52 @@ public sealed class OlympusRoundStoreTests
         var raw = Assert.Single((await database.Collection(OlympusRoundStore.RawCollectionName).GetSnapshotAsync()).Documents);
         Assert.DoesNotContain("private-olympus-session", raw.GetValue<string>("preparedJson"), StringComparison.Ordinal);
         Assert.Equal(GameId, (await Guard(database).GetSnapshotAsync()).GetValue<string>(OlympusRoundStateCodec.OwnerField));
+    }
+
+    [OlympusStoreEmulatorFact]
+    public async Task AwardAndFirstPatronSpinSurviveLostRepliesWithoutDuplicateProgressOrWalletSettlement()
+    {
+        var database = Connect();
+        var wallet = new Wallet { LoseNextReply = true };
+        var clock = new RoundClock();
+        var before = new ClassicSlotRoundState(0, 0, null, 0, 0, 0,
+            new Dictionary<string, long>(), new Dictionary<string, long>())
+            { NativeStateJson = OlympusDivineState.Serialize(new(39, 468, 0, 0, null, 1, 0, 0)) };
+        await Guard(database).CreateAsync(OlympusRoundStateCodec.Storage.Write(before));
+        var paidRequest = new OlympusRoundRequest("council-funded-award-001", 12, false);
+        await Assert.ThrowsAsync<GameWalletUnavailableException>(() => Service(database, wallet, TumbleDraws(legacy: true), clock)
+            .SpinAsync(Account, paidRequest, true, default));
+        var restored = Service(database, wallet, new NoDraws(), clock);
+        Assert.Equal(paidRequest, (await restored.ReadStateAsync(Account, default)).PendingOperation);
+        var paid = await restored.SpinAsync(Account, paidRequest, false, default);
+        Assert.Equal(15, paid.Features!.Divine.Remaining);
+        Assert.Equal(12, paid.Features.Divine.WagerPoints);
+        Assert.Equal(0, paid.Features.Divine.Charge);
+        Assert.Equal(1, wallet.Approvals);
+
+        clock.Advance();
+        wallet.LoseNextReply = true;
+        var bonusRequest = new OlympusRoundRequest("council-patron-choice-001", 12, true, God: "poseidon");
+        await Assert.ThrowsAsync<GameWalletUnavailableException>(() => Service(database, wallet, new SeededDraws(), clock)
+            .SpinAsync(Account, bonusRequest, true, default));
+        var pending = (await restored.ReadStateAsync(Account, default)).PendingOperation;
+        Assert.Equal(bonusRequest, pending);
+        await Assert.ThrowsAsync<OlympusRoundConflictException>(() => restored.SpinAsync(Account,
+            bonusRequest with { God = "hades" }, true, default));
+        var settled = await restored.SpinAsync(Account, bonusRequest, false, default);
+        Assert.Equal("poseidon", settled.Features!.Divine.God);
+        Assert.Equal(1, settled.Features.Divine.Played);
+        Assert.Equal(0, settled.ChargedWagerCents);
+        Assert.Equal(0, wallet.Last!.WagerCents);
+        Assert.False(wallet.Last.SpendLegacyFreeGame);
+        Assert.Equal(2, wallet.Approvals);
+        var again = await restored.SpinAsync(Account, bonusRequest, false, default);
+        Assert.Equal(settled.Features.Divine, again.Features!.Divine);
+        Assert.Equal(settled.Features.FreeSpinsRemaining, again.Features.FreeSpinsRemaining);
+        Assert.Equal(settled.Features.SlotsCreditsBalance, again.Features.SlotsCreditsBalance);
+        Assert.Equal(settled.Features.SealCollections, again.Features.SealCollections);
+        Assert.Equal(2, wallet.Approvals);
+        Assert.Equal(2, (await database.Collection("slotSpinResults").GetSnapshotAsync()).Count);
     }
 
     [OlympusStoreEmulatorFact]
@@ -199,15 +247,25 @@ public sealed class OlympusRoundStoreTests
             new Dictionary<string, object> { ["userId"] = Account, ["currencyId"] = currency, ["available"] = value });
     }
 
-    private static Draws TumbleDraws()
+    private static Draws TumbleDraws(bool legacy = false)
     {
-        int[] other = [0, 34, 51, 77, 85, 91, 96];
-        var indexes = Enumerable.Repeat(66, 8).Concat(Enumerable.Repeat(17, 7))
+        if (legacy)
+        {
+            int[] originalOther = [0, 34, 51, 77, 85, 91, 96];
+            var original = Enumerable.Repeat(66, 8).Concat(Enumerable.Repeat(17, 7))
+                .Concat(Enumerable.Range(0, 15).Select(index => originalOther[index % originalOther.Length]))
+                .Append(17).Concat(Enumerable.Range(0, 15).Select(index => originalOther[index % originalOther.Length]))
+                .Select(index => index * 100).ToArray();
+            original[29] = 10_000;
+            return new Draws(original);
+        }
+        int[] other = [0, 280000, 420000, 700000, 820000, 900000, 960000];
+        var indexes = Enumerable.Repeat(560000, 8).Concat(Enumerable.Repeat(140000, 7))
             .Concat(Enumerable.Range(0, 15).Select(index => other[index % other.Length]))
-            .Append(17)
+            .Append(140000)
             .Concat(Enumerable.Range(0, 15).Select(index => other[index % other.Length]))
-            .Select(index => index * 2_000).ToArray();
-        indexes[29] = 200_000; // One ×2 coin in an otherwise unchanged two-step board.
+            .ToArray();
+        indexes[29] = 1_000_000;
         return new Draws(indexes);
     }
 
@@ -239,6 +297,12 @@ public sealed class OlympusRoundStoreTests
     private sealed class HighDraws : IGameRandomSource
     {
         public int Next(int maximumExclusive) => maximumExclusive - 1;
+    }
+
+    private sealed class SeededDraws : IGameRandomSource
+    {
+        private readonly Random random = new(18291);
+        public int Next(int maximumExclusive) => random.Next(maximumExclusive);
     }
 
     private sealed class NoDraws : IGameRandomSource

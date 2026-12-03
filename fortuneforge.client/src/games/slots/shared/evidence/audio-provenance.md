@@ -34,7 +34,6 @@ All sound-set IDs, cue IDs, semantic event selections, existing categories, loop
 | `casino-rock.mp3` | [Casino de Rock, 18657](https://dova-s.jp/en/bgm/detail/18657) | Royal Draw; shared default |
 | `country-trail.mp3` | [Wagon Wheel Jazz, 23708](https://dova-s.jp/en/bgm/detail/23708) | High Noon Fortune |
 | `cyber-night.mp3` | [Cyber-style BGM, 8334](https://dova-s.jp/en/bgm/detail/8334) | Pharaoh’s Ascent; Neon Nights; Robot Revolution; Midnight Vault |
-| `games/DesertTreasures/client/FortuneForge.Games.DesertTreasures.Client/src/assets/audio/ambient/desert-wind.mp3` | [Swirling desert wind, 23035](https://dova-s.jp/en/bgm/detail/23035) | Desert Treasures |
 | `forest-journey.mp3` | [A Journey in the Forest, 23670](https://dova-s.jp/en/bgm/detail/23670) | Rainbow Realm special ambience (disabled) |
 | `haunted-chimes.mp3` | [Horror chime ambience, 21024](https://dova-s.jp/en/bgm/detail/21024) | Arcane Archives; Phantom Manor |
 | `games/NordicLegends/client/FortuneForge.Games.NordicLegends.Client/src/assets/audio/ambient/nordic-atmosphere.mp3` | [Nordic Atmosphere, 20973](https://dova-s.jp/en/bgm/detail/20973) | Nordic Legends |

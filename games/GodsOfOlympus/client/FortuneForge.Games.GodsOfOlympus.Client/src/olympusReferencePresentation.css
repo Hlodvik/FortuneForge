@@ -1,0 +1,138 @@
+@font-face { font-family: 'Olympus Wild Breath'; src: url('./assets/fonts/wild-breath.woff') format('woff'); font-display: swap; }
+@font-face { font-family: 'Olympus Dalek'; src: url('./assets/fonts/dalek-pinpoint-bold.woff') format('woff'); font-display: swap; font-weight: 700; }
+@font-face { font-family: 'Olympus Futura'; src: url('./assets/fonts/futura-condensed-extra-bold.woff') format('woff'); font-display: swap; font-weight: 800; }
+.olympus-game { font-family: 'Olympus Futura',sans-serif; }
+.olympus-game .olympus-game__tumble-total strong,
+.olympus-game .gods-tumble__award,
+.olympus-game .olympus-multiplier-collection__total strong { font-family: 'Olympus Wild Breath',serif; font-weight: 400; }
+.olympus-game .olympus-controls,
+.olympus-game .olympus-game__score,
+.olympus-game .olympus-game__footer { font-family: 'Olympus Futura',sans-serif; }
+.olympus-game { grid-template-rows: clamp(88px,13vh,112px) minmax(0,1fr) 34px; }
+.olympus-game .olympus-game__header { grid-template-columns: 1fr 1.3fr 1fr; }
+.olympus-game .olympus-game__brand { display: grid; grid-template-rows: minmax(0,1fr) 22px; overflow: visible; }
+.olympus-game .olympus-game__brand > img { min-height: 0; }
+.olympus-game .olympus-game__tumble-total { display: flex; align-items: center; justify-content: center; gap: .35rem; }
+.olympus-game .olympus-game__tumble-total > small { font-size: clamp(.45rem,.8vw,.65rem); letter-spacing: .04em; }
+.olympus-game .olympus-game__tumble-total > strong { font-size: clamp(1rem,1.8vw,1.5rem); }
+.olympus-game .olympus-progress-seal,
+.olympus-game .olympus-game__multiplier {
+  display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0;
+  background: none; box-shadow: none; color: #fff5b4; text-align: center;
+}
+.olympus-game .olympus-game__header > div:first-child { height: 100%; }
+.olympus-orb-indicator { position: relative; display: grid; grid-template-rows: 14px minmax(0,1fr); height: 100%; width: min(100%,130px); margin: auto; }
+.olympus-orb-indicator__label { color: #ffe69e; text-shadow: 0 2px 3px #060923,0 0 6px #060923; font: 800 clamp(.55rem,1vw,.8rem)/1 'Olympus Futura',sans-serif; letter-spacing: .08em; white-space: nowrap; }
+.olympus-orb-indicator__gem { position: relative; display: grid; place-items: center; min-height: 0; }
+.olympus-orb-indicator__gem > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 calc(3px + 7px * var(--orb-charge)) #7ecbff88); }
+.olympus-orb-indicator__value { position: relative; z-index: 1; display: flex; align-items: baseline; justify-content: center; padding-top: 2%; }
+.olympus-game .olympus-orb-indicator__value strong { font: 400 clamp(1.2rem,2.5vw,2rem)/1 'Olympus Wild Breath',serif; color: #fff7c9; text-shadow: 0 2px #341536,0 0 4px #341536,0 0 7px #341536; }
+.olympus-game .olympus-orb-indicator__value small { font: 800 clamp(.6rem,1vw,.8rem)/1 'Olympus Futura',sans-serif; color: #fff4ca; text-shadow: 0 1px 3px #11072a,0 0 5px #11072a; }
+.olympus-game .olympus-celebration { background: #070722b8; backdrop-filter: none; }
+.olympus-game .olympus-celebration__content {
+  width: min(1100px,96vw,calc(94dvh * 1.95)); max-width: none; max-height: none;
+  aspect-ratio: 1.95; padding: 0; border: 0; border-radius: 0; overflow: visible;
+  background: none; box-shadow: none;
+}
+.olympus-game .olympus-celebration__content::before { display: none; }
+.olympus-celebration__frame {
+  position: absolute; inset: 0; pointer-events: none;
+  background: url('./assets/art/reference/popup-frame-sapphire.webp') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 8px 22px #0009);
+}
+.olympus-celebration__layout {
+  position: absolute; inset: 27% 12% 9%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: clamp(2px,.6vw,9px); min-width: 0;
+}
+.olympus-game .olympus-celebration h2 {
+  flex: 0 1 27%; width: 100%; min-height: 0; margin: 0; display: grid; place-items: center;
+  font: 700 clamp(1rem,5.8vw,4.7rem)/1 'Olympus Dalek',serif;
+  color: #ffe59a; -webkit-text-stroke: .5px #b77718;
+  text-shadow: 0 1px #ffffdb,0 3px #ad6710,0 5px #442008,0 7px 5px #000;
+}
+.olympus-game .olympus-celebration h2[data-tier=mega],
+.olympus-game .olympus-celebration h2:not([data-tier]) { font-size: clamp(.8rem,4vw,3.5rem); }
+.olympus-game .olympus-celebration__heading-art {
+  display: block; width: 100%; height: 100%; max-height: 115px; min-height: 0;
+  object-fit: contain; filter: drop-shadow(0 4px 2px #0008);
+}
+.olympus-game .olympus-celebration__message,
+.olympus-game .olympus-celebration__detail {
+  margin: 0; font: 400 clamp(.65rem,2.7vw,2rem)/1.1 'Olympus Wild Breath',serif;
+  color: #fff08c; text-shadow: 0 2px #000,0 0 3px #000; text-transform: uppercase;
+}
+.olympus-game .olympus-celebration__counter {
+  flex: 0 1 30%; width: 80%; min-height: 0; margin: 0; padding: 0;
+  display: flex; align-items: center; justify-content: center; flex-direction: column;
+  background: url('./assets/art/reference/plate.png') center / 100% 100% no-repeat; border: 0;
+}
+.olympus-game .olympus-celebration__counter > .olympus-count-up {
+  font: 400 clamp(1.1rem,5.8vw,4.6rem)/1.1 'Olympus Wild Breath',serif;
+  color: #ffec99; text-shadow: 0 2px #a35e12,0 4px #5a2b12,0 6px 4px #000;
+}
+.olympus-game .olympus-celebration__counter > small {
+  font: 800 clamp(.5rem,1.6vw,1.1rem)/1 'Olympus Futura',sans-serif; letter-spacing: 0;
+}
+.olympus-game .olympus-celebration__layout > button {
+  flex-shrink: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+  padding: .2em; margin: 0; color: #fff; font: 800 clamp(.5rem,1.6vw,1.1rem)/1.1 'Olympus Futura',sans-serif;
+  text-shadow: 0 1px 2px #000;
+}
+.olympus-game .olympus-celebration--mega .olympus-celebration__content,
+.olympus-game .olympus-celebration--legendary .olympus-celebration__content { background: none; box-shadow: none; }
+.olympus-reference-aura { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+@media(max-width:540px) {
+  .olympus-game { grid-template-rows: 88px minmax(0,1fr) 34px; }
+  .olympus-orb-indicator { width: min(100%,90px); grid-template-rows: 12px minmax(0,1fr); }
+  .olympus-orb-indicator__label { font-size: .55rem; letter-spacing: .02em; }
+  .olympus-game .olympus-orb-indicator__value strong { font-size: 1.2rem; }
+  .olympus-game .olympus-game__brand { grid-template-rows: minmax(0,1fr) 20px; }
+  .olympus-game .olympus-game__tumble-total { gap: .15rem; }
+  .olympus-game .olympus-game__tumble-total > small { font-size: .4rem; }
+  .olympus-game .olympus-game__tumble-total > strong { font-size: .85rem; }
+  .olympus-game .olympus-celebration__content { width: 98vw; }
+  .olympus-celebration__layout { gap: 2px; }
+}
+@media(max-height:500px) { .olympus-game { grid-template-rows: 66px minmax(0,1fr) 28px; } }
+.olympus-game .olympus-game__header { display: flex; justify-content: center; }
+.olympus-game .olympus-game__brand { width: min(100%,300px); }
+.olympus-game .olympus-game__stage { box-sizing: border-box; padding-top: 44px; }
+.olympus-game .olympus-game__cabinet { overflow: visible; }
+.olympus-game .olympus-cabinet-marker {
+  position: absolute; z-index: 12; width: 112px; height: 98px; top: -88px;
+  transform-origin: 50% 85%;
+}
+.olympus-game .olympus-cabinet-marker--sparks { left: -15px; transform: rotate(-12deg); }
+.olympus-game .olympus-cabinet-marker--multiplier { right: -15px; transform: rotate(12deg); }
+.olympus-game .olympus-orb-indicator { width: 100%; grid-template-rows: 16px minmax(0,1fr); }
+.olympus-game .olympus-orb-indicator__label { font: 700 .72rem/1 'Olympus Dalek',serif; letter-spacing: 0; color: #ffe7a5; }
+.olympus-game .olympus-orb-indicator__gem { width: 100%; height: auto; max-height: 100%; aspect-ratio: 281/207; align-self: center; }
+.olympus-game .olympus-orb-indicator__gem > img { object-fit: fill; }
+.olympus-game .olympus-orb-indicator__value { position: absolute; padding: 0; left: var(--orb-center-x); top: var(--orb-center-y); transform: translate(-50%,-45%); align-items: baseline; white-space: nowrap; }
+.olympus-game .olympus-orb-indicator__value strong { font: 700 1.7rem/1 'Olympus Dalek',serif; letter-spacing: -.04em; }
+.olympus-game .olympus-orb-indicator__value small { font: 700 .75rem/1 'Olympus Dalek',serif; }
+.olympus-game .olympus-game__cabinet .slot-game-frame { border: 0; border-radius: 0; background: none; box-shadow: none; }
+.olympus-game .olympus-game__cabinet .slot-game-frame::before,
+.olympus-game .olympus-game__cabinet .slot-game-frame::after { display: none; }
+.olympus-game .olympus-game__cabinet .slot-game-frame__visuals { padding: 3.3% 3.5%; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.olympus-game .olympus-game__cabinet .slot-machine__playfield { border: 0; border-radius: 0; box-shadow: none; }
+.olympus-game .olympus-game__cabinet::after { content: ''; position: absolute; inset: 0; z-index: 6; pointer-events: none; background: url('./assets/art/reference/cabinet-frame-trim.png') center / 100% 100% no-repeat; filter: drop-shadow(0 3px 4px #3a1b0599); }
+@media(max-width:800px) {
+  .olympus-game .olympus-cabinet-marker--sparks { left: 16px; }
+  .olympus-game .olympus-cabinet-marker--multiplier { right: 16px; }
+}
+@media(max-width:540px) {
+  .olympus-game .olympus-cabinet-marker { width: 84px; height: 80px; top: -74px; }
+  .olympus-game .olympus-cabinet-marker--sparks { left: 14px; }
+  .olympus-game .olympus-cabinet-marker--multiplier { right: 14px; }
+  .olympus-game .olympus-orb-indicator__label { font-size: .55rem; }
+  .olympus-game .olympus-orb-indicator__value strong { font-size: 1.25rem; }
+  .olympus-game .olympus-orb-indicator__value small { font-size: .6rem; }
+}
+@media(max-height:500px) {
+  .olympus-game .olympus-game__stage { padding-top: 36px; }
+  .olympus-game .olympus-cabinet-marker { width: 80px; height: 72px; top: -63px; }
+  .olympus-game .olympus-orb-indicator__label { font-size: .5rem; }
+  .olympus-game .olympus-orb-indicator__value strong { font-size: 1.15rem; }
+}
+@media(prefers-reduced-motion:reduce) { .olympus-game .olympus-celebration__rays { animation: none; } }

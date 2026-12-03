@@ -12,7 +12,8 @@ public sealed class OlympusPaidSlotOutcomes(IGameRandomSource random)
         if (!request.IsFreeSpin)
         {
             if (request.FreeSpinFeatureMode is not null || request.MathModelId is not { } version ||
-                !OlympusTumbleRules.SupportsPaidEngineVersion(version) || request.SpecialBoostApplied || request.FreeSpinsRemaining != 0)
+                !OlympusTumbleRules.SupportsPaidEngineVersion(version) || OlympusTumbleRules.SupportsDivineEngineVersion(version) ||
+                request.SpecialBoostApplied || request.FreeSpinsRemaining != 0)
                 throw new ArgumentException("A base Olympus tumble admission is required.", nameof(request));
 
             return PaidSlotOutcomeResponse.Create(request, PaidSlotOutcomeProtocol.OlympusTumbleKind,

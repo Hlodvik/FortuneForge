@@ -1,14 +1,24 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { AudioSettingsDialog, SlotMachine, SlotSymbol, SidecarSpinControls, WinHelpDialog, usePrefersReducedMotion, useSlotAudio, type GridPosition } from '@fortuneforge/slot-client-core'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { AudioSettingsDialog, SlotMachine, WinHelpDialog, usePrefersReducedMotion, useSlotAudio, type GridPosition } from '@fortuneforge/slot-client-core'
 import { createOlympusApi, type OlympusFetch, type OlympusResult, type OlympusState } from './api'
 import { GODS_OF_OLYMPUS_EXPERIENCE_SET as experience } from './manifest'
 import { GODS_TUMBLE_INITIAL_REELS, GODS_TUMBLE_MULTIPLIERS } from './tumble'
 import { GodsTumbleAwardBadge } from './GodsTumbleAwardBadge'
+import { OlympusCouncil, OlympusCouncilDialog, OlympusProgressSeal, OlympusGuide } from './OlympusCouncil'
+import { OlympusControls } from './OlympusControls'
+import { OlympusReel } from './OlympusReel'
+import { OlympusOrbIndicator } from './OlympusOrbIndicator'
+import { OlympusPowerEffect, OLYMPUS_POWER_TIMING } from './OlympusPowerEffect'
+import { OLYMPUS_REEL_MOTION, olympusLandingDuration } from './olympusReelMotion'
+import { useOlympusLayout } from './useOlympusLayout'
+import { OlympusCelebrationDialog, OlympusCountUp, OlympusMultiplierCollection, formatOlympusCents, OLYMPUS_WIN_TIMING, olympusWinCelebration,
+  type OlympusCelebration, type OlympusCollectedCoin } from './OlympusWinPresentation'
+import type { OlympusGod } from './divine'
 import '@fortuneforge/slot-client-core/styles/machine.css'
 import '@fortuneforge/slot-client-core/styles/machineOverrides.css'
 import '@fortuneforge/slot-client-core/styles/dialogs.css'
-import '@fortuneforge/slot-client-core/styles/sidecarSpinControls.css'
 import './olympusGame.css'
+import './olympusReferencePresentation.css'
 
 export type OlympusGameProps = {
   account?: { userId: string; balances: { slotsCredits: number } }
@@ -38,36 +48,69 @@ export function OlympusGame(props: OlympusGameProps) {
   const [auto, setAuto] = useState(false)
   const [help, setHelp] = useState(false)
   const [settings, setSettings] = useState(false)
+  const [councilOpen, setCouncilOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [reload, setReload] = useState(0)
   const [ready, setReady] = useState(false)
+  const [selectedGod, setSelectedGod] = useState<OlympusGod | null>(null)
+  const [effect, setEffect] = useState<OlympusGod | 'multiplier' | null>(null)
+  const [shownMultiplier, setShownMultiplier] = useState(1)
+  const [celebration, setCelebration] = useState<OlympusCelebration | null>(null)
+  const [phase, setPhase] = useState<'idle' | 'spin' | 'land' | 'win' | 'clear' | 'drop' | 'power' | 'collect'>('idle')
+  const [tumblePoints, setTumblePoints] = useState(0)
+  const [collectedCoins, setCollectedCoins] = useState<OlympusCollectedCoin[]>([])
+  const [multiplierFrom, setMultiplierFrom] = useState(0)
+  const [revealImmediately, setRevealImmediately] = useState(false)
   const active = useRef({ api, alive: false })
   const spinning = useRef(false)
   const skip = useRef(false)
   const wake = useRef<(() => void) | null>(null)
+  const { gameRef, stageRef } = useOlympusLayout(reels[0]?.length === 6)
   const spinRef = useRef<() => void>(() => {})
   const helpClose = useRef<HTMLButtonElement>(null)
-  const { playCue, playSequence, startLoop, stopLoop, stopResultCues } = audio
-  function restore(next: OlympusState) { setState(next); if (next.slotsCreditsBalance !== null) setBalance(next.slotsCreditsBalance) }
+  const audioStarted = useRef(false)
+  const { playCue, startLoop, stopLoop, stopResultCues } = audio
+  const countAudio = useCallback((counting: boolean) => {
+    if (counting) startLoop('win-count')
+    else stopLoop('win-count')
+  }, [startLoop, stopLoop])
+  const tierAudio = useCallback((tier: NonNullable<OlympusCelebration['tier']>) => {
+    playCue(tier === 'ultimate' ? 'ultimate-win' : tier === 'legendary' ? 'legendary-win' : tier === 'mega' ? 'mega-win' : 'big-win')
+  }, [playCue])
+  function restore(next: OlympusState) { setState(next); setSelectedGod(next.divine?.god ?? null); if (next.slotsCreditsBalance !== null) setBalance(next.slotsCreditsBalance) }
   function finish(next: OlympusResult) {
     restore(next); setResult(next)
-    setReels((next.olympusTumble?.steps.at(-1)?.reels ?? next.reels).map(column => [...column]))
+    setReels((next.olympusTumble?.steps.at(-1)?.reels ?? next.olympusTumble?.divine?.power?.reels ?? next.reels).map(column => [...column]))
     setCleared([]); setDropRows([]); setStepAward(0)
-    const kind = next.freeSpinsAwarded > 0 ? 'bonus' : next.payout.totalPoints >= next.wagerPoints * 5 ? 'five' : next.payout.totalPoints > 0 ? 'single-three' : 'no-win'
-    playSequence((next.isFreeSpin ? experience.sounds.events.specialResults : experience.sounds.events.results)?.[kind] ?? [])
+    setEffect(null); setShownMultiplier(next.olympusTumble?.multiplier ?? 1)
+    setPhase('idle'); setTumblePoints(next.payout.totalPoints); setCollectedCoins([])
+    if (next.divine && next.freeSpinsAwarded > 0) {
+      playCue(next.isFreeSpin ? 'bonus-retrigger' : 'bonus-entry')
+      setAuto(false); setCelebration({ title: 'CONGRATULATIONS!',
+        spins: next.freeSpinsAwarded,
+        text: 'YOU HAVE WON', detail: next.isFreeSpin ? 'YOUR MULTIPLIER STAYS WITH YOU' : undefined })
+    } else if (next.olympusTumble?.divine?.context.isBonus && !next.divine?.remaining) {
+      setAuto(false); playCue('bonus-complete'); setCelebration({title: 'CONGRATULATIONS!', text: 'YOU HAVE WON',
+        detail: `IN ${next.olympusTumble.divine.context.spinsPlayed + 1} FREE SPINS`, points: next.divine?.awardedPoints ?? next.payout.totalPoints})
+    } else if (next.payout.totalPoints >= next.wagerPoints * 8) {
+      setAuto(false); setCelebration(olympusWinCelebration(next.payout.totalPoints, next.wagerPoints))
+    } else if (next.payout.totalPoints > 0) playCue(next.payout.totalPoints >= next.wagerPoints * 5 ? 'premium-win' : 'low-win')
   }
   useEffect(() => {
     const request = { api, alive: true }; active.current = request
     const abort = new AbortController()
-    spinning.current = false; wake.current?.(); skip.current = false
-    setBusy(false); setAuto(false); setState(null); setReady(false); setResult(null); setError(null)
+    spinning.current = false; wake.current?.(); skip.current = false; audioStarted.current = false
+    setBusy(false); setAuto(false); setState(null); setReady(false); setResult(null); setError(null); setCouncilOpen(false)
+    setSelectedGod(null); setCelebration(null); setEffect(null); setShownMultiplier(1)
+    setPhase('idle'); setTumblePoints(0); setCollectedCoins([])
+    setRevealImmediately(false)
     setCleared([]); setDropRows([]); setStepAward(0); setReels(initial()); setBalance(account?.balances.slotsCredits ?? 0)
     if (api) void (async () => {
       try {
         const next = await api.state(abort.signal)
         if (!request.alive) return
         restore(next)
-        if (next.freeSpinsRemaining > 0) setReels(experience.rules.initialReels.map(column => [...column]))
+        if (next.freeSpinsRemaining > 0 && !next.divine?.remaining) setReels(experience.rules.initialReels.map(column => [...column]))
         if (api.pending()) {
           spinning.current = true; setBusy(true)
           const saved = await api.resume()
@@ -81,9 +124,19 @@ export function OlympusGame(props: OlympusGameProps) {
       } catch (issue) { if (request.alive) setError(issue instanceof Error ? issue.message : 'Your Olympian progress could not be restored.') }
       finally { if (request.alive) { spinning.current = false; setBusy(false) } }
     })()
-    return () => { request.alive = false; abort.abort(); wake.current?.(); stopLoop('reel-spin'); stopLoop('special-reel-spin'); stopLoop('ambience') }
+    return () => {
+      request.alive = false; abort.abort(); wake.current?.()
+      for (const cue of ['reel-spin', 'special-reel-spin', 'ambience', 'special-ambience', 'win-count']) stopLoop(cue)
+      stopResultCues()
+    }
   }, [api, reload, stopLoop])
   useEffect(() => { props.onSpinStateChange?.(busy); return () => props.onSpinStateChange?.(false) }, [busy, props.onSpinStateChange])
+  useEffect(() => {
+    if (audioStarted.current) startLoop(state?.freeSpinsRemaining ? 'special-ambience' : 'ambience')
+  }, [state?.freeSpinsRemaining, audio.preferences.mode, startLoop])
+  useEffect(() => {
+    if (ready && state?.divine?.remaining && !state.divine.god && !selectedGod && !celebration) setCouncilOpen(true)
+  }, [ready, state?.divine?.remaining, state?.divine?.god, selectedGod, celebration])
   const pending = api?.pending()
   const wager = pending?.wagerPoints ?? (state?.freeSpinsRemaining ? state.freeSpinWagerPoints! : experience.rules.wagerOptions[wagerIndex])
   async function pause(ms: number) {
@@ -94,94 +147,146 @@ export function OlympusGame(props: OlympusGameProps) {
     })
   }
   async function spin() {
-    if (spinning.current) { skip.current = true; wake.current?.(); return }
-    if (!api || active.current.api !== api || !ready || !state || help || settings) return
+    if (spinning.current) { playCue('button-click'); skip.current = true; setRevealImmediately(true); wake.current?.(); return }
+    if (!api || active.current.api !== api || !ready || !state || help || settings || councilOpen || celebration) return
     const request = active.current, saved = api.pending()
     const free = saved?.useFreeSpin ?? state.freeSpinsRemaining > 0
+    const patron = state.divine?.god ?? selectedGod
+    if (!saved && state.divine?.remaining && !patron) { setAuto(false); return }
     if (!saved && !free && balance < wager * .25) { setAuto(false); setError('Add slot credits before placing this wager.'); return }
     spinning.current = true; skip.current = false; setBusy(true); setError(null); setResult(null); setStepIndex(0)
-    stopResultCues(); startLoop('ambience'); playCue('lever-pull')
+    const spinStartedAt = performance.now()
+    setPhase('spin'); setTumblePoints(0); setCollectedCoins([])
+    setRevealImmediately(false)
+    setEffect(null); setShownMultiplier(state.divine?.remaining ? state.divine.multiplier : 1)
+    audioStarted.current = true
+    stopResultCues(); startLoop(free ? 'special-ambience' : 'ambience'); playCue('lever-pull')
     const loop = free ? 'special-reel-spin' : 'reel-spin'; startLoop(loop)
     const current = () => request.alive && active.current === request
     try {
-      const next = saved ? await api.resume() : await api.spin(wager, free)
+      const next = saved ? await api.resume() : await api.spin(wager, free, false,
+        state.divine?.remaining && !state.divine.god ? patron ?? undefined : undefined)
       if (!current()) return
-      setReels(next.reels.map(column => [...column])); stopLoop(loop); playCue('reel-stop')
-      await pause(300)
+      await pause(Math.max(0, OLYMPUS_REEL_MOTION.minimumSpinMs - (performance.now() - spinStartedAt)))
       if (!current()) return
+      setReels(next.reels.map(column => [...column])); setPhase('land'); stopLoop(loop)
+      if (skip.current || reduced) playCue(free ? 'special-reel-stop' : 'reel-stop')
+      if (next.reels.flat().filter(symbol => symbol === 'FREE').length >= 3) playCue('scatter-land')
+      await pause(olympusLandingDuration(next.reels.length))
+      if (!current()) return
+      const power = next.olympusTumble?.divine?.power
+      if (power) {
+        setEffect(power.god); setPhase('power'); setCleared(power.positions); playCue(`patron-${power.god}`)
+        await pause(OLYMPUS_POWER_TIMING.charge)
+        if (!current()) return
+        setReels(power.reels.map(column => [...column]))
+        await pause(OLYMPUS_POWER_TIMING.reveal)
+        if (!current()) return
+        setEffect(null); setCleared([])
+      }
+      let runningPoints = 0
       if (next.olympusTumble) for (const [index, step] of next.olympusTumble.steps.entries()) {
         if (!current() || skip.current || reduced) break
-        setStepIndex(index + 1); setCleared(step.cleared); setDropRows([]); setStepAward(step.amountPoints)
-        playCue('low-win'); await pause(520)
+        setStepIndex(index + 1); setPhase('win'); setCleared(step.cleared); setDropRows([]); setStepAward(step.amountPoints)
+        runningPoints += step.amountPoints; setTumblePoints(runningPoints)
+        stopResultCues(); playCue('tumble-win'); await pause(OLYMPUS_WIN_TIMING.hold)
         if (!current()) return
-        setCleared([]); setStepAward(0); setReels(step.reels.map(column => [...column])); setDropRows(step.dropRows)
-        playCue('reel-stop'); await pause(420)
+        setPhase('clear'); playCue(['tumble-clear', 'tumble-clear-2', 'tumble-clear-3'][index % 3]); await pause(OLYMPUS_WIN_TIMING.clear)
+        if (!current()) return
+        setCleared([]); setStepAward(0); setPhase('drop'); setReels(step.reels.map(column => [...column])); setDropRows(step.dropRows)
+        playCue(['tumble-drop', 'tumble-drop-2', 'tumble-drop-3'][index % 3]); await pause(OLYMPUS_WIN_TIMING.refill)
+      }
+      if (current() && next.olympusTumble && (next.olympusTumble.multiplier ?? 1) > 1 && next.payout.totalPoints > 0) {
+        const final = next.olympusTumble.steps.at(-1)?.reels ?? next.olympusTumble.divine?.power?.reels ?? next.reels
+        setCollectedCoins(final.flatMap((column, reel) => column.flatMap((symbol, row) => {
+          const value = GODS_TUMBLE_MULTIPLIERS[symbol as keyof typeof GODS_TUMBLE_MULTIPLIERS]
+          return value ? [{ reel, row, value }] : []
+        })))
+        setMultiplierFrom(next.olympusTumble.divine?.context.isBonus ? next.olympusTumble.divine.context.multiplierBefore : 0)
+        setCleared([]); setStepAward(0); setPhase('collect'); setEffect('multiplier'); setShownMultiplier(next.olympusTumble.multiplier!)
+        playCue('multiplier-collect'); await pause(1450)
       }
       if (current()) finish(next)
     } catch (issue) {
       if (current()) { setAuto(false); setError(issue instanceof Error ? issue.message : 'Reconnect to recover the saved Olympian round.') }
     } finally {
-      if (current()) { spinning.current = false; setBusy(false); setCleared([]); setDropRows([]); stopLoop(loop) }
+      if (current()) { spinning.current = false; skip.current = false; setBusy(false); setPhase('idle'); setCleared([]); setDropRows([]); setEffect(null); stopLoop(loop) }
     }
   }
   spinRef.current = () => { void spin() }
   useEffect(() => {
-    if (!auto || busy || !ready || help || settings || error) return
+    if (!auto || busy || !ready || help || settings || councilOpen || error || celebration || state?.divine?.remaining && !state.divine.god && !selectedGod) return
     const timer = window.setTimeout(() => spinRef.current(), 1000)
     return () => clearTimeout(timer)
-  }, [auto, busy, ready, help, settings, error, result])
-  const onNavigate = () => { setAuto(false); skip.current = true; wake.current?.() }
-  const openHelp = () => { onNavigate(); setHelp(true) }
+  }, [auto, busy, ready, help, settings, councilOpen, error, result, celebration, selectedGod, state])
+  const onNavigate = () => { setAuto(false); if (spinning.current) { skip.current = true; wake.current?.() } }
+  const openHelp = () => { onNavigate(); playCue('button-click'); setHelp(true) }
   const keys = useRef<(event: KeyboardEvent) => void>(() => {})
   keys.current = event => {
     if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || (event.target as Element)?.closest?.('button,input,select,textarea,a,[contenteditable=true]')) return
     if (event.key.toLowerCase() === 'm') audio.toggleMuted()
-    else if (!help && !settings && event.code === 'Space') { event.preventDefault(); spinRef.current() }
-    else if (!help && !settings && event.key === '?') openHelp()
+    else if (!help && !settings && !councilOpen && !celebration && event.code === 'Space') { event.preventDefault(); spinRef.current() }
+    else if (!help && !settings && !councilOpen && !celebration && event.key === '?') openHelp()
   }
   useEffect(() => { const handler = (event: KeyboardEvent) => keys.current(event); window.addEventListener('keydown', handler); return () => window.removeEventListener('keydown', handler) }, [])
   const clearing = new Set(cleared.map(cell => `${cell.reel}:${cell.row}`))
   const columns = reels.length, rows = reels[0]?.length ?? 5
-  const content = <div className="slots-page olympus-game" data-slot-theme={experience.cabinet.id} data-game-busy={busy || undefined} data-expanded={reels[0]?.length === 6 || undefined}
-    style={{ '--olympus-backdrop': `url("${experience.cabinet.pageBackdropImage}")`, '--slot-symbol-rows': rows } as CSSProperties}>
-    <header className="olympus-game__brand"><h1 className="olympus-game__accessible">Gods of Olympus</h1>
-      <img src={experience.cabinet.titleArtwork?.src} width={640} height={328} alt="" /><p>Claim the Divine Tribute</p></header>
+  const totalPopup = !busy && !celebration && Boolean(result?.payout.totalPoints)
+  const popupPoints = stepAward > 0 ? stepAward : totalPopup ? result!.payout.totalPoints : 0
+  const headerMultiplier = busy ? shownMultiplier : state?.divine?.remaining ? state.divine.multiplier : result?.olympusTumble?.multiplier ?? 1
+  const content = <div ref={gameRef} className="slots-page olympus-game" data-slot-theme={experience.cabinet.id} data-game-busy={busy || undefined} data-expanded={reels[0]?.length === 6 || undefined}
+    data-reveal-immediately={revealImmediately || reduced || undefined}
+    data-council={state?.divine?.remaining ? state.divine.god ?? selectedGod ?? 'awaiting' : undefined} data-effect={effect ?? undefined} data-phase={phase}
+    style={{ '--olympus-backdrop': `url("${experience.cabinet.pageBackdropImage}")`, '--slot-symbol-rows': rows,
+      '--olympus-win-hold': `${OLYMPUS_WIN_TIMING.hold}ms`, '--olympus-clear-time': `${OLYMPUS_WIN_TIMING.clear}ms`,
+      '--olympus-power-duration': `${OLYMPUS_POWER_TIMING.charge + OLYMPUS_POWER_TIMING.reveal}ms` } as CSSProperties}>
+    <header className="olympus-game__header">
+      <div className="olympus-game__brand"><h1 className="olympus-game__accessible">Gods of Olympus</h1>
+        <img src={experience.cabinet.titleArtwork?.src} width={640} height={328} alt="" />
+      <div className={`olympus-game__tumble-total ${tumblePoints ? 'has-win' : ''}`} aria-live="polite">
+        <small>{busy ? 'TUMBLE WIN' : result?.payout.totalPoints ? 'TOTAL WIN' : 'DIVINE TRIBUTE'}</small>
+        <strong><OlympusCountUp value={tumblePoints * 25} duration={busy ? 550 : 800} instant={reduced || revealImmediately || phase === 'spin'} format={formatOlympusCents} /></strong>
+      </div></div>
+    </header>
     <main className="olympus-game__temple">
-      <div className="olympus-game__cabinet" aria-busy={busy}>
-        <SlotMachine cabinetTheme={experience.cabinet} reelCount={columns} renderReel={column => <div className="olympus-game__column">
-          {reels[column].map((symbol, row) => <div key={`${stepIndex}:${row}:${dropRows[column]?.[row] ?? 0}`}
-            className={`gods-tumble__cell ${clearing.has(`${column}:${row}`) ? 'gods-tumble__cell--clear' : dropRows[column]?.[row] ? 'gods-tumble__cell--drop' : ''}`}
-            style={{ '--gods-tumble-rows': dropRows[column]?.[row] ?? 0 } as CSSProperties}>
-            <SlotSymbol symbol={symbol} symbolSet={experience.symbols} reelIndex={column} rowIndex={row} animated={false} highlighted={clearing.has(`${column}:${row}`)} />
-          </div>)}
-        </div>} reelOverlay={cleared.length > 0 && stepAward > 0 ? <GodsTumbleAwardBadge positions={cleared} columns={columns} rows={rows} amount={money(stepAward * .25)} /> : null} />
-      </div>
-      <SidecarSpinControls activeWager={wager * .25} wagerIndex={wagerIndex} wagerOptions={experience.rules.wagerOptions}
+      <div ref={stageRef} className="olympus-game__stage"><div className="olympus-game__cabinet" aria-busy={busy}>
+        <div className="olympus-cabinet-marker olympus-cabinet-marker--sparks">
+          {state?.councilRules && <OlympusProgressSeal state={state.divine} rules={state.councilRules}
+            disabled={!ready || busy || Boolean(celebration)} onOpen={() => { onNavigate(); playCue('button-click'); setCouncilOpen(true) }} />}
+        </div>
+        <div className="olympus-game__multiplier olympus-cabinet-marker olympus-cabinet-marker--multiplier" aria-label={`Multiplier ${headerMultiplier} times`}>
+          <OlympusOrbIndicator label="MULTIPLIER">
+            <strong><OlympusCountUp value={headerMultiplier} startAt={1} duration={500} instant={reduced || revealImmediately} />×</strong>
+          </OlympusOrbIndicator>
+        </div>
+        {effect && effect !== 'multiplier' && <OlympusPowerEffect god={effect} positions={cleared} columns={columns} rows={rows} instant={reduced || revealImmediately} />}
+        {effect === 'multiplier' && <OlympusMultiplierCollection coins={collectedCoins} columns={columns} rows={rows} multiplier={shownMultiplier}
+          from={multiplierFrom} prizePoints={tumblePoints} instant={reduced || revealImmediately} />}
+        <SlotMachine cabinetTheme={experience.cabinet} reelCount={columns} renderReel={column => <OlympusReel column={reels[column]} index={column} phase={phase}
+          cleared={clearing} drops={dropRows[column] ?? []} step={stepIndex} instant={reduced || revealImmediately}
+          onLand={() => playCue(state?.freeSpinsRemaining ? 'special-reel-stop' : 'reel-stop')} />}
+          reelOverlay={popupPoints > 0 ? <GodsTumbleAwardBadge key={totalPopup ? `total:${result!.spinId}` : `tumble:${stepIndex}`}
+            positions={totalPopup ? [] : cleared} columns={columns} rows={rows} amount={money(popupPoints * .25)} amountPoints={popupPoints}
+            total={totalPopup} instant={reduced || revealImmediately} onCountingChange={countAudio} /> : null} />
+      </div></div>
+      <OlympusControls wagerPoints={wager} wagerIndex={wagerIndex} wagerOptions={experience.rules.wagerOptions}
         onSelectWager={index => { if (!spinning.current && !pending && !state?.freeSpinsRemaining && index >= 0 && index < experience.rules.wagerOptions.length) setWagerIndex(index) }}
-        disabled={!ready || help || settings} wagerLocked={Boolean(pending || state?.freeSpinsRemaining)} freeSpinsRemaining={state?.freeSpinsRemaining ?? 0}
-        isAutoSpinning={auto} onAutoSpinChange={setAuto} isFreeSpinBadgePopping={false} isSpinning={busy} isStopRequested={skip.current}
-        onSpin={() => { void spin() }} pointValueInCents={25} showFreeSpinBadge={Boolean(state?.freeSpinsRemaining)} specialControlsActive={false} specialRoundLabel="Olympian Trial" />
-      <div className="olympus-game__score" aria-live="polite">
-        {error ? <p role="alert">{error} <button onClick={() => setReload(value => value + 1)} disabled={busy}>Reconnect / recover</button></p>
-          : !ready ? <p>Opening your saved Olympian progress…</p> : busy ? <p>{stepIndex ? `Tumble ${stepIndex} · ${money(stepAward * .25)}` : 'Seeking divine tribute…'}</p>
-          : result ? <p>{result.payout.totalPoints ? `Divine tribute · ${money(result.payout.totalPoints * .25)}` : 'The gods await your next spin.'}</p>
-          : <p>Eight matching symbols anywhere. Every tumble brings another chance.</p>}
-        {result?.olympusTumble && <p>{result.olympusTumble.steps.length} tumbles · {result.olympusTumble.multiplier ?? 1}× Zeus multiplier</p>}
-        {state?.freeSpinsRemaining ? <p>{state.freeSpinsRemaining} saved Olympian Trials · wager locked at {money(wager * .25)} · {state.freeSpinFeatureMode ?? 'Classic Trial'}</p> : null}
-      </div>
-      <section className="olympus-game__multipliers" aria-label="Zeus multiplier coins">{Object.entries(GODS_TUMBLE_MULTIPLIERS).map(([id, value]) => <span key={id}><img src={experience.symbols.definitions[id]?.image} alt="" />{value}×</span>)}<p>Coins add together on a winning tumble · up to 25×</p></section>
-      {state?.sealCollections.some(track => track.count > 0) && <section className="olympus-game__altars" aria-label="Saved divine collections">{state.sealCollections.map(track => <p key={track.sealId}>{experience.features.collections?.entries.find(entry => entry.id === track.sealId)?.label} · {track.count}/{track.requiredCount}</p>)}</section>}
-      <footer><button onClick={openHelp}>How to win</button><button onClick={() => { onNavigate(); setSettings(true) }}>Sound</button><span>Balance {money(balance)}</span></footer>
+        disabled={!ready || help || settings || councilOpen || Boolean(celebration) || Boolean(state?.divine?.remaining && !state.divine.god && !selectedGod && !pending)} wagerLocked={Boolean(pending || state?.freeSpinsRemaining)} freeSpins={state?.freeSpinsRemaining ?? 0}
+        auto={auto} onAutoChange={setAuto} busy={busy} stopRequested={busy && revealImmediately}
+        onControlSound={() => playCue('bet-step')} onSpin={() => { void spin() }} />
+      {error && <div className="olympus-game__score"><p role="alert">{error} <button onClick={() => setReload(value => value + 1)} disabled={busy}>Reconnect / recover</button></p></div>}
     </main>
+    <footer className="olympus-game__footer"><button onClick={openHelp}>How to win</button><button onClick={() => { onNavigate(); playCue('button-click'); setSettings(true) }}>Sound</button><span>Balance {money(balance)}</span></footer>
+    <OlympusCouncilDialog open={councilOpen} onClose={() => setCouncilOpen(false)}>
+      {state?.councilRules && <OlympusCouncil state={state.divine} rules={state.councilRules} selected={selectedGod} disabled={!ready || busy || Boolean(pending) || Boolean(celebration)}
+        onChoose={god => {setSelectedGod(god); setCouncilOpen(false); playCue('button-click')}} />}
+    </OlympusCouncilDialog>
     <WinHelpDialog isOpen={help} theme="gods-of-olympus" title="The Olympian Guide" eyebrow="Gods of Olympus" closeButtonRef={helpClose} onClose={() => setHelp(false)}>
-      <article className="olympus-game__guide"><h2>Tributes fall. Zeus multiplies.</h2><div><section><h3>Eight anywhere</h3><p>Paid spins open six columns and five rows. Eight or more matching symbols anywhere on the board pay. Ten or twelve matching symbols increase the award.</p></section>
-        <section><h3>Watch the tumble</h3><p>Paying symbols clear, survivors drop, and new symbols arrive. Use Spin / stop to reveal the final board immediately.</p></section>
-        <section><h3>Zeus coins</h3><p>2×, 3×, 5× and 10× coins add together. When the spin wins, the collected multiplier applies to its total tumble prize, capped at 25×.</p></section>
-        <section><h3>Your saved Trials</h3><p>Existing free Trials keep their funded wager and divine powers. Their five-reel board can expand to six rows. Finish them before placing another paid wager.</p></section></div>
-        <p>Choose your wager before spinning. Prizes and balance changes are confirmed by the game server.</p></article>
+      <OlympusGuide rules={state?.councilRules} />
     </WinHelpDialog>
     <AudioSettingsDialog isOpen={settings} theme="gods-of-olympus" onClose={() => setSettings(false)} preferences={audio.preferences}
       onToggleMuted={audio.toggleMuted} onToggleResultsOnly={audio.toggleResultsOnly} onVolumeChange={audio.setVolume} />
+    <OlympusCelebrationDialog celebration={celebration} onCountingChange={countAudio} onTierChange={tierAudio} onClose={() => { stopResultCues(); playCue('button-click'); setCelebration(null) }} />
   </div>
   return props.renderShell ? props.renderShell({ balance, onNavigate, children: content }) : content
 }

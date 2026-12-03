@@ -1,0 +1,34 @@
+.olympus-power { --power-color:#c5f5ff; position:absolute; inset:3.3% 3.5%; z-index:8; pointer-events:none; isolation:isolate; }
+.olympus-power[data-god=poseidon] { --power-color:#60e7f6; }
+.olympus-power[data-god=hades] { --power-color:#ff9d42; }
+.olympus-power__veil { position:absolute; inset:0; background:#080a25; animation:olympus-power-veil var(--olympus-power-duration,2050ms) both; }
+.olympus-power__portrait { position:absolute; z-index:2; left:-10%; bottom:-3%; width:42%; height:100%; object-fit:contain; object-position:bottom; filter:drop-shadow(0 0 15px var(--power-color)); animation:olympus-god-arrival var(--olympus-power-duration,2050ms) cubic-bezier(.2,.8,.3,1) both; }
+.olympus-power__title { position:absolute; z-index:5; top:7%; left:30%; right:3%; text-align:center; color:#fff1bc; text-shadow:0 2px #6b350c,0 4px 8px #080315; animation:olympus-power-title var(--olympus-power-duration,2050ms) both; }
+.olympus-power__title strong { display:block; font:700 clamp(1.2rem,4.2vw,3.2rem)/1 'Olympus Dalek',serif; text-transform:uppercase; }
+.olympus-power__title small { display:block; margin-top:.3em; font:700 clamp(.5rem,1.2vw,.9rem)/1 'Olympus Dalek',serif; letter-spacing:.08em; color:var(--power-color); }
+.olympus-power__trails { position:absolute; inset:0; z-index:3; width:100%; height:100%; overflow:visible; filter:drop-shadow(0 0 4px var(--power-color)); }
+.olympus-power__trails path { fill:none; stroke:var(--power-color); stroke-width:.75; stroke-linecap:round; stroke-dasharray:1; animation:olympus-power-trail 950ms var(--power-delay) both; }
+.olympus-power[data-god=zeus] .olympus-power__trails path { stroke-width:1.1; }
+.olympus-power__target { position:absolute; z-index:4; transform:translate(-50%,-50%); }
+.olympus-power__target i { position:absolute; inset:0; display:block; mix-blend-mode:screen; pointer-events:none; }
+.olympus-power__plume { background:url('./assets/art/reference/power-plume.png') 0 0/1000% 100% no-repeat; animation:olympus-power-plume 720ms calc(350ms + var(--power-delay)) steps(10,end) both; }
+.olympus-power__sparks { background:url('./assets/art/reference/power-sparks.png') 0 0/800% 100% no-repeat; animation:olympus-power-sparks 420ms calc(700ms + var(--power-delay)) steps(8,end) both; }
+.olympus-power[data-god=zeus] .olympus-power__plume { background-image:url('./assets/art/reference/power-lightning.png'); background-size:1600% 100%; animation:olympus-power-lightning 720ms calc(550ms + var(--power-delay)) steps(16,end) both; }
+.olympus-power[data-god=hades] .olympus-power__target { filter:hue-rotate(190deg) saturate(1.5); }
+.olympus-power__element { position:absolute; z-index:1; pointer-events:none; }
+.olympus-power[data-god=poseidon] .olympus-power__element { inset:0; background:url('./assets/art/reference/aura-blue.png') center/100% 100% no-repeat; mix-blend-mode:screen; clip-path:ellipse(85% 40% at 50% 100%); animation:olympus-power-tide var(--olympus-power-duration,2050ms) both; }
+.olympus-power[data-god=hades] .olympus-power__element { left:-6%; bottom:-5%; width:48%; height:24%; border:4px solid #ffbe65; border-radius:50%; background:#160311; box-shadow:0 0 12px #ff8528,inset 0 0 22px #f75b18; transform:rotateX(62deg); animation:olympus-power-portal var(--olympus-power-duration,2050ms) both; }
+.olympus-game .gods-tumble__cell--power .slot-symbol__image { animation:olympus-power-symbol var(--olympus-power-duration,2050ms) both; }
+@keyframes olympus-god-arrival { 0%{transform:translateX(-15%) scale(.8);opacity:0} 20%,65%{transform:translateX(0) scale(1);opacity:1} 85%{transform:translateX(0) scale(1.03);opacity:1} 100%{transform:translateX(-8%) scale(1.06);opacity:0} }
+@keyframes olympus-power-veil { 0%,100%{opacity:0} 20%,72%{opacity:.45} }
+@keyframes olympus-power-title { 0%{transform:scale(.7);opacity:0} 20%,72%{transform:scale(1);opacity:1} 100%{transform:scale(1.07);opacity:0} }
+@keyframes olympus-power-trail { 0%,15%{stroke-dashoffset:1;opacity:0} 50%{stroke-dashoffset:0;opacity:1} 80%{opacity:1} 100%{stroke-dashoffset:-1;opacity:0} }
+@keyframes olympus-power-plume { from{background-position:0 0;opacity:0} 1%{opacity:1} to{background-position:111.111111% 0;opacity:1} }
+@keyframes olympus-power-sparks { from{background-position:0 0;opacity:0} 1%{opacity:1} to{background-position:114.285714% 0;opacity:1} }
+@keyframes olympus-power-lightning { from{background-position:0 0;opacity:0} 1%{opacity:1} to{background-position:106.666667% 0;opacity:1} }
+@keyframes olympus-power-tide { 0%{transform:translateY(70%);opacity:0} 50%{transform:translateY(-8%);opacity:.9} 100%{transform:translateY(-70%);opacity:0} }
+@keyframes olympus-power-portal { 0%{transform:rotateX(62deg) scale(.2);opacity:0} 30%,65%{transform:rotateX(62deg) scale(1);opacity:1} 100%{transform:rotateX(62deg) scale(1.3);opacity:0} }
+@keyframes olympus-power-symbol { 0%,30%{filter:brightness(1)} 65%{filter:brightness(2) drop-shadow(0 0 10px #fff4ce);transform:scale(1.12)} 100%{filter:none;transform:scale(1)} }
+.olympus-power[data-instant] { display:none; }
+@media(max-width:540px) { .olympus-power__portrait { left:0; width:40%; height:90%; } .olympus-power__title { top:4%; left:28%; } }
+@media(prefers-reduced-motion:reduce) { .olympus-power { display:none; } .olympus-game .gods-tumble__cell--power .slot-symbol__image { animation:none; } }

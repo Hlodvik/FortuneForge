@@ -12,7 +12,7 @@ public static class OlympusPaidRouteContract
     public const string AuditGameId = "gods-of-olympus";
 }
 
-public sealed record OlympusPaidSpinCommand(string GameId, long WagerPoints, bool UseFreeSpin, bool UseSpecialBoost);
+public sealed record OlympusPaidSpinCommand(string GameId, long WagerPoints, bool UseFreeSpin, bool UseSpecialBoost, string? God = null);
 
 public static class OlympusPaidEndpoints
 {
@@ -31,7 +31,7 @@ public static class OlympusPaidEndpoints
 
             try
             {
-                var terms = new OlympusRoundRequest(ids[0]!, request.WagerPoints, request.UseFreeSpin, request.UseSpecialBoost);
+                var terms = new OlympusRoundRequest(ids[0]!, request.WagerPoints, request.UseFreeSpin, request.UseSpecialBoost, request.God);
                 var result = await rounds.SpinAsync(account, terms, configuration.GetValue<bool>("GodsOfOlympus:AllowNewPaidRounds"), token);
                 if (result.Wallet.LegacyFreeGamesCountMismatch)
                     return Results.Conflict(new { code = "gods-of-olympus-legacy-free-spins-changed", error = "The available Gods of Olympus free games changed. Refresh the game state." });

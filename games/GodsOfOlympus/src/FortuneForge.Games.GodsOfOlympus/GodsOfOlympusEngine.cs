@@ -6,7 +6,7 @@ namespace FortuneForge.Games.GodsOfOlympus;
 public sealed class GodsOfOlympusEngine
 {
     public const string GameId = "gods-of-olympus-v1";
-    public const string EngineVersion = OlympusTumbleRules.EngineVersion;
+    public const string EngineVersion = OlympusTumbleRules.CouncilEngineVersion;
     public const string ClassicEngineVersion = "gods-of-olympus-classic-v1";
     public static SlotProfile Profile { get; } = new(GameId, 4, 6, 28, 6,
         UsesCollections: true, UsesEnergy: false, UsesDirectValueTokens: false,
@@ -34,18 +34,19 @@ public sealed class GodsOfOlympusEngine
         specialBoostApplied, currentEnergyBalance, featureMode, persistedPityMisses, isFreeSpin);
 
     public GodsOfOlympusTumbleSpinOutcome SpinTumble(long wagerPoints,
-        bool showcase = false, string engineVersion = EngineVersion)
+        bool showcase = false, string engineVersion = EngineVersion, OlympusDivineContext? divine = null)
     {
-        ValidateWager(wagerPoints, isFreeSpin: false);
+        ValidateWager(wagerPoints, isFreeSpin: divine?.IsBonus == true);
         var draws = new List<int>();
+        divine ??= OlympusTumbleRules.SupportsDivineEngineVersion(engineVersion) ? new(false, null, 1, 0, 0, 0) : null;
         var outcome = OlympusTumbleRules.Resolve(engineVersion, wagerPoints, showcase, maximum =>
         {
             var value = random.Next(maximum);
             if (value < 0 || value >= maximum) throw new InvalidOperationException("Invalid random index.");
             draws.Add(value); return value;
-        });
+        }, divine);
         return new(Guid.NewGuid(), GameId, engineVersion, wagerPoints, WagerPointValueInCents, outcome, draws,
-            Definitions.CreateGame());
+            Definitions.CreateGame()) { DivineContext = divine };
     }
 
     public static GameDefinition CreateGame() => Definitions.CreateGame();
@@ -57,4 +58,8 @@ public sealed class GodsOfOlympusEngine
 public sealed record GodsOfOlympusTumbleSpinOutcome(Guid SpinId, string GameId,
     string EngineVersion, long WagerPoints, decimal PointValueInCents,
     OlympusTumbleOutcome Outcome, IReadOnlyList<int> DrawIndexes,
-    GameDefinition BaseGame);
+    GameDefinition BaseGame)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public OlympusDivineContext? DivineContext { get; init; }
+}

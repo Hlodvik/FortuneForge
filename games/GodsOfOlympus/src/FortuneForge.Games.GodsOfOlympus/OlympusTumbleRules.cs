@@ -15,6 +15,8 @@ public sealed record OlympusTumbleOutcome(IReadOnlyList<IReadOnlyList<string>> I
     public long? BaseTotalPoints { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? Multiplier { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public OlympusDivineOutcome? Divine { get; init; }
 }
 
 public static class OlympusTumbleRules
@@ -23,6 +25,9 @@ public static class OlympusTumbleRules
     public const string EngineVersionV2 = "olympus-tumble-demo-v2";
     public const string EngineVersionV3 = "olympus-tumble-demo-v3";
     public const string EngineVersion = "olympus-tumble-demo-v4";
+    public const string DivineEngineVersion = "olympus-divine-v5";
+    public const string QualifiedEngineVersion = "olympus-divine-v6";
+    public const string CouncilEngineVersion = "olympus-divine-v7";
     private const int ReelCount = 6;
     private const int RowCount = 5;
     private const int MinimumMatchCount = 8;
@@ -46,6 +51,10 @@ public static class OlympusTumbleRules
         .SelectMany(value => Enumerable.Repeat(value.Symbol, value.Weight * 2000))
         .Concat(MultiplierSymbols.SelectMany(value =>
             Enumerable.Repeat(value.Symbol, value.Weight))).ToArray();
+    private static readonly string[] DivinePool = Symbols
+        .SelectMany(value => Enumerable.Repeat(value.Symbol, value.Weight * 100))
+        .Concat(MultiplierSymbols.SelectMany(value => Enumerable.Repeat(value.Symbol, value.Weight * 4)))
+        .Concat(Enumerable.Repeat("FREE", 100)).ToArray();
     private static readonly string[][] ShowcaseReels =
     [
         ["2","3","2","8","4"], ["5","3","2","5","3"],
@@ -56,13 +65,22 @@ public static class OlympusTumbleRules
         ["3","4","5","6","7","8","A","J","2","3","4","5","6","7","2","3"];
 
     public static bool SupportsEngineVersion(string? value) =>
-        value is LegacyEngineVersion or EngineVersionV2 or EngineVersionV3 or EngineVersion;
+        value is LegacyEngineVersion or EngineVersionV2 or EngineVersionV3 or EngineVersion or DivineEngineVersion or QualifiedEngineVersion or CouncilEngineVersion;
 
     public static bool SupportsPaidEngineVersion(string? value) =>
-        value is EngineVersionV2 or EngineVersionV3 or EngineVersion;
+        value is EngineVersionV2 or EngineVersionV3 or EngineVersion or DivineEngineVersion or QualifiedEngineVersion or CouncilEngineVersion;
+    public static bool SupportsDivineEngineVersion(string? value) => value is DivineEngineVersion or QualifiedEngineVersion or CouncilEngineVersion;
 
     public static OlympusTumbleOutcome Resolve(string engineVersion, long wagerPoints,
-        bool showcase, Func<int, int> nextIndex)
+        bool showcase, Func<int, int> nextIndex, OlympusDivineContext? divine = null)
+        => ResolveCore(engineVersion, wagerPoints, showcase, nextIndex, divine, null);
+
+    internal static OlympusTumbleOutcome ResolveQualified(long wagerPoints, Func<int, int> nextIndex,
+        OlympusDivineContext divine, OlympusQualifiedMath model) =>
+        ResolveCore(CouncilEngineVersion, wagerPoints, false, nextIndex, divine, model);
+
+    private static OlympusTumbleOutcome ResolveCore(string engineVersion, long wagerPoints,
+        bool showcase, Func<int, int> nextIndex, OlympusDivineContext? divine, OlympusQualifiedMath? model)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(wagerPoints);
         ArgumentNullException.ThrowIfNull(nextIndex);
@@ -70,17 +88,23 @@ public static class OlympusTumbleRules
         {
             LegacyEngineVersion => (LegacySymbols, 3),
             EngineVersionV2 => (V2Symbols, 4),
-            EngineVersionV3 or EngineVersion => (Symbols, 4),
+            EngineVersionV3 or EngineVersion or DivineEngineVersion => (Symbols, 4),
+            QualifiedEngineVersion or CouncilEngineVersion => (OlympusQualifiedMath.Paytable, 4),
             _ => throw new ArgumentException("Unknown Olympus tumble rules.", nameof(engineVersion))
         };
-        var hasMultipliers = engineVersion == EngineVersion;
-        var pool = hasMultipliers ? MultiplierPool :
+        var isDivine = SupportsDivineEngineVersion(engineVersion);
+        var qualified = engineVersion is QualifiedEngineVersion or CouncilEngineVersion;
+        if (isDivine && (showcase || divine is null)) throw new ArgumentException("Divine rounds require authoritative context.");
+        if (!isDivine && divine is not null) throw new ArgumentException("Historical rounds cannot use new powers.");
+        if (qualified) model ??= OlympusQualifiedMath.For(divine!.IsBonus ? divine.God : null, engineVersion);
+        var hasMultipliers = engineVersion == EngineVersion || isDivine;
+        var pool = isDivine ? DivinePool : hasMultipliers ? MultiplierPool :
             rules.SelectMany(value => Enumerable.Repeat(value.Symbol, value.Weight)).ToArray();
         var refillIndex = 0;
         var multiplierSum = 0;
         string Draw()
         {
-            var symbol = pool[nextIndex(pool.Length)];
+            var symbol = qualified ? model!.Draw(nextIndex) : pool[nextIndex(pool.Length)];
             if (hasMultipliers)
                 multiplierSum += MultiplierSymbols.FirstOrDefault(value => value.Symbol == symbol).Value;
             return symbol;
@@ -95,14 +119,19 @@ public static class OlympusTumbleRules
             initial[5][4] = "X2";
             multiplierSum = 2;
         }
-        var reels = initial;
+        var reels = initial.Select(column => column.ToArray()).ToArray();
+        var power = isDivine ? OlympusGodPowers.Apply(reels, divine!, nextIndex) : null;
         var steps = new List<OlympusTumbleStep>();
         var total = 0L;
+        var clearGridPoints = 0L;
         while (steps.Count < MaximumTumbles)
         {
             var counts = reels.SelectMany(reel => reel).CountBy(symbol => symbol).ToDictionary();
-            var winners = rules.Select(rule => (rule.Symbol, rule.Multiplier,
-                    Count: counts.GetValueOrDefault(rule.Symbol)))
+            var wilds = isDivine ? counts.GetValueOrDefault("ACE") : 0;
+            var wildTarget = wilds == 0 ? null : rules.OrderByDescending(rule => counts.GetValueOrDefault(rule.Symbol))
+                .ThenByDescending(rule => rule.Multiplier).First().Symbol;
+            var winners = rules.Select(rule => (rule.Symbol, Multiplier: isDivine && !qualified ? rule.Multiplier * .55m : rule.Multiplier,
+                    Count: counts.GetValueOrDefault(rule.Symbol) + (rule.Symbol == wildTarget ? wilds : 0)))
                 .Where(rule => rule.Count >= MinimumMatchCount).ToArray();
             if (winners.Length == 0) break;
             var winnerPositions = winners.ToDictionary(value => value.Symbol,
@@ -116,7 +145,7 @@ public static class OlympusTumbleRules
                 for (var row = 0; row < RowCount; row++)
                 {
                     var symbol = reels[reel][row];
-                    if (winnerPositions.TryGetValue(symbol, out var positions))
+                    if (winnerPositions.TryGetValue(symbol == "ACE" ? wildTarget ?? symbol : symbol, out var positions))
                     {
                         var position = new GridPosition(reel, row);
                         positions.Add(position); cleared.Add(position);
@@ -139,11 +168,31 @@ public static class OlympusTumbleRules
                 CalculateAward(wagerPoints, rule.Multiplier, rule.Count, largeMultiplier),
                 winnerPositions[rule.Symbol])).ToArray();
             var amount = awards.Sum(value => value.AmountPoints);
+            if (isDivine && cleared.Count == ReelCount * RowCount)
+                clearGridPoints = checked(clearGridPoints + wagerPoints * 10);
             total = checked(total + amount); reels = nextReels;
             steps.Add(new(awards, cleared, reels, dropRows, amount));
         }
         if (!hasMultipliers) return new(initial, steps, total);
-        var multiplier = total > 0 && multiplierSum > 0 ? Math.Min(multiplierSum, 25) : 1;
+        var collected = total > 0 ? multiplierSum : 0;
+        var multiplier = isDivine && divine!.IsBonus
+            ? Math.Min(OlympusDivineState.MultiplierCap, divine.MultiplierBefore + collected)
+            : total > 0 && multiplierSum > 0 ? Math.Min(multiplierSum, 25) : 1;
+        if (isDivine)
+        {
+            var scatters = reels.Sum(column => column.Count(symbol => symbol == "FREE"));
+            var awarded = divine!.IsBonus
+                ? scatters >= 3 ? Math.Min(5, OlympusDivineState.MaximumSpins - divine.SpinsPlayed - divine.SpinsRemaining) : 0
+                : scatters >= 4 ? OlympusCouncilRules.ForEngineVersion(engineVersion).InitialSpins : 0;
+            var prize = checked(total * multiplier + clearGridPoints);
+            var promise = divine.IsBonus && divine.SpinsRemaining == 1 && awarded == 0
+                ? Math.Max(0, checked(wagerPoints * OlympusDivineState.PromiseMultiplier - divine.PreviousAwardedPoints - prize)) : 0;
+            return new(initial, steps, checked(prize + promise))
+            {
+                BaseTotalPoints = total, Multiplier = multiplier,
+                Divine = new(divine, power, scatters, awarded, collected, clearGridPoints, promise)
+            };
+        }
         return new(initial, steps, checked(total * multiplier))
         {
             BaseTotalPoints = total,

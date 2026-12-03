@@ -1,0 +1,480 @@
+{
+  "reference": "Gates of Olympus 1000",
+  "source": "REA-captured desktop game textures and UIAtlas sprite coordinates",
+  "sourceFiles": [
+    "main_resources-joined.json",
+    "game-data-joined.json"
+  ],
+  "sourceUrls": [
+    "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/main_resources000.json?key=f92e564cdbf94b41a6149492307e087a",
+    "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/main_resources001.json?key=bd1b14fcbb05f6a51028e9fe7df3a61b",
+    "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/main_resources002.json?key=ded963db5ac4ffb42061ae36ffd5cd6b",
+    "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/main_resources003.json?key=825752b231b2306338d6055a9c3cbd8a",
+    "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/main_resources004.json?key=20dde5ffa495c12617d57ed34c1be1be",
+    "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/main_resources005.json?key=a784d0a3eb3e64fdd14aea9141fc9c88",
+    "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/main_resources006.json?key=79ad0c26cee1b73ea2978987912251e1",
+    "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/main_resources007.json?key=b9a16de1ceab2faf169dc76a2061215e",
+    "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/main_resources008.json?key=baad56cec2068d47c8090bec65690757",
+    "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/main_resources009.json?key=104716e86a06743826459cee139c6e75",
+    "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/main_resources010.json?key=56558f60c2c8e4215b705c6cfcedef55",
+    "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/main_resources011.json?key=a850c552d43c0fe91f5887d2b2f3bd5e",
+    "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/main_resources012.json?key=23240b294caad7bffa444ab30269493a",
+    "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/main_resources013.json?key=973c49ab823062978644f4a508020f56",
+    "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/main_resources014.json?key=fb289e035e07edd4e37d827df2b28bfe",
+    "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/main_resources015.json?key=bcf8ed78bc38142be402a81a4188f0ba",
+    "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/main_resources016.json?key=177f9ecb05bfeaa4b6b41fbe8784e4f6",
+    "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/main_resources017.json?key=6170fd266149e9d990cc8c78587f6564",
+    "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/main_resources018.json?key=e64d0376c70544d6e7db183aa1823471",
+    "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/main_resources019.json?key=011d00865cc1dc803d6e28d7ca2533d9",
+    "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/main_resources020.json?key=f01db2dfea93d87648abe5b77b90fd4e",
+    "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/main_resources021.json?key=a2f71d01a44ece8f525ca09b2d940fa4",
+    "https://demogamesfree.pragmaticplay.net/gs2c/common/v3/games-html5/games/vs/vs20olympx/desktop/game/main_resources022.json?key=c695424c5f6a4992ee3744ac44ad1257"
+  ],
+  "preserved": "All five original Fortune Forge gem designs remain unchanged.",
+  "assets": [
+    {
+      "name": "symbolDissapear_start",
+      "file": "disappear.png",
+      "atlas": "e796bc153242a6d4291d6c34788c7bc7",
+      "texture": "e10d477f5f56e3e478220c3d1c88acf5",
+      "sprites": {
+        "s_symbolDissapear_start_000": {
+          "x": 698,
+          "y": 146,
+          "width": 120,
+          "height": 120,
+          "paddingLeft": 137,
+          "paddingTop": 158,
+          "paddingRight": 143,
+          "paddingBottom": 272
+        },
+        "s_symbolDissapear_start_001": {
+          "y": 694,
+          "width": 130,
+          "height": 133,
+          "paddingLeft": 133,
+          "paddingTop": 153,
+          "paddingRight": 137,
+          "paddingBottom": 264
+        },
+        "s_symbolDissapear_start_002": {
+          "y": 274,
+          "width": 142,
+          "height": 158,
+          "paddingLeft": 129,
+          "paddingTop": 146,
+          "paddingRight": 129,
+          "paddingBottom": 246
+        },
+        "s_symbolDissapear_start_003": {
+          "x": 367,
+          "y": 259,
+          "width": 151,
+          "height": 173,
+          "paddingLeft": 124,
+          "paddingTop": 142,
+          "paddingRight": 125,
+          "paddingBottom": 235
+        },
+        "s_symbolDissapear_start_004": {
+          "x": 535,
+          "y": 64,
+          "width": 161,
+          "height": 202,
+          "paddingLeft": 120,
+          "paddingTop": 136,
+          "paddingRight": 119,
+          "paddingBottom": 212
+        },
+        "s_symbolDissapear_start_005": {
+          "x": 367,
+          "y": 46,
+          "width": 166,
+          "height": 211,
+          "paddingLeft": 116,
+          "paddingTop": 138,
+          "paddingRight": 118,
+          "paddingBottom": 201
+        },
+        "s_symbolDissapear_start_006": {
+          "y": 44,
+          "width": 170,
+          "height": 228,
+          "paddingLeft": 112,
+          "paddingTop": 133,
+          "paddingRight": 118,
+          "paddingBottom": 189
+        },
+        "s_symbolDissapear_start_007": {
+          "y": 434,
+          "width": 179,
+          "height": 258,
+          "paddingLeft": 108,
+          "paddingTop": 128,
+          "paddingRight": 113,
+          "paddingBottom": 164
+        },
+        "s_symbolDissapear_start_008": {
+          "x": 181,
+          "y": 434,
+          "width": 186,
+          "height": 279,
+          "paddingLeft": 104,
+          "paddingTop": 121,
+          "paddingRight": 110,
+          "paddingBottom": 150
+        },
+        "s_symbolDissapear_start_009": {
+          "x": 172,
+          "y": 2,
+          "width": 193,
+          "height": 309,
+          "paddingLeft": 100,
+          "paddingTop": 121,
+          "paddingRight": 107,
+          "paddingBottom": 120
+        },
+        "s_symbolDissapear_start_010": {
+          "x": 369,
+          "y": 480,
+          "width": 201,
+          "height": 347,
+          "paddingLeft": 96,
+          "paddingTop": 100,
+          "paddingRight": 103,
+          "paddingBottom": 103
+        },
+        "s_symbolDissapear_start_011": {
+          "x": 520,
+          "y": 268,
+          "width": 209,
+          "height": 210,
+          "paddingLeft": 92,
+          "paddingTop": 113,
+          "paddingRight": 99,
+          "paddingBottom": 227
+        },
+        "s_symbolDissapear_start_012": {
+          "x": 572,
+          "y": 721,
+          "width": 139,
+          "height": 106,
+          "paddingLeft": 107,
+          "paddingTop": 187,
+          "paddingRight": 154,
+          "paddingBottom": 257
+        },
+        "s_symbolDissapear_start_013": {
+          "x": 132,
+          "y": 715,
+          "width": 143,
+          "height": 112,
+          "paddingLeft": 108,
+          "paddingTop": 186,
+          "paddingRight": 149,
+          "paddingBottom": 252
+        },
+        "s_symbolDissapear_start_014": {
+          "x": 144,
+          "y": 313,
+          "width": 154,
+          "height": 119,
+          "paddingLeft": 102,
+          "paddingTop": 187,
+          "paddingRight": 144,
+          "paddingBottom": 244
+        }
+      },
+      "sha256": "1f6c8af7af8e7e94b2e9c19e6c69a4c8bdb1016231ab007b17802a6a233d3d58"
+    },
+    {
+      "name": "S05",
+      "file": "ring.png",
+      "atlas": "f09c155effbf2974cb58f1239ebe4d6f",
+      "texture": "08cc048dad1e5a7408458e373fd62e31",
+      "sprites": {
+        "s_S05": {
+          "width": 300,
+          "height": 320,
+          "paddingLeft": 91,
+          "paddingTop": 80,
+          "paddingRight": 91,
+          "paddingBottom": 82
+        }
+      },
+      "sha256": "4a280a210c17e5a301b4f7954629cce65421fdf0f2be0a7e0da12edad08e5fd7"
+    },
+    {
+      "name": "gool_winframe_Material",
+      "file": "win-frame.png",
+      "atlas": "31994f2203d599b4ba36cab0cea22500",
+      "texture": "60dcba9e3d1143e4db8916c7a082c7e4",
+      "sprites": {
+        "s_goo_1000_winf_00000": {
+          "x": 1348,
+          "y": 6,
+          "width": 264,
+          "height": 232,
+          "paddingLeft": 20,
+          "paddingTop": 14,
+          "paddingRight": 19,
+          "paddingBottom": 22
+        },
+        "s_goo_1000_winf_00002": {
+          "x": 1081,
+          "y": 6,
+          "width": 265,
+          "height": 232,
+          "paddingLeft": 20,
+          "paddingTop": 14,
+          "paddingRight": 18,
+          "paddingBottom": 22
+        },
+        "s_goo_1000_winf_00004": {
+          "x": 812,
+          "y": 6,
+          "width": 267,
+          "height": 232,
+          "paddingLeft": 20,
+          "paddingTop": 15,
+          "paddingRight": 16,
+          "paddingBottom": 21
+        },
+        "s_goo_1000_winf_00006": {
+          "width": 271,
+          "height": 238,
+          "paddingLeft": 17,
+          "paddingTop": 12,
+          "paddingRight": 15,
+          "paddingBottom": 18
+        },
+        "s_goo_1000_winf_00008": {
+          "x": 273,
+          "y": 1,
+          "width": 269,
+          "height": 237,
+          "paddingLeft": 18,
+          "paddingTop": 13,
+          "paddingRight": 16,
+          "paddingBottom": 18
+        },
+        "s_goo_1000_winf_00010": {
+          "x": 1614,
+          "y": 5,
+          "width": 264,
+          "height": 233,
+          "paddingLeft": 20,
+          "paddingTop": 14,
+          "paddingRight": 19,
+          "paddingBottom": 21
+        },
+        "s_goo_1000_winf_00012": {
+          "x": 544,
+          "y": 4,
+          "width": 266,
+          "height": 234,
+          "paddingLeft": 19,
+          "paddingTop": 14,
+          "paddingRight": 18,
+          "paddingBottom": 20
+        },
+        "s_goo_1000_winf_00014": {
+          "x": 1880,
+          "y": 8,
+          "width": 262,
+          "height": 230,
+          "paddingLeft": 22,
+          "paddingTop": 15,
+          "paddingRight": 19,
+          "paddingBottom": 23
+        },
+        "s_goo_1000_winf_00016": {
+          "x": 2144,
+          "y": 10,
+          "width": 261,
+          "height": 228,
+          "paddingLeft": 22,
+          "paddingTop": 17,
+          "paddingRight": 20,
+          "paddingBottom": 23
+        }
+      },
+      "sha256": "2ec45ac8e9146e13311f052a174afba896a26c3f2975b4726b66564543f05942"
+    },
+    {
+      "name": "S04",
+      "file": "hourglass.png",
+      "atlas": "9854dd2b08d2ae045b3cfab6ddc72326",
+      "texture": "0c6d7277085716a48a48849f6de2e7e5",
+      "sprites": {
+        "s_S04": {
+          "width": 314,
+          "height": 339,
+          "paddingLeft": 83,
+          "paddingTop": 69,
+          "paddingRight": 85,
+          "paddingBottom": 74
+        }
+      },
+      "sha256": "a395066694aa6f28e5f3bae12acf70036338200292603a2ab69406c6fcc34ed0"
+    },
+    {
+      "name": "S12_0",
+      "file": "multiplier-green.png",
+      "atlas": "4ff33ccc93ee8774ea0924ac31094131",
+      "texture": "0f621d3f71d75ca46bf42fba1e86b97b",
+      "sprites": {
+        "s_S12_0": {
+          "width": 326,
+          "height": 306,
+          "paddingTop": 20,
+          "paddingRight": 23,
+          "paddingBottom": 23
+        }
+      },
+      "sha256": "866f3cb981695d8dc97f213f59e4913c6d7c5749c9f53c0d1179a41153982cf0"
+    },
+    {
+      "name": "S12_4",
+      "file": "wild-orb.png",
+      "atlas": "71fbfe24b192913429fb590cb0b67ae5",
+      "texture": "b832501d2a21c33428ac035aa79ceb5d",
+      "sprites": {
+        "s_S12_4": {
+          "width": 329,
+          "height": 299
+        }
+      },
+      "sha256": "9f9e32bc8cae3a4fb5b27750d3f505f1bbd424b7cc6a4d638e5795e7627a73b2"
+    },
+    {
+      "name": "S03",
+      "file": "crown.png",
+      "atlas": "ec445c675243e7447ab6e75af25964cf",
+      "texture": "9bdd6fae2e06ea54ca95d79202381c7e",
+      "sprites": {
+        "s_S03": {
+          "width": 346,
+          "height": 315,
+          "paddingLeft": 68,
+          "paddingTop": 87,
+          "paddingRight": 68,
+          "paddingBottom": 80
+        }
+      },
+      "sha256": "8155f77c7caae8904425bf091da68c11e03c2b6efc45509e6cb93565f2a8a477"
+    },
+    {
+      "name": "S06",
+      "file": "chalice.png",
+      "atlas": "9433ca6b50029bc47be9f5966033d6cc",
+      "texture": "8f875d9a297461a46957c384a7a82743",
+      "sprites": {
+        "s_S06": {
+          "width": 299,
+          "height": 313,
+          "paddingLeft": 90,
+          "paddingTop": 81,
+          "paddingRight": 93,
+          "paddingBottom": 88
+        }
+      },
+      "sha256": "6a159e6e5fec8247dd64397ee92a72c40960ce85ff18b3e7264f65bf8f85c065"
+    },
+    {
+      "name": "S12_3",
+      "file": "multiplier-red.png",
+      "atlas": "e2ea68f6e68e4494eb8be90ca4d30460",
+      "texture": "4706b7afbd4308d4f9c70dd968db9692",
+      "sprites": {
+        "s_S12_3": {
+          "width": 326,
+          "height": 306,
+          "paddingTop": 20,
+          "paddingRight": 23,
+          "paddingBottom": 23
+        }
+      },
+      "sha256": "3daea4080630caf6b950244f153b0b60f24b94fbae125c87b7ccee62b7a23089"
+    },
+    {
+      "name": "S12_1",
+      "file": "multiplier-blue.png",
+      "atlas": "c8b5515c5131ac14f9a4d7bf45b821e7",
+      "texture": "810b56e5a2bdce74b90345cd01712b1e",
+      "sprites": {
+        "s_S12_1": {
+          "width": 326,
+          "height": 306,
+          "paddingTop": 20,
+          "paddingRight": 23,
+          "paddingBottom": 23
+        }
+      },
+      "sha256": "01eec3e70c0e01126b53d9ff9676837acbac98fc669fa0c0eb30daef8089d2cd"
+    },
+    {
+      "name": "S12_2",
+      "file": "multiplier-purple.png",
+      "atlas": "1ac64c573b5d609409f839198976aa2d",
+      "texture": "7f4ee2986a5f7dd41aab9b9124ffea19",
+      "sprites": {
+        "s_S12_2": {
+          "width": 326,
+          "height": 306,
+          "paddingTop": 20,
+          "paddingRight": 23,
+          "paddingBottom": 23
+        }
+      },
+      "sha256": "434fcd6f1f64b370081d27afe19ea10c2ef438255ed6ad2ca14987cfc6904576"
+    }
+  ],
+  "landing": {
+    "sourceClip": "88d7748220449b44a901bfa61324e3a2",
+    "name": "symbolStopping",
+    "durationMs": 750,
+    "times": [
+      0,
+      0.08333334,
+      0.2166667,
+      0.35,
+      0.4833333,
+      0.6166667,
+      0.75
+    ],
+    "scaleY": [
+      1,
+      0.85,
+      1.05,
+      0.9,
+      1.03,
+      0.95,
+      1
+    ],
+    "positionY": [
+      0,
+      -15,
+      5,
+      -10,
+      3,
+      -5,
+      0
+    ],
+    "coordinateHeight": 482
+  },
+  "winFrame": {
+    "frameTimes": [
+      0,
+      0.0667,
+      0.1333,
+      0.2,
+      0.2667,
+      0.3333,
+      0.4,
+      0.4667,
+      0.5333
+    ],
+    "cycleMs": 600
+  }
+}

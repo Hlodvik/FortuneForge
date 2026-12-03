@@ -31,7 +31,7 @@ const FEATURES: SlotFeatureSet = {
   },
   specialRound: {
     id: 'olympus-trial', title: 'Olympian Trial',
-    earnLabel: 'Land 4 Olympus gates for 6 Trials, or complete 28 medallions for 6 enhanced trials.',
+    earnLabel: 'Land 4 eagle scatters for 6 Trials, or complete 28 medallions for 6 enhanced trials.',
     earnStyle: 'altar', earnHint: 'Medallions are placed on four Olympian altars; complete one altar to begin a Trial.',
     activeModes: {
       sync: 'Athena’s Strategy · a matching reel is copied', rows: 'Poseidon’s Tide · two extra rows',

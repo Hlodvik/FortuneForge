@@ -24,7 +24,11 @@ public sealed record SpinRequest(
     long WagerPoints,
     bool UseFreeSpin,
     bool UseSpecialBoost,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? JadeDragonEngineVersion = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? JadeDragonEngineVersion = null)
+{
+    [JsonExtensionData]
+    public Dictionary<string, System.Text.Json.JsonElement>? PackageParameters { get; init; }
+}
 
 [ApiController]
 [Route("api/slots")]

@@ -3304,20 +3304,20 @@
     {
       "gameId": "gods-of-olympus",
       "runtimeGameId": "gods-of-olympus-v1",
-      "releaseId": "58e351be-6917-4d4e-8c0e-bda663e79f27",
-      "sourceSha": "3a4d3524f9ad8c7e878a5b31bdab29746376eee2",
+      "releaseId": "876d21f8-00cb-4077-88cd-ed08447395d0",
+      "sourceSha": "7890e0ca2e205e3256e531ee719b63b1a4ca5bfd",
       "entry": "FortuneForge.Games.PackagedGame.Server.dll",
       "moduleType": "FortuneForge.Games.PackagedGame.Server.GameBackendPackage",
       "files": [
         {
           "path": "FortuneForge.Games.Abstractions.dll",
           "size": 134656,
-          "sha256": "a557f4f7b1ef7ef39d6cfb3fe298d8318e3d66b1808765c97a79c1913956fd8c"
+          "sha256": "9a805cb8d615c4ae92f870a5b6c1617de0123cb7cab22cd05fb8258ec82d28ad"
         },
         {
           "path": "FortuneForge.Games.Abstractions.pdb",
           "size": 32224,
-          "sha256": "446ab6f48b9a7bfe3bb2ebea51aa0271ff363d35e4eabdda7956d8df3cfdd082"
+          "sha256": "500b5e9f049104a423dfd8e073a1f3e0d767eaae45c326a54c7133dc7b3892f1"
         },
         {
           "path": "FortuneForge.Games.GodsOfOlympus.Server.deps.json",
@@ -3327,12 +3327,12 @@
         {
           "path": "FortuneForge.Games.GodsOfOlympus.Server.dll",
           "size": 123392,
-          "sha256": "f4687ff44c6a703de1ee72ecbe828f8eb9fed9f12ca7958684808fd0e0c820b7"
+          "sha256": "bbff5536e4dd575b4951f15da2d83e19d9f58803554bb66bd4db5f2e9e0de047"
         },
         {
           "path": "FortuneForge.Games.GodsOfOlympus.Server.pdb",
           "size": 40900,
-          "sha256": "6362db3e0f7267d088b1b13dfad713cefb8164fc763cb464e4897d265d31adab"
+          "sha256": "e268cb4c4cc869c65509bf26e1036dfdf32ea18e1eb06419326f9991021a0a54"
         },
         {
           "path": "FortuneForge.Games.GodsOfOlympus.Server.runtimeconfig.json",
@@ -3341,23 +3341,23 @@
         },
         {
           "path": "FortuneForge.Games.GodsOfOlympus.dll",
-          "size": 53248,
-          "sha256": "b26c86d93b71226db88545e43c5140dde4a714c3177f30f90a792d0b48a4b0f8"
+          "size": 53760,
+          "sha256": "5871fc7b904b4ab2a4d42ff918a02e80a0967c93907b620dc8019f83d7c77d1d"
         },
         {
           "path": "FortuneForge.Games.GodsOfOlympus.pdb",
-          "size": 20412,
-          "sha256": "71b10e50c65dc40cfdad72f824f38efdcd24f520d3573e21cd7885e1ba98a9cd"
+          "size": 20516,
+          "sha256": "ea28580a59328f8c3d1ef99c89d4e4b7246cf15d2884f7748e4e725680b9492e"
         },
         {
           "path": "FortuneForge.Games.Hosting.dll",
           "size": 99840,
-          "sha256": "7441f8c1d7ee2e5038eab3bd740bab18cde0782c5f1a600c034f81b41fc8a333"
+          "sha256": "4a0535ce807e7acf3675920c9f5893f5bf8577fa53d495e6a34cabf5dd359357"
         },
         {
           "path": "FortuneForge.Games.Hosting.pdb",
           "size": 39124,
-          "sha256": "6862fffa733270aad319e49a0bdfaaf85e7bf5f2df4569c42501053d526ee2be"
+          "sha256": "12619665e76c9f6606239a8f740e7afdb35e6caa03c99ccc25b97d423bf1bfd9"
         },
         {
           "path": "FortuneForge.Games.PackagedGame.Server.deps.json",
@@ -3367,12 +3367,12 @@
         {
           "path": "FortuneForge.Games.PackagedGame.Server.dll",
           "size": 24576,
-          "sha256": "015b050c04626164a930d87187f790a5c6a3ce58f2c8779b8cb95b4c5e462de0"
+          "sha256": "ff4f93c1ce4cf384a93004404f2fbd588c233cffdcbd2b0a6b36eb9d94bf3269"
         },
         {
           "path": "FortuneForge.Games.PackagedGame.Server.pdb",
-          "size": 26956,
-          "sha256": "114af36b553f3404392bc6b6d269b7e6e2a2b93003c70525d4130fa26763a08a"
+          "size": 26948,
+          "sha256": "4d8f30915377e168a707fb3a41f9a648f525695b91182aec925bf3dfecba7762"
         },
         {
           "path": "FortuneForge.Games.PackagedGame.Server.runtimeconfig.json",
@@ -3387,32 +3387,32 @@
         {
           "path": "FortuneForge.Games.Slots.Contracts.dll",
           "size": 40960,
-          "sha256": "3d72742bba000ec5c6113d7105ec8e9e9ba0611b88c05315eafc16d591c8bf2f"
+          "sha256": "75352c34bb4f313a58b20c5336ccc5f0bbce057a233046dbd0ffaa30ef320b58"
         },
         {
           "path": "FortuneForge.Games.Slots.Contracts.pdb",
-          "size": 18996,
-          "sha256": "7b0c5c7e1de47bbc41c467b3a95ca938c2dd4679aaf05b522be4af808e0d92f8"
+          "size": 19000,
+          "sha256": "a78c7ea06adc56dccb652a5334a2e8a808fd880fe6b7d98e0ec3d7833449cc3f"
         },
         {
           "path": "FortuneForge.Games.Slots.Persistence.dll",
           "size": 67072,
-          "sha256": "eeae583445afc5b38f83b270092bc91293064da2f1befe55b45f7b420db7013f"
+          "sha256": "91ec3dcc44934be7659b1a8ec72973a7108b2a53aab0448c88ce3937fd46e526"
         },
         {
           "path": "FortuneForge.Games.Slots.Persistence.pdb",
           "size": 22664,
-          "sha256": "f42ddf3a3b7f3552a4d49d10511a47ff455d13afa772cef297cb819c312fe1b4"
+          "sha256": "f79025bf471f03a1bf10ad6471758a7991a062cc74c89fac7fccd22f654a21bd"
         },
         {
           "path": "FortuneForge.Games.Slots.Runtime.dll",
           "size": 117760,
-          "sha256": "54c2df45861dd16f8975b0a8304e54f1afc5db8ed12c8c351256fb033404623a"
+          "sha256": "d5e115aa0db8b87e9364addfb0392ea0a3b67475b01f706ea73160006e393a09"
         },
         {
           "path": "FortuneForge.Games.Slots.Runtime.pdb",
           "size": 31244,
-          "sha256": "ba4572f682f411e17bef36b690ae63b5c0e3f5bf32e5312b2894fe3b5f8bf96e"
+          "sha256": "f32d2c47f4ced98bc798e857223779e7cc8d48fd8e9c9ae8215605f64bf40532"
         },
         {
           "path": "Google.Api.CommonProtos.dll",
@@ -3512,7 +3512,7 @@
         {
           "path": "release.json",
           "size": 347,
-          "sha256": "bcde66055033c68c5943fa38bb697ce362a343f6c6b1501500a44da23e5d4313"
+          "sha256": "4e5216af6b675083e2cd1c750976c7f7f55a3173e8ccf4b5cb7c40f12a195ebd"
         },
         {
           "path": "runtimes/win/lib/net7.0/System.Management.dll",

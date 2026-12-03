@@ -8,6 +8,26 @@ namespace FortuneForge.Games.GodsOfOlympus.Tests;
 
 public sealed class OlympusMathVersionTests
 {
+    [Fact]
+    public void MixedWagersCannotRoundUpMoreFundingThanWasPaid()
+    {
+        var before = State(OlympusDivineState.Empty with { Charge = 39, FundedWagerPoints = 96,
+            MathVersion = OlympusTumbleRules.CouncilEngineVersion });
+        var first = Prepare(before, 4, false, new ScatterDraws(0));
+        var saved = OlympusDivineState.Parse(first.Progress.After.NativeStateJson);
+        Assert.Equal(2, saved.WagerPoints); // A 2.5-point average must not become a 3-point bonus.
+        Assert.Equal(20, saved.FundingRemainderPoints);
+        OlympusRoundPolicy.Validate(first);
+        var nextMeter = State(saved with { Charge = 39, FundedWagerPoints = 96, Remaining = 0, WagerPoints = 0 });
+        var second = Prepare(nextMeter, 4, false, new ScatterDraws(0));
+        var after = OlympusDivineState.Parse(second.Progress.After.NativeStateJson);
+        Assert.Equal(3, after.WagerPoints);
+        Assert.Equal(0, after.FundingRemainderPoints);
+        Assert.Equal(200, (saved.WagerPoints + after.WagerPoints) * 40 + after.FundingRemainderPoints);
+        OlympusRoundPolicy.Validate(second);
+        Assert.Throws<InvalidOperationException>(() => OlympusDivineState.Serialize(after with { FundingRemainderPoints = 40 }));
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(39)]

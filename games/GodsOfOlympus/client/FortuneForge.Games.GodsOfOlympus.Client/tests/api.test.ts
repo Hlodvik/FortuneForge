@@ -10,6 +10,9 @@ it('accepts an eight-spin v7 Council with the forty-spark terms supplied by the 
    olympusTumble: { ...legacy.olympusTumble!, divine: { ...legacy.olympusTumble!.divine!,
      context: { ...legacy.olympusTumble!.divine!.context, spinsRemaining: 8 } } } }
  expect(isOlympusResult(current)).toBe(true)
+ expect(isOlympusResult({ ...current, divine: { ...current.divine, fundingRemainderPoints: 20 } })).toBe(true)
+ expect(isOlympusResult({ ...current, divine: { ...current.divine, fundingRemainderPoints: 40 } })).toBe(false)
+ expect(isOlympusResult({ ...current, divine: { ...current.divine, fundingRemainderPoints: -1 } })).toBe(false)
  expect(isOlympusResult({ ...current, olympusTumble: { ...current.olympusTumble,
    divine: { ...current.olympusTumble.divine, freeSpinsAwarded: 15 } } })).toBe(false)
 })

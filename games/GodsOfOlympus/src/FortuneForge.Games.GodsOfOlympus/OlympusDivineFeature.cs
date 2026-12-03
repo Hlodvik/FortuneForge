@@ -21,6 +21,8 @@ public sealed record OlympusDivineState(int Charge, long FundedWagerPoints, int 
     public static bool IsGod(string? god) => god is "zeus" or "poseidon" or "hades";
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? MathVersion { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public long FundingRemainderPoints { get; init; }
     [JsonIgnore]
     public string NextEngineVersion => Charge == 0 && Remaining == 0 ? GodsOfOlympusEngine.EngineVersion
         : MathVersion ?? OlympusTumbleRules.DivineEngineVersion;
@@ -42,9 +44,13 @@ public sealed record OlympusDivineState(int Charge, long FundedWagerPoints, int 
         var rules = OlympusCouncilRules.ForEngineVersion(engineVersion);
         var full = charge == rules.ChargeTarget;
         if (full) award = Math.Max(award, rules.InitialSpins);
-        var fundedWager = full ? checked((long)Math.Round(funding / (decimal)charge, MidpointRounding.AwayFromZero)) : wagerPoints;
+        var preciseFunding = checked(funding + saved.FundingRemainderPoints);
+        var shortCouncil = engineVersion == OlympusTumbleRules.CouncilEngineVersion;
+        var fundedWager = !full ? wagerPoints : shortCouncil ? preciseFunding / charge
+            : checked((long)Math.Round(funding / (decimal)charge, MidpointRounding.AwayFromZero));
         return new(full ? 0 : charge, full ? 0 : funding, award, award > 0 ? fundedWager : 0, null, 1, 0, 0)
-        { MathVersion = engineVersion == OlympusTumbleRules.DivineEngineVersion ? null : engineVersion };
+        { MathVersion = engineVersion == OlympusTumbleRules.DivineEngineVersion ? null : engineVersion,
+            FundingRemainderPoints = full && shortCouncil ? preciseFunding % charge : saved.FundingRemainderPoints };
     }
     public static OlympusDivineState Parse(string? json)
     {
@@ -63,6 +69,8 @@ public sealed record OlympusDivineState(int Charge, long FundedWagerPoints, int 
             state.Played + state.Remaining > MaximumSpins || state.AwardedPoints < 0 ||
             state.God is not null && !IsGod(state.God) || state.Remaining > 0 && state.WagerPoints < 2 ||
             state.Remaining == 0 && state.WagerPoints != 0 || state.Played > 0 && state.God is null ||
+            state.FundingRemainderPoints < 0 || state.FundingRemainderPoints >= ChargeTarget ||
+            state.FundingRemainderPoints != 0 && state.MathVersion != OlympusTumbleRules.CouncilEngineVersion ||
             state.MathVersion is not null && state.MathVersion is not (OlympusTumbleRules.QualifiedEngineVersion or OlympusTumbleRules.CouncilEngineVersion) ||
             state.MathVersion is null && state.Charge >= LegacyChargeTarget)
             throw new InvalidOperationException("Invalid Olympian Council state.");

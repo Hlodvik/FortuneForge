@@ -10,6 +10,7 @@ export type OlympusDivineState = {
   charge: number; fundedWagerPoints: number; remaining: number; wagerPoints: number
   god: OlympusGod | null; multiplier: number; played: number; awardedPoints: number
   mathVersion?: 'olympus-divine-v6' | 'olympus-divine-v7' | null
+  fundingRemainderPoints?: number
 }
 export const isOlympusGod = (value: unknown): value is OlympusGod => value === 'zeus' || value === 'poseidon' || value === 'hades'
 export function isDivineState(value: unknown, rules?: OlympusCouncilRules): value is OlympusDivineState {
@@ -20,7 +21,10 @@ export function isDivineState(value: unknown, rules?: OlympusCouncilRules): valu
     (value.god === null || isOlympusGod(value.god)) && positive(value.multiplier) &&
     natural(value.played) && (rules == null || value.played + value.remaining <= rules.maximumSpins && value.multiplier <= rules.multiplierCap) && natural(value.awardedPoints) &&
     (value.played === 0 || value.god !== null) &&
-    (value.mathVersion == null || value.mathVersion === 'olympus-divine-v6' || value.mathVersion === 'olympus-divine-v7')
+    (value.mathVersion == null || value.mathVersion === 'olympus-divine-v6' || value.mathVersion === 'olympus-divine-v7') &&
+    (value.fundingRemainderPoints == null || natural(value.fundingRemainderPoints) &&
+      value.fundingRemainderPoints < (rules?.chargeTarget ?? 10000) &&
+      (value.fundingRemainderPoints === 0 || value.mathVersion === 'olympus-divine-v7'))
 }
 export const OLYMPUS_PATRONS = [
   { id: 'zeus', name: 'Zeus', title: 'Lord of the Storm', symbol: 'POWER', description: 'Lightning transforms chalices and emeralds into premium tributes or wilds.' },

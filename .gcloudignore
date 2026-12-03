@@ -30,3 +30,6 @@ tmp
 **/.test-temp/**
 **/.test-tmp/**
 **/.e2e-artifacts/**
+
+# Independent capture work stays local during the Olympus release.
+output/amazing-catch-standalone/**

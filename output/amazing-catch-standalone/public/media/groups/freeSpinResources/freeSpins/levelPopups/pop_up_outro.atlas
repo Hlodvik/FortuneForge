@@ -1,0 +1,181 @@
+
+pop_up_outro.png
+size: 1482, 1482
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
++5
+  rotate: true
+  xy: 2, 425
+  size: 278, 239
+  orig: 278, 239
+  offset: 0, 0
+  index: -1
+10
+  rotate: true
+  xy: 1239, 54
+  size: 268, 241
+  orig: 268, 241
+  offset: 0, 0
+  index: -1
+FREE SPINS
+  rotate: false
+  xy: 989, 705
+  size: 346, 306
+  orig: 346, 307
+  offset: 0, 0
+  index: -1
+Godrays
+  rotate: true
+  xy: 989, 1013
+  size: 467, 468
+  orig: 519, 520
+  offset: 26, 25
+  index: -1
+glitter/Excitement_element_000
+  rotate: false
+  xy: 1337, 711
+  size: 125, 300
+  orig: 125, 300
+  offset: 0, 0
+  index: -1
+glitter/Excitement_element_001
+  rotate: false
+  xy: 1337, 409
+  size: 125, 300
+  orig: 125, 300
+  offset: 0, 0
+  index: -1
+glitter/Excitement_element_002
+  rotate: false
+  xy: 223, 107
+  size: 125, 300
+  orig: 125, 300
+  offset: 0, 0
+  index: -1
+glitter/Excitement_element_003
+  rotate: false
+  xy: 243, 427
+  size: 125, 300
+  orig: 125, 300
+  offset: 0, 0
+  index: -1
+glitter/Excitement_element_004
+  rotate: false
+  xy: 350, 107
+  size: 125, 300
+  orig: 125, 300
+  offset: 0, 0
+  index: -1
+glitter/Excitement_element_005
+  rotate: false
+  xy: 370, 427
+  size: 125, 300
+  orig: 125, 300
+  offset: 0, 0
+  index: -1
+glitter/Excitement_element_006
+  rotate: false
+  xy: 477, 107
+  size: 125, 300
+  orig: 125, 300
+  offset: 0, 0
+  index: -1
+glitter/Excitement_element_007
+  rotate: false
+  xy: 497, 427
+  size: 125, 300
+  orig: 125, 300
+  offset: 0, 0
+  index: -1
+glitter/Excitement_element_008
+  rotate: true
+  xy: 624, 602
+  size: 125, 300
+  orig: 125, 300
+  offset: 0, 0
+  index: -1
+glitter/Excitement_element_009
+  rotate: true
+  xy: 926, 578
+  size: 125, 300
+  orig: 125, 300
+  offset: 0, 0
+  index: -1
+glitter/Excitement_element_010
+  rotate: true
+  xy: 624, 475
+  size: 125, 300
+  orig: 125, 300
+  offset: 0, 0
+  index: -1
+glitter/Excitement_element_011
+  rotate: true
+  xy: 926, 451
+  size: 125, 300
+  orig: 125, 300
+  offset: 0, 0
+  index: -1
+glitter/Excitement_element_012
+  rotate: true
+  xy: 624, 348
+  size: 125, 300
+  orig: 125, 300
+  offset: 0, 0
+  index: -1
+glitter/Excitement_element_013
+  rotate: false
+  xy: 604, 46
+  size: 125, 300
+  orig: 125, 300
+  offset: 0, 0
+  index: -1
+glitter/Excitement_element_014
+  rotate: false
+  xy: 731, 46
+  size: 125, 300
+  orig: 125, 300
+  offset: 0, 0
+  index: -1
+glitter/Excitement_element_015
+  rotate: false
+  xy: 858, 46
+  size: 125, 300
+  orig: 125, 300
+  offset: 0, 0
+  index: -1
+glitter/Excitement_element_016
+  rotate: true
+  xy: 985, 324
+  size: 125, 300
+  orig: 125, 300
+  offset: 0, 0
+  index: -1
+glitter/Excitement_element_017
+  rotate: false
+  xy: 985, 22
+  size: 125, 300
+  orig: 125, 300
+  offset: 0, 0
+  index: -1
+glitter/Excitement_element_018
+  rotate: false
+  xy: 1112, 22
+  size: 125, 300
+  orig: 125, 300
+  offset: 0, 0
+  index: -1
+glow
+  rotate: true
+  xy: 2, 75
+  size: 332, 219
+  orig: 445, 327
+  offset: 58, 53
+  index: -1
+plate
+  rotate: false
+  xy: 2, 729
+  size: 985, 751
+  orig: 985, 751
+  offset: 0, 0
+  index: -1

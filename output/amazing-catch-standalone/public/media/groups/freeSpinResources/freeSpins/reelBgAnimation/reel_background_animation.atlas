@@ -1,0 +1,48 @@
+
+reel_background_animation.png
+size: 1344, 1344
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+Reel_BG
+  rotate: false
+  xy: 1098, 368
+  size: 244, 974
+  orig: 244, 974
+  offset: 0, 0
+  index: -1
+fs_reel_area_bg_lvl1
+  rotate: false
+  xy: 2, 309
+  size: 272, 1033
+  orig: 272, 1033
+  offset: 0, 0
+  index: -1
+fs_reel_area_bg_lvl2
+  rotate: false
+  xy: 276, 309
+  size: 272, 1033
+  orig: 272, 1033
+  offset: 0, 0
+  index: -1
+fs_reel_area_bg_lvl3
+  rotate: false
+  xy: 550, 309
+  size: 272, 1033
+  orig: 272, 1033
+  offset: 0, 0
+  index: -1
+fs_reel_area_bg_lvl4
+  rotate: false
+  xy: 824, 309
+  size: 272, 1033
+  orig: 272, 1033
+  offset: 0, 0
+  index: -1
+fs_reel_area_bg_lvl5
+  rotate: true
+  xy: 2, 35
+  size: 272, 1033
+  orig: 272, 1033
+  offset: 0, 0
+  index: -1

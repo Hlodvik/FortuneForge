@@ -1,0 +1,265 @@
+
+fs_meter_multiplier.png
+size: 1989, 1989
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+images/FS_element/Excitement_element_000
+  rotate: false
+  xy: 1400, 1387
+  size: 271, 600
+  orig: 300, 600
+  offset: 16, 0
+  index: -1
+images/FS_element/Excitement_element_001
+  rotate: false
+  xy: 845, 785
+  size: 273, 600
+  orig: 300, 600
+  offset: 15, 0
+  index: -1
+images/FS_element/Excitement_element_002
+  rotate: false
+  xy: 1125, 1387
+  size: 273, 600
+  orig: 300, 600
+  offset: 15, 0
+  index: -1
+images/FS_element/Excitement_element_003
+  rotate: false
+  xy: 1113, 183
+  size: 271, 600
+  orig: 300, 600
+  offset: 18, 0
+  index: -1
+images/FS_element/Excitement_element_004
+  rotate: false
+  xy: 1395, 785
+  size: 271, 600
+  orig: 300, 600
+  offset: 18, 0
+  index: -1
+images/FS_element/Excitement_element_005
+  rotate: false
+  xy: 838, 183
+  size: 273, 600
+  orig: 300, 600
+  offset: 17, 0
+  index: -1
+images/FS_element/Excitement_element_006
+  rotate: false
+  xy: 568, 785
+  size: 275, 600
+  orig: 300, 600
+  offset: 15, 0
+  index: -1
+images/FS_element/Excitement_element_007
+  rotate: false
+  xy: 848, 1387
+  size: 275, 600
+  orig: 300, 600
+  offset: 16, 0
+  index: -1
+images/FS_element/Excitement_element_008
+  rotate: false
+  xy: 570, 1387
+  size: 276, 600
+  orig: 300, 600
+  offset: 15, 0
+  index: -1
+images/FS_element/Excitement_element_009
+  rotate: false
+  xy: 2, 183
+  size: 279, 600
+  orig: 300, 600
+  offset: 15, 0
+  index: -1
+images/FS_element/Excitement_element_010
+  rotate: false
+  xy: 2, 1387
+  size: 283, 600
+  orig: 300, 600
+  offset: 15, 0
+  index: -1
+images/FS_element/Excitement_element_011
+  rotate: false
+  xy: 287, 785
+  size: 279, 600
+  orig: 300, 600
+  offset: 15, 0
+  index: -1
+images/FS_element/Excitement_element_012
+  rotate: false
+  xy: 2, 785
+  size: 283, 600
+  orig: 300, 600
+  offset: 16, 0
+  index: -1
+images/FS_element/Excitement_element_013
+  rotate: false
+  xy: 561, 183
+  size: 275, 600
+  orig: 300, 600
+  offset: 16, 0
+  index: -1
+images/FS_element/Excitement_element_014
+  rotate: false
+  xy: 1120, 785
+  size: 273, 600
+  orig: 300, 600
+  offset: 17, 0
+  index: -1
+images/FS_element/Excitement_element_015
+  rotate: false
+  xy: 287, 1387
+  size: 281, 600
+  orig: 300, 600
+  offset: 17, 0
+  index: -1
+images/FS_element/Excitement_element_016
+  rotate: false
+  xy: 1673, 1387
+  size: 271, 600
+  orig: 300, 600
+  offset: 18, 0
+  index: -1
+images/FS_element/Excitement_element_017
+  rotate: false
+  xy: 1386, 183
+  size: 269, 600
+  orig: 300, 600
+  offset: 19, 0
+  index: -1
+images/FS_element/Excitement_element_018
+  rotate: false
+  xy: 283, 183
+  size: 276, 600
+  orig: 300, 600
+  offset: 19, 0
+  index: -1
+images/multiplier_sparks/multiplier_sparks_000
+  rotate: false
+  xy: 1709, 11
+  size: 143, 170
+  orig: 250, 250
+  offset: 50, 48
+  index: -1
+images/multiplier_sparks/multiplier_sparks_001
+  rotate: false
+  xy: 1841, 1010
+  size: 140, 178
+  orig: 250, 250
+  offset: 62, 49
+  index: -1
+images/multiplier_sparks/multiplier_sparks_002
+  rotate: false
+  xy: 1836, 783
+  size: 151, 190
+  orig: 250, 250
+  offset: 57, 42
+  index: -1
+images/multiplier_sparks/multiplier_sparks_003
+  rotate: true
+  xy: 1657, 183
+  size: 156, 198
+  orig: 250, 250
+  offset: 55, 38
+  index: -1
+images/multiplier_sparks/multiplier_sparks_004
+  rotate: true
+  xy: 1504, 19
+  size: 162, 203
+  orig: 250, 250
+  offset: 52, 35
+  index: -1
+images/multiplier_sparks/multiplier_sparks_005
+  rotate: false
+  xy: 1668, 767
+  size: 166, 206
+  orig: 250, 250
+  offset: 52, 33
+  index: -1
+images/multiplier_sparks/multiplier_sparks_006
+  rotate: true
+  xy: 1294, 14
+  size: 167, 208
+  orig: 250, 250
+  offset: 50, 31
+  index: -1
+images/multiplier_sparks/multiplier_sparks_007
+  rotate: false
+  xy: 1668, 975
+  size: 171, 213
+  orig: 250, 250
+  offset: 52, 29
+  index: -1
+images/multiplier_sparks/multiplier_sparks_008
+  rotate: true
+  xy: 1082, 14
+  size: 167, 210
+  orig: 250, 250
+  offset: 52, 28
+  index: -1
+images/multiplier_sparks/multiplier_sparks_009
+  rotate: true
+  xy: 654, 13
+  size: 168, 212
+  orig: 250, 250
+  offset: 51, 27
+  index: -1
+images/multiplier_sparks/multiplier_sparks_010
+  rotate: true
+  xy: 2, 13
+  size: 168, 219
+  orig: 250, 250
+  offset: 51, 23
+  index: -1
+images/multiplier_sparks/multiplier_sparks_011
+  rotate: true
+  xy: 223, 12
+  size: 169, 215
+  orig: 250, 250
+  offset: 50, 22
+  index: -1
+images/multiplier_sparks/multiplier_sparks_012
+  rotate: true
+  xy: 440, 12
+  size: 169, 212
+  orig: 250, 250
+  offset: 50, 25
+  index: -1
+images/multiplier_sparks/multiplier_sparks_013
+  rotate: true
+  xy: 868, 13
+  size: 168, 212
+  orig: 250, 250
+  offset: 50, 25
+  index: -1
+images/multiplier_sparks/multiplier_sparks_014
+  rotate: false
+  xy: 1657, 554
+  size: 157, 211
+  orig: 250, 250
+  offset: 51, 25
+  index: -1
+images/multiplier_sparks/multiplier_sparks_015
+  rotate: false
+  xy: 1657, 341
+  size: 156, 211
+  orig: 250, 250
+  offset: 51, 25
+  index: -1
+images/multiplier_sparks/multiplier_sparks_016
+  rotate: false
+  xy: 1816, 555
+  size: 156, 210
+  orig: 250, 250
+  offset: 51, 26
+  index: -1
+images/star
+  rotate: false
+  xy: 1668, 1190
+  size: 195, 195
+  orig: 250, 250
+  offset: 28, 28
+  index: -1

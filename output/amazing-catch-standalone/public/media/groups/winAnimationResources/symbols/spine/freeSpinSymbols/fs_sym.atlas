@@ -1,0 +1,314 @@
+
+fs_sym.png
+size: 826, 826
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+images/bg
+  rotate: false
+  xy: 2, 492
+  size: 270, 332
+  orig: 272, 362
+  offset: 1, 30
+  index: -1
+images/bg_sparks/bg_sparks_000
+  rotate: false
+  xy: 697, 491
+  size: 127, 150
+  orig: 136, 167
+  offset: 6, 6
+  index: -1
+images/bg_sparks/bg_sparks_001
+  rotate: false
+  xy: 435, 475
+  size: 126, 151
+  orig: 136, 167
+  offset: 6, 5
+  index: -1
+images/bg_sparks/bg_sparks_002
+  rotate: false
+  xy: 354, 27
+  size: 126, 151
+  orig: 136, 167
+  offset: 5, 5
+  index: -1
+images/bg_sparks/bg_sparks_003
+  rotate: true
+  xy: 259, 180
+  size: 128, 152
+  orig: 136, 167
+  offset: 4, 5
+  index: -1
+images/bg_sparks/bg_sparks_004
+  rotate: false
+  xy: 416, 320
+  size: 129, 149
+  orig: 136, 167
+  offset: 3, 9
+  index: -1
+images/bg_sparks/bg_sparks_005
+  rotate: false
+  xy: 563, 491
+  size: 132, 150
+  orig: 136, 167
+  offset: 1, 8
+  index: -1
+images/bg_sparks/bg_sparks_006
+  rotate: false
+  xy: 220, 27
+  size: 132, 151
+  orig: 136, 167
+  offset: 1, 7
+  index: -1
+images/frame_sweep/frame_sweep_000
+  rotate: true
+  xy: 757, 304
+  size: 85, 67
+  orig: 175, 200
+  offset: 10, 6
+  index: -1
+images/frame_sweep/frame_sweep_001
+  rotate: false
+  xy: 563, 391
+  size: 126, 98
+  orig: 175, 200
+  offset: 10, 6
+  index: -1
+images/frame_sweep/frame_sweep_002
+  rotate: false
+  xy: 413, 180
+  size: 150, 128
+  orig: 175, 200
+  offset: 10, 6
+  index: -1
+images/frame_sweep/frame_sweep_003
+  rotate: true
+  xy: 274, 471
+  size: 155, 159
+  orig: 175, 200
+  offset: 10, 6
+  index: -1
+images/frame_sweep/frame_sweep_004
+  rotate: false
+  xy: 505, 643
+  size: 155, 181
+  orig: 175, 200
+  offset: 10, 7
+  index: -1
+images/frame_sweep/frame_sweep_005
+  rotate: false
+  xy: 662, 643
+  size: 155, 181
+  orig: 175, 200
+  offset: 10, 12
+  index: -1
+images/frame_sweep/frame_sweep_006
+  rotate: false
+  xy: 259, 310
+  size: 155, 159
+  orig: 175, 200
+  offset: 10, 35
+  index: -1
+images/frame_sweep/frame_sweep_007
+  rotate: true
+  xy: 482, 28
+  size: 150, 128
+  orig: 175, 200
+  offset: 15, 66
+  index: -1
+images/frame_sweep/frame_sweep_008
+  rotate: false
+  xy: 691, 391
+  size: 125, 98
+  orig: 175, 200
+  offset: 40, 96
+  index: -1
+images/frame_sweep/frame_sweep_009
+  rotate: true
+  xy: 757, 217
+  size: 85, 67
+  orig: 175, 200
+  offset: 80, 127
+  index: -1
+images/lure
+  rotate: false
+  xy: 2, 207
+  size: 255, 283
+  orig: 272, 334
+  offset: 17, 0
+  index: -1
+images/lure_strips
+  rotate: false
+  xy: 2, 20
+  size: 216, 185
+  orig: 272, 334
+  offset: 25, 87
+  index: -1
+images/lure_swipe/lure_swipe_000
+  rotate: true
+  xy: 237, 196
+  size: 9, 20
+  orig: 136, 167
+  offset: 12, 115
+  index: -1
+images/lure_swipe/lure_swipe_001
+  rotate: true
+  xy: 532, 2
+  size: 24, 42
+  orig: 136, 167
+  offset: 12, 94
+  index: -1
+images/lure_swipe/lure_swipe_002
+  rotate: false
+  xy: 612, 38
+  size: 47, 59
+  orig: 136, 167
+  offset: 12, 77
+  index: -1
+images/lure_swipe/lure_swipe_003
+  rotate: false
+  xy: 565, 244
+  size: 73, 67
+  orig: 136, 167
+  offset: 13, 69
+  index: -1
+images/lure_swipe/lure_swipe_004
+  rotate: false
+  xy: 547, 313
+  size: 91, 76
+  orig: 136, 167
+  offset: 16, 59
+  index: -1
+images/lure_swipe/lure_swipe_005
+  rotate: false
+  xy: 640, 199
+  size: 96, 87
+  orig: 136, 167
+  offset: 21, 47
+  index: -1
+images/lure_swipe/lure_swipe_006
+  rotate: false
+  xy: 612, 99
+  size: 83, 83
+  orig: 136, 167
+  offset: 37, 44
+  index: -1
+images/lure_swipe/lure_swipe_007
+  rotate: true
+  xy: 565, 184
+  size: 58, 67
+  orig: 136, 167
+  offset: 63, 43
+  index: -1
+images/lure_swipe/lure_swipe_008
+  rotate: false
+  xy: 661, 2
+  size: 30, 41
+  orig: 136, 167
+  offset: 91, 43
+  index: -1
+images/lure_swipe/lure_swipe_009
+  rotate: false
+  xy: 220, 186
+  size: 15, 19
+  orig: 136, 167
+  offset: 106, 43
+  index: -1
+images/star
+  rotate: true
+  xy: 640, 288
+  size: 101, 115
+  orig: 125, 125
+  offset: 12, 6
+  index: -1
+images/text
+  rotate: false
+  xy: 274, 628
+  size: 229, 196
+  orig: 272, 362
+  offset: 19, 0
+  index: -1
+images/text_swipe/text_swipe_000
+  rotate: false
+  xy: 799, 170
+  size: 20, 45
+  orig: 68, 91
+  offset: 2, 7
+  index: -1
+images/text_swipe/text_swipe_001
+  rotate: true
+  xy: 482, 2
+  size: 24, 48
+  orig: 68, 91
+  offset: 3, 4
+  index: -1
+images/text_swipe/text_swipe_002
+  rotate: false
+  xy: 703, 46
+  size: 32, 52
+  orig: 68, 91
+  offset: 4, 0
+  index: -1
+images/text_swipe/text_swipe_003
+  rotate: false
+  xy: 661, 45
+  size: 40, 52
+  orig: 68, 91
+  offset: 6, 0
+  index: -1
+images/text_swipe/text_swipe_004
+  rotate: false
+  xy: 697, 145
+  size: 48, 52
+  orig: 68, 91
+  offset: 7, 0
+  index: -1
+images/text_swipe/text_swipe_005
+  rotate: false
+  xy: 747, 163
+  size: 50, 52
+  orig: 68, 91
+  offset: 11, 1
+  index: -1
+images/text_swipe/text_swipe_006
+  rotate: true
+  xy: 747, 115
+  size: 46, 50
+  orig: 68, 91
+  offset: 17, 3
+  index: -1
+images/text_swipe/text_swipe_007
+  rotate: false
+  xy: 697, 100
+  size: 38, 43
+  orig: 68, 91
+  offset: 26, 9
+  index: -1
+images/text_swipe/text_swipe_008
+  rotate: false
+  xy: 717, 2
+  size: 30, 42
+  orig: 68, 91
+  offset: 34, 10
+  index: -1
+images/text_swipe/text_swipe_009
+  rotate: false
+  xy: 693, 2
+  size: 22, 41
+  orig: 68, 91
+  offset: 42, 11
+  index: -1
+images/text_swipe/text_swipe_010
+  rotate: false
+  xy: 799, 127
+  size: 20, 41
+  orig: 68, 91
+  offset: 45, 11
+  index: -1
+images/text_swipe/text_swipe_011
+  rotate: true
+  xy: 576, 8
+  size: 18, 41
+  orig: 68, 91
+  offset: 47, 11
+  index: -1

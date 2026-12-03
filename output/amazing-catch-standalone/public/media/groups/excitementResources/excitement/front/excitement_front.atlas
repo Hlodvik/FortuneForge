@@ -1,0 +1,272 @@
+
+excitement_front.png
+size: 1254, 1254
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+images/bg_waterfall
+  rotate: true
+  xy: 218, 2
+  size: 68, 250
+  orig: 68, 250
+  offset: 0, 0
+  index: -1
+images/glow_frame/glow_frame_000
+  rotate: false
+  xy: 1121, 297
+  size: 79, 58
+  orig: 200, 350
+  offset: 2, 285
+  index: -1
+images/glow_frame/glow_frame_001
+  rotate: false
+  xy: 811, 4
+  size: 94, 60
+  orig: 200, 350
+  offset: 3, 284
+  index: -1
+images/glow_frame/glow_frame_002
+  rotate: true
+  xy: 1177, 893
+  size: 133, 61
+  orig: 200, 350
+  offset: 7, 283
+  index: -1
+images/glow_frame/glow_frame_003
+  rotate: false
+  xy: 725, 66
+  size: 177, 76
+  orig: 200, 350
+  offset: 10, 267
+  index: -1
+images/glow_frame/glow_frame_004
+  rotate: false
+  xy: 940, 282
+  size: 179, 144
+  orig: 200, 350
+  offset: 11, 198
+  index: -1
+images/glow_frame/glow_frame_005
+  rotate: true
+  xy: 915, 428
+  size: 178, 212
+  orig: 200, 350
+  offset: 12, 129
+  index: -1
+images/glow_frame/glow_frame_006
+  rotate: false
+  xy: 218, 119
+  size: 177, 271
+  orig: 200, 350
+  offset: 13, 69
+  index: -1
+images/glow_frame/glow_frame_007
+  rotate: true
+  xy: 862, 888
+  size: 143, 313
+  orig: 200, 350
+  offset: 47, 26
+  index: -1
+images/glow_frame/glow_frame_008
+  rotate: true
+  xy: 866, 815
+  size: 71, 322
+  orig: 200, 350
+  offset: 119, 10
+  index: -1
+images/glow_frame/glow_frame_009
+  rotate: true
+  xy: 470, 8
+  size: 62, 239
+  orig: 200, 350
+  offset: 127, 10
+  index: -1
+images/glow_frame/glow_frame_010
+  rotate: true
+  xy: 904, 89
+  size: 61, 141
+  orig: 200, 350
+  offset: 128, 10
+  index: -1
+images/glow_frame/glow_frame_011
+  rotate: false
+  xy: 1190, 822
+  size: 57, 69
+  orig: 200, 350
+  offset: 130, 11
+  index: -1
+images/star
+  rotate: true
+  xy: 1129, 357
+  size: 97, 111
+  orig: 125, 125
+  offset: 15, 7
+  index: -1
+images/water/water_003
+  rotate: false
+  xy: 1130, 216
+  size: 52, 79
+  orig: 250, 600
+  offset: 99, 517
+  index: -1
+images/water/water_004
+  rotate: true
+  xy: 711, 9
+  size: 55, 98
+  orig: 250, 600
+  offset: 97, 500
+  index: -1
+images/water/water_005
+  rotate: false
+  xy: 1070, 165
+  size: 58, 115
+  orig: 250, 600
+  offset: 95, 483
+  index: -1
+images/water/water_006
+  rotate: true
+  xy: 2, 4
+  size: 61, 164
+  orig: 250, 600
+  offset: 96, 432
+  index: -1
+images/water/water_007
+  rotate: false
+  xy: 1186, 1028
+  size: 64, 224
+  orig: 250, 600
+  offset: 97, 367
+  index: -1
+images/water/water_008
+  rotate: true
+  xy: 397, 72
+  size: 70, 326
+  orig: 250, 600
+  offset: 94, 238
+  index: -1
+images/water/water_009
+  rotate: true
+  xy: 441, 753
+  size: 69, 423
+  orig: 250, 600
+  offset: 96, 134
+  index: -1
+images/water/water_010
+  rotate: true
+  xy: 436, 336
+  size: 69, 502
+  orig: 250, 600
+  offset: 97, 33
+  index: -1
+images/water/water_011
+  rotate: true
+  xy: 397, 144
+  size: 74, 495
+  orig: 250, 600
+  offset: 95, 22
+  index: -1
+images/water/water_012
+  rotate: true
+  xy: 397, 220
+  size: 114, 488
+  orig: 250, 600
+  offset: 77, 21
+  index: -1
+images/water/water_013
+  rotate: true
+  xy: 436, 407
+  size: 159, 477
+  orig: 250, 600
+  offset: 48, 23
+  index: -1
+images/water/water_014
+  rotate: true
+  xy: 436, 568
+  size: 183, 457
+  orig: 250, 600
+  offset: 33, 23
+  index: -1
+images/water/water_015
+  rotate: true
+  xy: 441, 1050
+  size: 202, 449
+  orig: 250, 600
+  offset: 20, 24
+  index: -1
+images/water/water_016
+  rotate: false
+  xy: 2, 364
+  size: 211, 442
+  orig: 250, 600
+  offset: 13, 26
+  index: -1
+images/water/water_017
+  rotate: false
+  xy: 2, 808
+  size: 217, 444
+  orig: 250, 600
+  offset: 8, 20
+  index: -1
+images/water/water_018
+  rotate: false
+  xy: 221, 810
+  size: 218, 442
+  orig: 250, 600
+  offset: 8, 19
+  index: -1
+images/water/water_019
+  rotate: true
+  xy: 441, 824
+  size: 224, 419
+  orig: 250, 600
+  offset: 5, 38
+  index: -1
+images/water/water_020
+  rotate: false
+  xy: 215, 392
+  size: 219, 414
+  orig: 250, 600
+  offset: 15, 39
+  index: -1
+images/water/water_021
+  rotate: false
+  xy: 2, 67
+  size: 214, 295
+  orig: 250, 600
+  offset: 13, 40
+  index: -1
+images/water/water_022
+  rotate: true
+  xy: 892, 1033
+  size: 219, 292
+  orig: 250, 600
+  offset: 12, 41
+  index: -1
+images/water/water_023
+  rotate: false
+  xy: 895, 608
+  size: 221, 205
+  orig: 250, 600
+  offset: 11, 41
+  index: -1
+images/water/water_024
+  rotate: true
+  xy: 1118, 634
+  size: 179, 125
+  orig: 250, 600
+  offset: 55, 48
+  index: -1
+images/water/water_025
+  rotate: false
+  xy: 894, 152
+  size: 174, 128
+  orig: 250, 600
+  offset: 62, 48
+  index: -1
+images/water/water_026
+  rotate: true
+  xy: 1129, 456
+  size: 176, 104
+  orig: 250, 600
+  offset: 61, 55
+  index: -1

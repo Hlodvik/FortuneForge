@@ -1,0 +1,510 @@
+
+big_win_spine.png
+size: 1735,1735
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+01_BigWin_sweep/BigWin_sweep_000
+  rotate: true
+  xy: 417, 492
+  size: 287, 57
+  orig: 300, 100
+  offset: 4, 13
+  index: -1
+01_BigWin_sweep/BigWin_sweep_001
+  rotate: true
+  xy: 365, 203
+  size: 287, 73
+  orig: 300, 100
+  offset: 4, 13
+  index: -1
+01_BigWin_sweep/BigWin_sweep_002
+  rotate: true
+  xy: 335, 492
+  size: 287, 80
+  orig: 300, 100
+  offset: 4, 13
+  index: -1
+01_BigWin_sweep/BigWin_sweep_003
+  rotate: true
+  xy: 251, 492
+  size: 287, 82
+  orig: 300, 100
+  offset: 4, 13
+  index: -1
+01_BigWin_sweep/BigWin_sweep_004
+  rotate: true
+  xy: 440, 206
+  size: 284, 82
+  orig: 300, 100
+  offset: 5, 13
+  index: -1
+01_BigWin_sweep/BigWin_sweep_005
+  rotate: true
+  xy: 922, 1051
+  size: 279, 83
+  orig: 300, 100
+  offset: 9, 12
+  index: -1
+01_BigWin_sweep/BigWin_sweep_006
+  rotate: false
+  xy: 644, 527
+  size: 180, 83
+  orig: 300, 100
+  offset: 14, 13
+  index: -1
+01_BigWin_sweep/BigWin_sweep_007
+  rotate: true
+  xy: 915, 854
+  size: 195, 83
+  orig: 300, 100
+  offset: 36, 13
+  index: -1
+01_BigWin_sweep/BigWin_sweep_008
+  rotate: false
+  xy: 644, 612
+  size: 182, 82
+  orig: 300, 100
+  offset: 72, 13
+  index: -1
+01_BigWin_sweep/BigWin_sweep_009
+  rotate: true
+  xy: 1007, 1055
+  size: 169, 82
+  orig: 300, 100
+  offset: 107, 13
+  index: -1
+01_BigWin_sweep/BigWin_sweep_010
+  rotate: true
+  xy: 1234, 4
+  size: 142, 82
+  orig: 300, 100
+  offset: 146, 13
+  index: -1
+01_BigWin_sweep/BigWin_sweep_011
+  rotate: false
+  xy: 632, 196
+  size: 119, 82
+  orig: 300, 100
+  offset: 173, 13
+  index: -1
+01_BigWin_sweep/BigWin_sweep_012
+  rotate: false
+  xy: 922, 1332
+  size: 93, 82
+  orig: 300, 100
+  offset: 201, 13
+  index: -1
+01_BigWin_sweep/BigWin_sweep_013
+  rotate: true
+  xy: 529, 135
+  size: 70, 79
+  orig: 300, 100
+  offset: 224, 16
+  index: -1
+01_BigWin_sweep/BigWin_sweep_014
+  rotate: false
+  xy: 579, 208
+  size: 51, 72
+  orig: 300, 100
+  offset: 243, 23
+  index: -1
+01_BigWin_sweep/BigWin_sweep_015
+  rotate: false
+  xy: 1566, 151
+  size: 43, 57
+  orig: 300, 100
+  offset: 251, 38
+  index: -1
+02_MegaWin_sweep/02_MegaWin_sweep_000
+  rotate: true
+  xy: 1672, 1377
+  size: 356, 60
+  orig: 375, 100
+  offset: 9, 13
+  index: -1
+02_MegaWin_sweep/02_MegaWin_sweep_001
+  rotate: false
+  xy: 1150, 557
+  size: 357, 73
+  orig: 375, 100
+  offset: 8, 13
+  index: -1
+02_MegaWin_sweep/02_MegaWin_sweep_002
+  rotate: false
+  xy: 1150, 632
+  size: 357, 81
+  orig: 375, 100
+  offset: 8, 13
+  index: -1
+02_MegaWin_sweep/02_MegaWin_sweep_003
+  rotate: false
+  xy: 1150, 473
+  size: 355, 82
+  orig: 375, 100
+  offset: 9, 13
+  index: -1
+02_MegaWin_sweep/02_MegaWin_sweep_004
+  rotate: false
+  xy: 1150, 389
+  size: 348, 82
+  orig: 375, 100
+  offset: 11, 13
+  index: -1
+02_MegaWin_sweep/02_MegaWin_sweep_005
+  rotate: true
+  xy: 1572, 1061
+  size: 163, 82
+  orig: 375, 100
+  offset: 17, 13
+  index: -1
+02_MegaWin_sweep/02_MegaWin_sweep_006
+  rotate: true
+  xy: 797, 187
+  size: 162, 83
+  orig: 375, 100
+  offset: 44, 13
+  index: -1
+02_MegaWin_sweep/02_MegaWin_sweep_007
+  rotate: false
+  xy: 644, 696
+  size: 190, 83
+  orig: 375, 100
+  offset: 75, 13
+  index: -1
+02_MegaWin_sweep/02_MegaWin_sweep_008
+  rotate: true
+  xy: 1091, 1055
+  size: 169, 82
+  orig: 375, 100
+  offset: 114, 13
+  index: -1
+02_MegaWin_sweep/02_MegaWin_sweep_009
+  rotate: false
+  xy: 632, 280
+  size: 163, 82
+  orig: 375, 100
+  offset: 161, 13
+  index: -1
+02_MegaWin_sweep/02_MegaWin_sweep_010
+  rotate: true
+  xy: 1318, 6
+  size: 140, 82
+  orig: 375, 100
+  offset: 211, 13
+  index: -1
+02_MegaWin_sweep/02_MegaWin_sweep_011
+  rotate: true
+  xy: 2, 13
+  size: 130, 82
+  orig: 375, 100
+  offset: 231, 13
+  index: -1
+02_MegaWin_sweep/02_MegaWin_sweep_012
+  rotate: false
+  xy: 804, 351
+  size: 100, 82
+  orig: 375, 100
+  offset: 264, 13
+  index: -1
+02_MegaWin_sweep/02_MegaWin_sweep_013
+  rotate: false
+  xy: 836, 699
+  size: 76, 80
+  orig: 375, 100
+  offset: 289, 15
+  index: -1
+02_MegaWin_sweep/02_MegaWin_sweep_014
+  rotate: true
+  xy: 476, 493
+  size: 54, 73
+  orig: 375, 100
+  offset: 311, 22
+  index: -1
+02_MegaWin_sweep/02_MegaWin_sweep_015
+  rotate: false
+  xy: 1473, 149
+  size: 45, 59
+  orig: 375, 100
+  offset: 320, 36
+  index: -1
+03_EpicWin_sweep/03_EpicWin_sweep_000
+  rotate: true
+  xy: 1665, 1055
+  size: 320, 59
+  orig: 325, 100
+  offset: 1, 13
+  index: -1
+03_EpicWin_sweep/03_EpicWin_sweep_001
+  rotate: false
+  xy: 1150, 232
+  size: 322, 73
+  orig: 325, 100
+  offset: 0, 13
+  index: -1
+03_EpicWin_sweep/03_EpicWin_sweep_002
+  rotate: false
+  xy: 1150, 307
+  size: 322, 80
+  orig: 325, 100
+  offset: 0, 13
+  index: -1
+03_EpicWin_sweep/03_EpicWin_sweep_003
+  rotate: false
+  xy: 1150, 148
+  size: 321, 82
+  orig: 325, 100
+  offset: 1, 13
+  index: -1
+03_EpicWin_sweep/03_EpicWin_sweep_004
+  rotate: true
+  xy: 2, 145
+  size: 315, 81
+  orig: 325, 100
+  offset: 2, 14
+  index: -1
+03_EpicWin_sweep/03_EpicWin_sweep_005
+  rotate: true
+  xy: 167, 470
+  size: 309, 82
+  orig: 325, 100
+  offset: 7, 13
+  index: -1
+03_EpicWin_sweep/03_EpicWin_sweep_006
+  rotate: true
+  xy: 828, 435
+  size: 181, 83
+  orig: 325, 100
+  offset: 21, 12
+  index: -1
+03_EpicWin_sweep/03_EpicWin_sweep_007
+  rotate: true
+  xy: 444, 12
+  size: 192, 83
+  orig: 325, 100
+  offset: 47, 13
+  index: -1
+03_EpicWin_sweep/03_EpicWin_sweep_008
+  rotate: true
+  xy: 551, 367
+  size: 180, 83
+  orig: 325, 100
+  offset: 87, 13
+  index: -1
+03_EpicWin_sweep/03_EpicWin_sweep_009
+  rotate: true
+  xy: 1175, 1056
+  size: 168, 82
+  orig: 325, 100
+  offset: 124, 13
+  index: -1
+03_EpicWin_sweep/03_EpicWin_sweep_010
+  rotate: true
+  xy: 1150, 3
+  size: 143, 82
+  orig: 325, 100
+  offset: 172, 13
+  index: -1
+03_EpicWin_sweep/03_EpicWin_sweep_011
+  rotate: true
+  xy: 360, 38
+  size: 122, 82
+  orig: 325, 100
+  offset: 198, 13
+  index: -1
+03_EpicWin_sweep/03_EpicWin_sweep_012
+  rotate: false
+  xy: 922, 1416
+  size: 98, 82
+  orig: 325, 100
+  offset: 225, 13
+  index: -1
+03_EpicWin_sweep/03_EpicWin_sweep_013
+  rotate: false
+  xy: 836, 618
+  size: 73, 79
+  orig: 325, 100
+  offset: 250, 16
+  index: -1
+03_EpicWin_sweep/03_EpicWin_sweep_014
+  rotate: false
+  xy: 524, 207
+  size: 53, 73
+  orig: 325, 100
+  offset: 270, 22
+  index: -1
+03_EpicWin_sweep/03_EpicWin_sweep_015
+  rotate: false
+  xy: 1520, 150
+  size: 44, 58
+  orig: 325, 100
+  offset: 279, 37
+  index: -1
+04_JFTW_sweep/04_JFTW_sweep_000
+  rotate: true
+  xy: 365, 162
+  size: 39, 72
+  orig: 325, 175
+  offset: 20, 8
+  index: -1
+04_JFTW_sweep/04_JFTW_sweep_001
+  rotate: true
+  xy: 85, 151
+  size: 309, 109
+  orig: 325, 175
+  offset: 7, 8
+  index: -1
+04_JFTW_sweep/04_JFTW_sweep_002
+  rotate: false
+  xy: 1402, 7
+  size: 316, 139
+  orig: 325, 175
+  offset: 3, 8
+  index: -1
+04_JFTW_sweep/04_JFTW_sweep_003
+  rotate: true
+  xy: 2, 462
+  size: 317, 163
+  orig: 325, 175
+  offset: 2, 7
+  index: -1
+04_JFTW_sweep/04_JFTW_sweep_004
+  rotate: false
+  xy: 1259, 1057
+  size: 311, 167
+  orig: 325, 175
+  offset: 5, 7
+  index: -1
+04_JFTW_sweep/04_JFTW_sweep_005
+  rotate: true
+  xy: 196, 162
+  size: 306, 167
+  orig: 325, 175
+  offset: 8, 7
+  index: -1
+04_JFTW_sweep/04_JFTW_sweep_006
+  rotate: false
+  xy: 1509, 547
+  size: 213, 166
+  orig: 325, 175
+  offset: 13, 8
+  index: -1
+04_JFTW_sweep/04_JFTW_sweep_007
+  rotate: false
+  xy: 1474, 210
+  size: 244, 167
+  orig: 325, 175
+  offset: 28, 8
+  index: -1
+04_JFTW_sweep/04_JFTW_sweep_008
+  rotate: true
+  xy: 476, 549
+  size: 230, 166
+  orig: 325, 175
+  offset: 69, 8
+  index: -1
+04_JFTW_sweep/04_JFTW_sweep_009
+  rotate: false
+  xy: 1507, 379
+  size: 197, 166
+  orig: 325, 175
+  offset: 109, 8
+  index: -1
+04_JFTW_sweep/04_JFTW_sweep_010
+  rotate: true
+  xy: 636, 364
+  size: 161, 166
+  orig: 325, 175
+  offset: 148, 8
+  index: -1
+04_JFTW_sweep/04_JFTW_sweep_011
+  rotate: true
+  xy: 194, 20
+  size: 129, 164
+  orig: 325, 175
+  offset: 188, 11
+  index: -1
+04_JFTW_sweep/04_JFTW_sweep_012
+  rotate: false
+  xy: 86, 2
+  size: 106, 147
+  orig: 325, 175
+  offset: 215, 28
+  index: -1
+04_JFTW_sweep/04_JFTW_sweep_013
+  rotate: true
+  xy: 529, 282
+  size: 83, 101
+  orig: 325, 175
+  offset: 239, 73
+  index: -1
+04_JFTW_sweep/04_JFTW_sweep_014
+  rotate: true
+  xy: 1611, 153
+  size: 55, 77
+  orig: 325, 175
+  offset: 266, 97
+  index: -1
+04_JFTW_sweep/04_JFTW_sweep_015
+  rotate: false
+  xy: 529, 62
+  size: 52, 71
+  orig: 325, 175
+  offset: 270, 103
+  index: -1
+big win_small
+  rotate: true
+  xy: 915, 31
+  size: 821, 233
+  orig: 821, 233
+  offset: 0, 0
+  index: -1
+big_win_glow
+  rotate: false
+  xy: 1150, 715
+  size: 581, 168
+  orig: 600, 200
+  offset: 9, 24
+  index: -1
+epic win_small
+  rotate: false
+  xy: 2, 1265
+  size: 918, 233
+  orig: 918, 233
+  offset: 0, 0
+  index: -1
+epic_win_glow
+  rotate: false
+  xy: 1023, 1564
+  size: 647, 169
+  orig: 650, 200
+  offset: 1, 23
+  index: -1
+jftw_glow
+  rotate: false
+  xy: 1023, 1226
+  size: 640, 336
+  orig: 650, 350
+  offset: 5, 14
+  index: -1
+jftw_small
+  rotate: false
+  xy: 2, 781
+  size: 911, 482
+  orig: 911, 482
+  offset: 0, 0
+  index: -1
+mega win_small
+  rotate: false
+  xy: 2, 1500
+  size: 1019, 233
+  orig: 1019, 233
+  offset: 0, 0
+  index: -1
+mega_win_glow
+  rotate: false
+  xy: 1007, 885
+  size: 716, 168
+  orig: 750, 200
+  offset: 17, 24
+  index: -1

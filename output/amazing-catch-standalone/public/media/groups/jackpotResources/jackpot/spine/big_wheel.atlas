@@ -1,0 +1,230 @@
+
+big_wheel.png
+size: 1601, 1601
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+images/button_fish
+  rotate: true
+  xy: 1212, 1113
+  size: 226, 311
+  orig: 272, 334
+  offset: 34, 13
+  index: -1
+images/diamond_slice2
+  rotate: false
+  xy: 2, 83
+  size: 357, 714
+  orig: 357, 715
+  offset: 0, 1
+  index: -1
+images/particles_clouds/particles_clouds_000
+  rotate: false
+  xy: 1091, 964
+  size: 110, 112
+  orig: 175, 175
+  offset: 27, 32
+  index: -1
+images/particles_clouds/particles_clouds_001
+  rotate: false
+  xy: 1256, 717
+  size: 104, 110
+  orig: 175, 175
+  offset: 30, 34
+  index: -1
+images/particles_clouds/particles_clouds_002
+  rotate: true
+  xy: 361, 63
+  size: 105, 109
+  orig: 175, 175
+  offset: 32, 34
+  index: -1
+images/particles_clouds/particles_clouds_003
+  rotate: false
+  xy: 1256, 829
+  size: 109, 106
+  orig: 175, 175
+  offset: 34, 35
+  index: -1
+images/particles_clouds/particles_clouds_004
+  rotate: true
+  xy: 1280, 23
+  size: 105, 108
+  orig: 175, 175
+  offset: 36, 34
+  index: -1
+images/particles_clouds/particles_clouds_005
+  rotate: false
+  xy: 472, 63
+  size: 109, 105
+  orig: 175, 175
+  offset: 31, 36
+  index: -1
+images/particles_sparks/particles_sparks_000
+  rotate: false
+  xy: 635, 137
+  size: 265, 262
+  orig: 350, 350
+  offset: 52, 33
+  index: -1
+images/particles_sparks/particles_sparks_001
+  rotate: false
+  xy: 804, 662
+  size: 272, 263
+  orig: 350, 350
+  offset: 46, 29
+  index: -1
+images/particles_sparks/particles_sparks_002
+  rotate: false
+  xy: 983, 397
+  size: 260, 263
+  orig: 350, 350
+  offset: 63, 37
+  index: -1
+images/particles_sparks/particles_sparks_003
+  rotate: false
+  xy: 361, 170
+  size: 272, 275
+  orig: 350, 350
+  offset: 61, 34
+  index: -1
+images/particles_sparks/particles_sparks_004
+  rotate: false
+  xy: 804, 927
+  size: 285, 283
+  orig: 350, 350
+  offset: 51, 26
+  index: -1
+images/particles_sparks/particles_sparks_005
+  rotate: true
+  xy: 713, 401
+  size: 259, 268
+  orig: 350, 350
+  offset: 46, 20
+  index: -1
+images/pointer_glow
+  rotate: false
+  xy: 1207, 937
+  size: 190, 174
+  orig: 200, 181
+  offset: 5, 7
+  index: -1
+images/slices_glow/slices_glow_000
+  rotate: false
+  xy: 1078, 662
+  size: 176, 263
+  orig: 200, 300
+  offset: 12, 18
+  index: -1
+images/slices_glow/slices_glow_001
+  rotate: true
+  xy: 902, 219
+  size: 176, 263
+  orig: 200, 300
+  offset: 12, 18
+  index: -1
+images/slices_glow/slices_glow_002
+  rotate: true
+  xy: 902, 41
+  size: 176, 263
+  orig: 200, 300
+  offset: 12, 18
+  index: -1
+images/slices_glow/slices_glow_007
+  rotate: true
+  xy: 902, 41
+  size: 176, 263
+  orig: 200, 300
+  offset: 12, 18
+  index: -1
+images/slices_glow/slices_glow_003
+  rotate: false
+  xy: 1167, 132
+  size: 176, 263
+  orig: 200, 300
+  offset: 12, 18
+  index: -1
+images/slices_glow/slices_glow_004
+  rotate: false
+  xy: 1245, 397
+  size: 176, 263
+  orig: 200, 300
+  offset: 12, 18
+  index: -1
+images/slices_glow/slices_glow_009
+  rotate: false
+  xy: 1245, 397
+  size: 176, 263
+  orig: 200, 300
+  offset: 12, 18
+  index: -1
+images/slices_glow/slices_glow_005
+  rotate: false
+  xy: 1423, 848
+  size: 176, 263
+  orig: 200, 300
+  offset: 12, 18
+  index: -1
+images/slices_glow/slices_glow_006
+  rotate: false
+  xy: 1423, 583
+  size: 176, 263
+  orig: 200, 300
+  offset: 12, 18
+  index: -1
+images/slices_glow/slices_glow_008
+  rotate: false
+  xy: 1423, 318
+  size: 176, 263
+  orig: 200, 300
+  offset: 12, 18
+  index: -1
+images/star
+  rotate: true
+  xy: 1167, 33
+  size: 97, 111
+  orig: 125, 125
+  offset: 15, 7
+  index: -1
+images/stop_area
+  rotate: false
+  xy: 804, 1212
+  size: 406, 387
+  orig: 482, 458
+  offset: 38, 36
+  index: -1
+images/stop_button
+  rotate: true
+  xy: 1091, 1078
+  size: 132, 114
+  orig: 482, 458
+  offset: 176, 170
+  index: -1
+images/vegas
+  rotate: false
+  xy: 1345, 130
+  size: 186, 186
+  orig: 250, 250
+  offset: 31, 32
+  index: -1
+images/wheel_frame_half
+  rotate: false
+  xy: 2, 799
+  size: 800, 800
+  orig: 800, 800
+  offset: 0, 0
+  index: -1
+images/wheel_pointer
+  rotate: false
+  xy: 1212, 1341
+  size: 293, 258
+  orig: 299, 262
+  offset: 6, 3
+  index: -1
+images/wheel_slices_darken
+  rotate: false
+  xy: 361, 447
+  size: 350, 350
+  orig: 350, 350
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,153 @@
+
+fs_meter_collect.png
+size: 964, 964
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+images/001_green_meter
+  rotate: false
+  xy: 690, 391
+  size: 170, 571
+  orig: 1042, 852
+  offset: 0, 0
+  index: -1
+images/002_blue_meter
+  rotate: false
+  xy: 518, 356
+  size: 170, 606
+  orig: 1042, 852
+  offset: 210, 0
+  index: -1
+images/003_pink_meter
+  rotate: false
+  xy: 346, 322
+  size: 170, 640
+  orig: 1042, 852
+  offset: 420, 1
+  index: -1
+images/004_purple_meter
+  rotate: false
+  xy: 174, 286
+  size: 170, 676
+  orig: 1042, 852
+  offset: 630, 0
+  index: -1
+images/005_diamond_meter
+  rotate: false
+  xy: 2, 254
+  size: 170, 708
+  orig: 1042, 852
+  offset: 840, 1
+  index: -1
+images/diamond
+  rotate: false
+  xy: 441, 7
+  size: 139, 144
+  orig: 139, 144
+  offset: 0, 0
+  index: -1
+images/diamond_glow
+  rotate: false
+  xy: 2, 75
+  size: 171, 177
+  orig: 189, 194
+  offset: 9, 9
+  index: -1
+images/sparks_explosion/sparks_explosion_000
+  rotate: true
+  xy: 2, 2
+  size: 71, 68
+  orig: 136, 167
+  offset: 0, 47
+  index: -1
+images/sparks_explosion/sparks_explosion_001
+  rotate: false
+  xy: 344, 5
+  size: 95, 110
+  orig: 136, 167
+  offset: 0, 18
+  index: -1
+images/sparks_explosion/sparks_explosion_002
+  rotate: false
+  xy: 851, 238
+  size: 110, 151
+  orig: 136, 167
+  offset: 0, 7
+  index: -1
+images/sparks_explosion/sparks_explosion_003
+  rotate: false
+  xy: 313, 117
+  size: 123, 167
+  orig: 136, 167
+  offset: 0, 0
+  index: -1
+images/sparks_explosion/sparks_explosion_004
+  rotate: false
+  xy: 438, 153
+  size: 135, 167
+  orig: 136, 167
+  offset: 0, 0
+  index: -1
+images/sparks_explosion/sparks_explosion_005
+  rotate: false
+  xy: 175, 117
+  size: 136, 167
+  orig: 136, 167
+  offset: 0, 0
+  index: -1
+images/sparks_explosion/sparks_explosion_006
+  rotate: false
+  xy: 575, 187
+  size: 136, 167
+  orig: 136, 167
+  offset: 0, 0
+  index: -1
+images/sparks_explosion/sparks_explosion_007
+  rotate: false
+  xy: 713, 222
+  size: 136, 167
+  orig: 136, 167
+  offset: 0, 0
+  index: -1
+images/sparks_explosion/sparks_explosion_008
+  rotate: false
+  xy: 582, 18
+  size: 136, 167
+  orig: 136, 167
+  offset: 0, 0
+  index: -1
+images/sparks_explosion/sparks_explosion_009
+  rotate: false
+  xy: 720, 53
+  size: 136, 167
+  orig: 136, 167
+  offset: 0, 0
+  index: -1
+images/sparks_explosion/sparks_explosion_010
+  rotate: true
+  xy: 175, 2
+  size: 113, 167
+  orig: 136, 167
+  offset: 23, 0
+  index: -1
+images/sparks_explosion/sparks_explosion_011
+  rotate: false
+  xy: 858, 88
+  size: 101, 148
+  orig: 136, 167
+  offset: 35, 0
+  index: -1
+images/sparks_explosion/sparks_explosion_012
+  rotate: false
+  xy: 862, 842
+  size: 89, 120
+  orig: 136, 167
+  offset: 47, 11
+  index: -1
+images/sparks_explosion/sparks_explosion_013
+  rotate: false
+  xy: 72, 13
+  size: 67, 60
+  orig: 136, 167
+  offset: 69, 36
+  index: -1

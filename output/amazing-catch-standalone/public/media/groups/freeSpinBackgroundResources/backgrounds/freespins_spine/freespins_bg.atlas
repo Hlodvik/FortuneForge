@@ -1,0 +1,251 @@
+
+freespins_bg.png
+size: 2168, 821
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+cloud_fs
+  rotate: true
+  xy: 1604, 85
+  size: 734, 496
+  orig: 800, 800
+  offset: 12, 238
+  index: -1
+fisherman_fs
+  rotate: false
+  xy: 1478, 277
+  size: 115, 83
+  orig: 1600, 1600
+  offset: 1016, 95
+  index: -1
+grass_fs
+  rotate: false
+  xy: 2, 522
+  size: 1600, 297
+  orig: 1600, 1600
+  offset: 0, 0
+  index: -1
+shore_fs
+  rotate: false
+  xy: 2, 362
+  size: 1600, 158
+  orig: 1600, 1600
+  offset: 0, 0
+  index: -1
+sparks_2/sparks_loop_000
+  rotate: false
+  xy: 806, 69
+  size: 399, 30
+  orig: 400, 400
+  offset: 0, 11
+  index: -1
+sparks_2/sparks_loop_001
+  rotate: false
+  xy: 1606, 54
+  size: 400, 29
+  orig: 400, 400
+  offset: 0, 12
+  index: -1
+sparks_2/sparks_loop_002
+  rotate: false
+  xy: 2, 2
+  size: 400, 30
+  orig: 400, 400
+  offset: 0, 10
+  index: -1
+sparks_2/sparks_loop_003
+  rotate: false
+  xy: 804, 2
+  size: 397, 31
+  orig: 400, 400
+  offset: 3, 9
+  index: -1
+sparks_2/sparks_loop_004
+  rotate: false
+  xy: 404, 2
+  size: 398, 31
+  orig: 400, 400
+  offset: 2, 9
+  index: -1
+sparks_2/sparks_loop_005
+  rotate: true
+  xy: 2102, 419
+  size: 400, 31
+  orig: 400, 400
+  offset: 0, 9
+  index: -1
+sparks_2/sparks_loop_006
+  rotate: false
+  xy: 2, 166
+  size: 400, 31
+  orig: 400, 400
+  offset: 0, 9
+  index: -1
+sparks_2/sparks_loop_007
+  rotate: true
+  xy: 2135, 419
+  size: 400, 31
+  orig: 400, 400
+  offset: 0, 9
+  index: -1
+sparks_2/sparks_loop_008
+  rotate: false
+  xy: 2, 133
+  size: 400, 31
+  orig: 400, 400
+  offset: 0, 9
+  index: -1
+sparks_2/sparks_loop_009
+  rotate: false
+  xy: 404, 166
+  size: 400, 31
+  orig: 400, 400
+  offset: 0, 9
+  index: -1
+sparks_2/sparks_loop_010
+  rotate: false
+  xy: 806, 101
+  size: 400, 30
+  orig: 400, 400
+  offset: 0, 10
+  index: -1
+sparks_2/sparks_loop_011
+  rotate: false
+  xy: 2, 100
+  size: 400, 31
+  orig: 400, 400
+  offset: 0, 10
+  index: -1
+sparks_2/sparks_loop_012
+  rotate: false
+  xy: 404, 133
+  size: 400, 31
+  orig: 400, 400
+  offset: 0, 10
+  index: -1
+sparks_2/sparks_loop_013
+  rotate: false
+  xy: 806, 166
+  size: 400, 31
+  orig: 400, 400
+  offset: 0, 10
+  index: -1
+sparks_2/sparks_loop_014
+  rotate: false
+  xy: 2, 67
+  size: 400, 31
+  orig: 400, 400
+  offset: 0, 10
+  index: -1
+sparks_2/sparks_loop_015
+  rotate: false
+  xy: 404, 100
+  size: 400, 31
+  orig: 400, 400
+  offset: 0, 10
+  index: -1
+sparks_2/sparks_loop_016
+  rotate: false
+  xy: 806, 133
+  size: 400, 31
+  orig: 400, 400
+  offset: 0, 10
+  index: -1
+sparks_2/sparks_loop_017
+  rotate: false
+  xy: 2, 34
+  size: 400, 31
+  orig: 400, 400
+  offset: 0, 10
+  index: -1
+sparks_2/sparks_loop_018
+  rotate: false
+  xy: 404, 67
+  size: 400, 31
+  orig: 400, 400
+  offset: 0, 10
+  index: -1
+sparks_2/sparks_loop_019
+  rotate: false
+  xy: 404, 35
+  size: 400, 30
+  orig: 400, 400
+  offset: 0, 11
+  index: -1
+sparks_2/sparks_loop_020
+  rotate: true
+  xy: 2102, 29
+  size: 388, 30
+  orig: 400, 400
+  offset: 0, 11
+  index: -1
+sparks_2/sparks_loop_021
+  rotate: false
+  xy: 1208, 167
+  size: 387, 30
+  orig: 400, 400
+  offset: 0, 11
+  index: -1
+sparks_2/sparks_loop_022
+  rotate: false
+  xy: 1208, 136
+  size: 387, 29
+  orig: 400, 400
+  offset: 0, 12
+  index: -1
+sparks_2/sparks_loop_023
+  rotate: false
+  xy: 1208, 104
+  size: 381, 30
+  orig: 400, 400
+  offset: 0, 11
+  index: -1
+sparks_2/sparks_loop_024
+  rotate: false
+  xy: 1208, 72
+  size: 381, 30
+  orig: 400, 400
+  offset: 0, 11
+  index: -1
+sparks_2/sparks_loop_025
+  rotate: true
+  xy: 2134, 20
+  size: 397, 30
+  orig: 400, 400
+  offset: 0, 11
+  index: -1
+sparks_2/sparks_loop_026
+  rotate: false
+  xy: 806, 37
+  size: 399, 30
+  orig: 400, 400
+  offset: 0, 11
+  index: -1
+sparks_2/sparks_loop_027
+  rotate: false
+  xy: 1207, 40
+  size: 397, 30
+  orig: 400, 400
+  offset: 0, 11
+  index: -1
+sparks_2/sparks_loop_028
+  rotate: false
+  xy: 1606, 22
+  size: 398, 30
+  orig: 400, 400
+  offset: 0, 11
+  index: -1
+sparks_2/sparks_loop_029
+  rotate: false
+  xy: 1203, 5
+  size: 398, 30
+  orig: 400, 400
+  offset: 0, 11
+  index: -1
+water_shore_fs
+  rotate: false
+  xy: 2, 199
+  size: 1474, 161
+  orig: 1600, 1600
+  offset: 126, 0
+  index: -1

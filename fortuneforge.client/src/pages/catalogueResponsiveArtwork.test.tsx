@@ -74,12 +74,16 @@ function card(container: ParentNode, gameId: string, surface: typeof surfaces[nu
 describe.each(surfaces)('$name responsive title artwork', (surface) => {
   it('keeps maintenance artwork visible with an overlay and no playable link', () => {
     const container = document.createElement('div'); container.innerHTML = renderToStaticMarkup(surface.element())
-    for (const id of ['reel-riches', ...(surface.demo ? [] : ['gods-of-olympus'])]) {
+    for (const id of ['reel-riches', ...(surface.demo ? [] : ['cipher-protocol'])]) {
       const paused = card(container, id, surface)
       expect(paused.textContent).toContain('Under Maintenance')
       expect(paused.querySelector('.catalogue-maintenance-overlay')).not.toBeNull()
       expect(paused.querySelector('a')).toBeNull()
       expect(paused.tagName).toBe('ARTICLE')
+    }
+    if (!surface.demo) {
+      expect(card(container, 'gods-of-olympus', surface).textContent).not.toContain('Under Maintenance')
+      expect(container.querySelector('a[href="/slots/gods-of-olympus"]')).not.toBeNull()
     }
   })
   it('withholds Midnight Vault sources before measurement while preserving legacy imagery', () => {

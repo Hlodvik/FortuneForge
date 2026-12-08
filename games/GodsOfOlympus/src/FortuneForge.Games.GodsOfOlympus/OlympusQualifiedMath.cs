@@ -23,15 +23,15 @@ internal sealed class OlympusQualifiedMath
     private static readonly OlympusQualifiedMath ShortZeus = new("zeus", 9);
     private static readonly OlympusQualifiedMath ShortPoseidon = new("poseidon", 1150);
     private static readonly OlympusQualifiedMath ShortHades = new("hades", 110);
-    internal static OlympusQualifiedMath For(string? god, string version = OlympusTumbleRules.CouncilEngineVersion) => (version, god) switch
-    { (OlympusTumbleRules.CouncilEngineVersion, null) => FrequentBase,
+    internal static OlympusQualifiedMath For(string? god, string version = OlympusTumbleRules.PatronEngineVersion) => (version, god) switch
+    { (OlympusTumbleRules.PatronEngineVersion, null) => FrequentBase,
         (_, null) => Base,
         (OlympusTumbleRules.QualifiedEngineVersion, "zeus") => Zeus,
         (OlympusTumbleRules.QualifiedEngineVersion, "poseidon") => Poseidon,
         (OlympusTumbleRules.QualifiedEngineVersion, "hades") => Hades,
-        (OlympusTumbleRules.CouncilEngineVersion, "zeus") => ShortZeus,
-        (OlympusTumbleRules.CouncilEngineVersion, "poseidon") => ShortPoseidon,
-        (OlympusTumbleRules.CouncilEngineVersion, "hades") => ShortHades,
+        (OlympusTumbleRules.CouncilEngineVersion or OlympusTumbleRules.PatronEngineVersion, "zeus") => ShortZeus,
+        (OlympusTumbleRules.CouncilEngineVersion or OlympusTumbleRules.PatronEngineVersion, "poseidon") => ShortPoseidon,
+        (OlympusTumbleRules.CouncilEngineVersion or OlympusTumbleRules.PatronEngineVersion, "hades") => ShortHades,
         _ => throw new ArgumentException("Unknown Olympian patron.", nameof(god)) };
     internal OlympusQualifiedMath(string? god, int multiplierUnitWeight, bool frequentBase = false)
     {

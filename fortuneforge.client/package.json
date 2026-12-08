@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build && node ./scripts/verify-current-catalog-build.mjs",
     "lint": "oxlint",
-    "test": "vitest run --exclude e2e/**",
+    "test": "vitest run --maxWorkers=4 --exclude e2e/**",
     "test:visual": "playwright test",
     "test:visual:update": "playwright test --update-snapshots",
     "preview": "vite preview",

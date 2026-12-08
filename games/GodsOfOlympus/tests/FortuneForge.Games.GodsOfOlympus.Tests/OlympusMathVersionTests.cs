@@ -31,13 +31,14 @@ public sealed class OlympusMathVersionTests
     [Theory]
     [InlineData(0)]
     [InlineData(39)]
-    public void V7AwardsEightSpinsFromScattersOrFortyFundedSparks(int priorCharge)
+    public void V7FundedMetersKeepTheirModelWhileEmptyBoundariesStartV8(int priorCharge)
     {
         var before = State(OlympusDivineState.Empty with { Charge = priorCharge, FundedWagerPoints = priorCharge * 12,
             MathVersion = OlympusTumbleRules.CouncilEngineVersion });
         var round = Prepare(before, 12, false, new ScatterDraws(priorCharge == 0 ? 4 : 0));
         var saved = OlympusDivineState.Parse(round.Progress.After.NativeStateJson);
-        Assert.Equal(OlympusTumbleRules.CouncilEngineVersion, round.Engine.Tumble!.EngineVersion);
+        Assert.Equal(priorCharge == 0 ? OlympusTumbleRules.PatronEngineVersion : OlympusTumbleRules.CouncilEngineVersion,
+            round.Engine.Tumble!.EngineVersion);
         Assert.Equal(8, saved.Remaining);
         Assert.Equal(12, saved.WagerPoints);
         Assert.Equal(8, OlympusSpinResponse.Capture(round).FreeSpinsAwarded);
@@ -52,7 +53,7 @@ public sealed class OlympusMathVersionTests
     [InlineData("hades")]
     public void EightSpinCouncilUsesPowersOnFirstAndSixthSpinsAndKeepsThePromise(string god)
     {
-        var state = State(new(0, 0, 8, 12, null, 1, 0, 0) { MathVersion = OlympusTumbleRules.CouncilEngineVersion });
+        var state = State(new(0, 0, 8, 12, null, 1, 0, 0) { MathVersion = OlympusTumbleRules.PatronEngineVersion });
         var random = new SeededDraws(59821);
         for (var spin = 0; spin < 8; spin++)
         {
@@ -66,22 +67,25 @@ public sealed class OlympusMathVersionTests
         Assert.True(OlympusDivineState.Parse(state.NativeStateJson).AwardedPoints >= 12 * OlympusDivineState.PromiseMultiplier);
     }
 
-    [Fact]
-    public void ExistingFundedMeterAndBonusFinishOnV5BeforeCurrentPlay()
+    [Theory]
+    [InlineData(OlympusTumbleRules.DivineEngineVersion, 15)]
+    [InlineData(OlympusTumbleRules.CouncilEngineVersion, 8)]
+    public void ExistingFundedMeterAndBonusFinishOnTheirModelBeforeCurrentPlay(string version, int initialSpins)
     {
-        var before = State(OlympusDivineState.Empty with { Charge = 39, FundedWagerPoints = 468 });
+        var before = State(OlympusDivineState.Empty with { Charge = 39, FundedWagerPoints = 468,
+            MathVersion = version == OlympusTumbleRules.DivineEngineVersion ? null : version });
         Assert.Equal(40, OlympusRoundStateReply.From(before).CouncilRules.ChargeTarget);
         var random = new SeededDraws(62491);
         var funded = Prepare(before, 12, false, random);
-        Assert.Equal(OlympusTumbleRules.DivineEngineVersion, funded.Engine.Tumble!.EngineVersion);
+        Assert.Equal(version, funded.Engine.Tumble!.EngineVersion);
         var state = funded.Progress.After;
-        Assert.Equal(15, OlympusDivineState.Parse(state.NativeStateJson).Remaining);
-        Assert.DoesNotContain("mathVersion", state.NativeStateJson!);
+        Assert.Equal(initialSpins, OlympusDivineState.Parse(state.NativeStateJson).Remaining);
+        if (version == OlympusTumbleRules.DivineEngineVersion) Assert.DoesNotContain("mathVersion", state.NativeStateJson!);
         while (OlympusDivineState.Parse(state.NativeStateJson).Remaining > 0)
         {
             var saved = OlympusDivineState.Parse(state.NativeStateJson);
             var round = Prepare(state, saved.WagerPoints, true, random, saved.God is null ? "poseidon" : null);
-            Assert.Equal(OlympusTumbleRules.DivineEngineVersion, round.Engine.Tumble!.EngineVersion);
+            Assert.Equal(version, round.Engine.Tumble!.EngineVersion);
             OlympusRoundPolicy.Validate(round);
             Assert.Equal(40, OlympusSpinResponse.Capture(round).CouncilRules!.ChargeTarget);
             var report = OlympusCouncilTests.Report(round);
@@ -92,8 +96,8 @@ public sealed class OlympusMathVersionTests
         Assert.Equal(40, OlympusRoundStateReply.From(state).CouncilRules.ChargeTarget);
         Assert.Equal(8, OlympusRoundStateReply.From(state).CouncilRules.InitialSpins);
         var next = Prepare(state, 12, false, random);
-        Assert.Equal(OlympusTumbleRules.CouncilEngineVersion, next.Engine.Tumble!.EngineVersion);
-        Assert.Equal(OlympusTumbleRules.CouncilEngineVersion, OlympusDivineState.Parse(next.Progress.After.NativeStateJson).MathVersion);
+        Assert.Equal(OlympusTumbleRules.PatronEngineVersion, next.Engine.Tumble!.EngineVersion);
+        Assert.Equal(OlympusTumbleRules.PatronEngineVersion, OlympusDivineState.Parse(next.Progress.After.NativeStateJson).MathVersion);
         OlympusRoundPolicy.Validate(funded); // Still valid after the new model becomes current.
     }
 
@@ -127,17 +131,17 @@ public sealed class OlympusMathVersionTests
     [InlineData("poseidon")]
     public void HalfPointBaseAwardsScaleExactlyAcrossEvenPaidStakes(string god)
     {
-        var baseline = Cycles(2, god, OlympusTumbleRules.CouncilEngineVersion);
+        var baseline = Cycles(2, god, OlympusTumbleRules.PatronEngineVersion);
         foreach (var wager in new long[] { 4, 12, 100, 2000 })
-            Assert.Equal(baseline, Cycles(wager, god, OlympusTumbleRules.CouncilEngineVersion));
+            Assert.Equal(baseline, Cycles(wager, god, OlympusTumbleRules.PatronEngineVersion));
     }
 
     [Fact]
     public void HadesBoostScalesExactlyWhenItsQuarterPointAwardsAreWholePoints()
     {
-        var baseline = Cycles(4, "hades", OlympusTumbleRules.CouncilEngineVersion);
+        var baseline = Cycles(4, "hades", OlympusTumbleRules.PatronEngineVersion);
         foreach (var wager in new long[] { 8, 12, 100, 2000 })
-            Assert.Equal(baseline, Cycles(wager, "hades", OlympusTumbleRules.CouncilEngineVersion));
+            Assert.Equal(baseline, Cycles(wager, "hades", OlympusTumbleRules.PatronEngineVersion));
     }
 
     [Fact]

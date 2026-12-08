@@ -1,12 +1,23 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createOlympusApi, isOlympusResult, isOlympusState } from '../src/api'
 import { state, result, reply, classic, tumbleWin, councilState, councilResult } from './fixtures'
+import { olympusPatrons } from '../src/divine'
 beforeEach(()=>sessionStorage.clear())
-it('accepts an eight-spin v7 Council with the forty-spark terms supplied by the server', () => {
+it('describes the actual recorded powers of a carried Council and the new powers for v8', () => {
+ const legacy=councilState().divine!
+ expect(olympusPatrons(legacy)[0].description).toContain('or wilds')
+ expect(olympusPatrons(legacy)[1].description).toContain('two wilds')
+ expect(olympusPatrons(legacy)[2].description).not.toContain('pay more')
+ const current=olympusPatrons({...legacy,mathVersion:'olympus-divine-v8'})
+ expect(current[0].description).not.toContain('wilds')
+ expect(current[1].description).toContain('wave of wilds')
+ expect(current[2].description).toContain('pay more')
+})
+it.each(['olympus-divine-v7','olympus-divine-v8'])('accepts an eight-spin %s Council with the forty-spark terms supplied by the server', mathVersion => {
  const legacy = councilResult()
  const current = { ...legacy, freeSpinsRemaining: 7,
    councilRules: { ...legacy.councilRules!, chargeTarget: 40, initialSpins: 8 },
-   divine: { ...legacy.divine!, remaining: 7, mathVersion: 'olympus-divine-v7' },
+   divine: { ...legacy.divine!, remaining: 7, mathVersion },
    olympusTumble: { ...legacy.olympusTumble!, divine: { ...legacy.olympusTumble!.divine!,
      context: { ...legacy.olympusTumble!.divine!.context, spinsRemaining: 8 } } } }
  expect(isOlympusResult(current)).toBe(true)

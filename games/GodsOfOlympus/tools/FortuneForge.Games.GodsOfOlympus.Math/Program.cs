@@ -25,10 +25,10 @@ Console.WriteLine(json);
 static object Measure(string god, int spins, int seed, long wager, string version, int? token, int? baseToken)
 {
     var random = new Random(seed);
-    var baseModel = baseToken is { } baseWeight ? new OlympusQualifiedMath(null, baseWeight, version == OlympusTumbleRules.CouncilEngineVersion) : OlympusQualifiedMath.For(null, version);
+    var baseModel = baseToken is { } baseWeight ? new OlympusQualifiedMath(null, baseWeight, version == OlympusTumbleRules.PatronEngineVersion) : OlympusQualifiedMath.For(null, version);
     var bonusModel = token is { } weight ? new OlympusQualifiedMath(god, weight) : OlympusQualifiedMath.For(god,
-        version == OlympusTumbleRules.CouncilEngineVersion ? version : OlympusTumbleRules.QualifiedEngineVersion);
-    OlympusTumbleOutcome Resolve(long amount, OlympusDivineContext context) => version == OlympusTumbleRules.CouncilEngineVersion && (token is not null || baseToken is not null)
+        version == OlympusTumbleRules.PatronEngineVersion ? version : OlympusTumbleRules.QualifiedEngineVersion);
+    OlympusTumbleOutcome Resolve(long amount, OlympusDivineContext context) => version == OlympusTumbleRules.PatronEngineVersion && (token is not null || baseToken is not null)
         ? OlympusTumbleRules.ResolveQualified(amount, random.Next, context, context.IsBonus ? bonusModel : baseModel)
         : OlympusTumbleRules.Resolve(version, amount, false, random.Next, context);
     var state = OlympusDivineState.Empty;

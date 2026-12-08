@@ -360,7 +360,7 @@ public sealed class CatalogueSlotBackendMigrationTests(MidnightVaultPaidEmulator
         await Task.Delay(600);
         var current = await h.SpinAsync(command, operation, PreparedPath);
         Assert.True(current.Status == 200, $"Current Olympus returned {current.Status}: {current.Raw}");
-        Assert.Equal(OlympusTumbleRules.EngineVersion, current.Data.GetProperty("reelSetId").GetString());
+        Assert.Equal(GodsOfOlympusEngine.EngineVersion, current.Data.GetProperty("reelSetId").GetString());
         Assert.Equal(JsonValueKind.Object, current.Data.GetProperty("olympusTumble").ValueKind);
         Assert.Equal(0, current.Data.GetProperty("payout").GetProperty("totalPoints").GetInt64());
         Assert.Equal(43, current.Data.GetProperty("energyBalance").GetInt64());

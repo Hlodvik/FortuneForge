@@ -6,7 +6,7 @@ namespace FortuneForge.Games.GodsOfOlympus;
 public sealed class GodsOfOlympusEngine
 {
     public const string GameId = "gods-of-olympus-v1";
-    public const string EngineVersion = OlympusTumbleRules.CouncilEngineVersion;
+    public const string EngineVersion = OlympusTumbleRules.PatronEngineVersion;
     public const string ClassicEngineVersion = "gods-of-olympus-classic-v1";
     public static SlotProfile Profile { get; } = new(GameId, 4, 6, 28, 6,
         UsesCollections: true, UsesEnergy: false, UsesDirectValueTokens: false,

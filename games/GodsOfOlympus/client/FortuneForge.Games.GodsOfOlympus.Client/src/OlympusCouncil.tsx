@@ -1,6 +1,6 @@
 import { useSlotDialog } from '@fortuneforge/slot-client-core'
 import { GODS_OF_OLYMPUS_SYMBOLS as symbols } from './symbols'
-import { OLYMPUS_PATRONS, type OlympusCouncilRules, type OlympusDivineState, type OlympusGod } from './divine'
+import { olympusPatrons, type OlympusCouncilRules, type OlympusDivineState, type OlympusGod } from './divine'
 import { OlympusOrbIndicator } from './OlympusOrbIndicator'
 import { OLYMPUS_PATRON_ART } from './olympusPatronArt'
 import { OlympusPatronCard } from './OlympusPatronCard'
@@ -48,7 +48,7 @@ export function OlympusCouncil({ state, rules, selected, disabled, onChoose }: {
       </div><strong className="olympus-council__number">{state?.remaining ? `${state.multiplier}×` : rules.initialSpins}<small>{state?.remaining ? 'BONUS POWER' : 'FREE SPINS'}</small></strong>
     </div>
     {choosing && <p className="olympus-council__invitation">Choose your patron, then spin to seal your allegiance. Your patron stays with you throughout this Council.</p>}
-    <div className="olympus-council__patrons">{OLYMPUS_PATRONS.map(patron => <OlympusPatronCard key={patron.id} patron={patron}
+    <div className="olympus-council__patrons">{olympusPatrons(state).map(patron => <OlympusPatronCard key={patron.id} patron={patron}
       selected={(state?.god ?? selected) === patron.id} disabled={disabled || !choosing} onChoose={() => onChoose(patron.id)} />)}</div>
     <p className="olympus-council__promise">{choosing ? `${rules.initialSpins} free spins. Patron powers every ${rules.powerInterval} spins, starting on spin 1. A growing multiplier up to ${rules.multiplierCap}×.`
       : `Four eagle scatters also open the Council. Three scatters during the bonus award five more spins, up to ${rules.maximumSpins} in total.`}
@@ -56,7 +56,7 @@ export function OlympusCouncil({ state, rules, selected, disabled, onChoose }: {
   </section>
 }
 
-export function OlympusGuide({ rules }: { rules?: OlympusCouncilRules }) {
+export function OlympusGuide({ rules, state }: { rules?: OlympusCouncilRules; state?: OlympusDivineState }) {
   if (!rules) return <p>Connect to the Olympus server to load the current Council rules.</p>
   return <article className="olympus-guide">
     <div className="olympus-guide__hero"><img src={art('FREE')} alt="Golden eagle scatter" />
@@ -71,7 +71,7 @@ export function OlympusGuide({ rules }: { rules?: OlympusCouncilRules }) {
       <div className="olympus-guide__gates" aria-hidden="true">{[0,1,2,3].map(value => <img key={value} src={art('FREE')} alt="" />)}<strong>{rules.initialSpins} FREE SPINS</strong></div></section>
     <section className="olympus-guide__council"><span className="olympus-guide__chapter">III · YOUR ALLEGIANCE</span><h3>Three gods. Three powers.</h3>
       <p>Choose once before the first Council spin. Your patron acts on spin 1, then every {rules.powerInterval} spins after that, including retriggers.</p>
-      <div>{OLYMPUS_PATRONS.map(patron => <figure key={patron.id} className={`olympus-patron--${patron.id}`}><img src={OLYMPUS_PATRON_ART[patron.id]} alt="" />
+      <div>{olympusPatrons(state).map(patron => <figure key={patron.id} className={`olympus-patron--${patron.id}`}><img src={OLYMPUS_PATRON_ART[patron.id]} alt="" />
         <figcaption><h4>{patron.name}</h4><p>{patron.description}</p></figcaption></figure>)}</div>
       <p>Wilds help one symbol group reach eight matches. A wild is paid once per tumble and never replaces a Gate or multiplier coin.</p></section>
     <section className="olympus-guide__multiplier"><div><span className="olympus-guide__chapter">IV · DIVINE ASCENT</span><h3>Let the power grow.</h3>

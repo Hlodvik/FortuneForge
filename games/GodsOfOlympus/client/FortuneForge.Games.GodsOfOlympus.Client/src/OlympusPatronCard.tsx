@@ -1,4 +1,4 @@
-import { OLYMPUS_PATRONS, type OlympusGod } from './divine'
+import type { OlympusGod, OlympusPatron } from './divine'
 import zeusCard from './assets/art/patrons/zeus-selection-v5.png'
 import poseidonCard from './assets/art/patrons/poseidon-selection-v1.png'
 import hadesCard from './assets/art/patrons/hades-selection-v2.png'
@@ -6,7 +6,7 @@ import hadesCard from './assets/art/patrons/hades-selection-v2.png'
 const selectionArt: Record<OlympusGod, string> = { zeus: zeusCard, poseidon: poseidonCard, hades: hadesCard }
 
 export function OlympusPatronCard({ patron, selected, disabled, onChoose }: {
-  patron: typeof OLYMPUS_PATRONS[number]
+  patron: OlympusPatron
   selected: boolean
   disabled: boolean
   onChoose: () => void

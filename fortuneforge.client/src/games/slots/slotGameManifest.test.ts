@@ -9,6 +9,7 @@ import { getCataloguePresentationArt } from '../../features/catalog/cataloguePre
 import { WinHelpDialog } from '../../features/slots/WinHelpDialog'
 import { describeSpinOutcome } from '../../features/slots/presentation/spinPresentation'
 import { GODS_TUMBLE_SYMBOLS } from '@fortuneforge/games-gods-of-olympus/tumble'
+import { GODS_OF_OLYMPUS_SOUNDS } from '@fortuneforge/games-gods-of-olympus/sounds'
 import { WUKONG_FEATURE_SYMBOL_IDS } from '@fortuneforge/games-wukong'
 import { getSlotSymbolValueLabel, slotPointsToRand } from '../../features/slots/slotPagePresentation'
 import { getSlotAnimationSymbolIds } from '../../features/slots/config/symbolSets'
@@ -557,7 +558,7 @@ describe('slot game manifests', () => {
   it('gives four shared featured games named special rounds with matching server schemas and sound sets', () => {
     const featured = [
       [PHARAOHS_ASCENT_SLOT_GAME, 'pharaoh-ascent', 'pharaohs-ascent-audio-v1', 24, 3, 6, true],
-      [GODS_OF_OLYMPUS_SLOT_GAME, 'olympus-trial', 'gods-of-olympus-audio-v1', 28, 4, 6, true],
+      [GODS_OF_OLYMPUS_SLOT_GAME, 'olympus-trial', GODS_OF_OLYMPUS_SOUNDS.id, 28, 4, 6, true],
       [PIRATES_FORTUNE_SLOT_GAME, 'pirates-broadside', 'pirates-fortune-audio-v9', 25, 3, 7, true],
       [ROYAL_DRAW_SLOT_GAME, 'royal-high-stakes', 'royal-draw-audio-v1', 24, 3, 6, true],
     ] as const

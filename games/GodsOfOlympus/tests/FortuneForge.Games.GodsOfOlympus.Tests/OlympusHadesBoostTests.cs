@@ -35,7 +35,7 @@ public sealed class OlympusHadesBoostTests
         var model = OlympusQualifiedMath.For(bonus ? god : null);
         int[] remaining = new[] { "3","4","5","6","7","8","A","J" }
             .Select(symbol => OlympusTestDraws.ForSymbol(model, symbol)).ToArray();
-        return OlympusTumbleRules.Resolve(OlympusTumbleRules.CouncilEngineVersion, wager, false, maximum =>
+        return OlympusTumbleRules.Resolve(OlympusTumbleRules.PatronEngineVersion, wager, false, maximum =>
         {
             var position = offset++;
             if (position < 8) return 0;

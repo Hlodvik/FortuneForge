@@ -45,7 +45,7 @@ public sealed record OlympusDivineState(int Charge, long FundedWagerPoints, int 
         var full = charge == rules.ChargeTarget;
         if (full) award = Math.Max(award, rules.InitialSpins);
         var preciseFunding = checked(funding + saved.FundingRemainderPoints);
-        var shortCouncil = engineVersion == OlympusTumbleRules.CouncilEngineVersion;
+        var shortCouncil = engineVersion is OlympusTumbleRules.CouncilEngineVersion or OlympusTumbleRules.PatronEngineVersion;
         var fundedWager = !full ? wagerPoints : shortCouncil ? preciseFunding / charge
             : checked((long)Math.Round(funding / (decimal)charge, MidpointRounding.AwayFromZero));
         return new(full ? 0 : charge, full ? 0 : funding, award, award > 0 ? fundedWager : 0, null, 1, 0, 0)
@@ -70,8 +70,8 @@ public sealed record OlympusDivineState(int Charge, long FundedWagerPoints, int 
             state.God is not null && !IsGod(state.God) || state.Remaining > 0 && state.WagerPoints < 2 ||
             state.Remaining == 0 && state.WagerPoints != 0 || state.Played > 0 && state.God is null ||
             state.FundingRemainderPoints < 0 || state.FundingRemainderPoints >= ChargeTarget ||
-            state.FundingRemainderPoints != 0 && state.MathVersion != OlympusTumbleRules.CouncilEngineVersion ||
-            state.MathVersion is not null && state.MathVersion is not (OlympusTumbleRules.QualifiedEngineVersion or OlympusTumbleRules.CouncilEngineVersion) ||
+            state.FundingRemainderPoints != 0 && state.MathVersion is not (OlympusTumbleRules.CouncilEngineVersion or OlympusTumbleRules.PatronEngineVersion) ||
+            state.MathVersion is not null && state.MathVersion is not (OlympusTumbleRules.QualifiedEngineVersion or OlympusTumbleRules.CouncilEngineVersion or OlympusTumbleRules.PatronEngineVersion) ||
             state.MathVersion is null && state.Charge >= LegacyChargeTarget)
             throw new InvalidOperationException("Invalid Olympian Council state.");
         if (state.Remaining > 0) GodsOfOlympusEngine.ValidateWager(state.WagerPoints, isFreeSpin: true);
@@ -93,7 +93,7 @@ public sealed record OlympusCouncilRules(int ChargeTarget, int InitialSpins, int
     public static OlympusCouncilRules For(OlympusDivineState state) => ForEngineVersion(state.NextEngineVersion);
     public static OlympusCouncilRules ForEngineVersion(string engineVersion) => engineVersion switch
     {
-        OlympusTumbleRules.CouncilEngineVersion => Current,
+        OlympusTumbleRules.CouncilEngineVersion or OlympusTumbleRules.PatronEngineVersion => Current,
         OlympusTumbleRules.QualifiedEngineVersion => Current with { ChargeTarget = OlympusDivineState.V6ChargeTarget, InitialSpins = OlympusDivineState.LegacyInitialSpins },
         OlympusTumbleRules.DivineEngineVersion => Current with { ChargeTarget = OlympusDivineState.LegacyChargeTarget, InitialSpins = OlympusDivineState.LegacyInitialSpins },
         _ => throw new ArgumentException("Unknown Council model.", nameof(engineVersion))
@@ -110,7 +110,8 @@ public static class OlympusGodPowers
         .GroupBy(symbol => symbol).OrderByDescending(group => group.Count())
         .ThenBy(group => group.Key, StringComparer.Ordinal).FirstOrDefault()?.Key;
 
-    public static OlympusGodPower? Apply(string[][] reels, OlympusDivineContext context, Func<int, int> next)
+    public static OlympusGodPower? Apply(string[][] reels, OlympusDivineContext context, Func<int, int> next,
+        string engineVersion = OlympusTumbleRules.PatronEngineVersion)
     {
         if (!context.IsBonus || context.SpinsPlayed % OlympusDivineState.PowerInterval != 0) return null;
         if (!OlympusDivineState.IsGod(context.God)) throw new ArgumentException("Choose an Olympian patron.");
@@ -133,6 +134,11 @@ public static class OlympusGodPowers
                 { var index = next(choices.Count); Replace(choices[index], target); choices.RemoveAt(index); }
             }
         }
+        else if (context.God == "poseidon" && engineVersion != OlympusTumbleRules.PatronEngineVersion)
+        {
+            for (var i = 0; i < 2 && eligible.Count > 0; i++)
+            { var index = next(eligible.Count); Replace(eligible[index], "ACE"); eligible.RemoveAt(index); }
+        }
         else if (context.God == "poseidon")
         {
             var draw = next(TidalWildCounts[^1].CumulativeWeight);
@@ -146,7 +152,8 @@ public static class OlympusGodPowers
         else
         {
             foreach (var position in eligible.Where(p => reels[p.Reel][p.Row] is "2" or "3"))
-                Replace(position, ZeusUpgrades[next(ZeusUpgrades.Length)]);
+                Replace(position, engineVersion == OlympusTumbleRules.PatronEngineVersion
+                    ? ZeusUpgrades[next(ZeusUpgrades.Length)] : new[] { "8", "A", "J", "ACE" }[next(4)]);
         }
         return new(context.God!, changed, reels.Select(column => (IReadOnlyList<string>)column.ToArray()).ToArray());
     }

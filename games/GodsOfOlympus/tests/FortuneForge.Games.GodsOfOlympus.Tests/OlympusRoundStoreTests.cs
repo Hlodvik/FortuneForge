@@ -136,7 +136,7 @@ public sealed class OlympusRoundStoreTests
             var before = new ClassicSlotRoundState(0, 0, null, 0, 0, 0,
                 new Dictionary<string, long>(), new Dictionary<string, long>())
                 { NativeStateJson = OlympusDivineState.Serialize(new(0, 0, 8, 12, null, 1, 0, 0)
-                    { MathVersion = OlympusTumbleRules.CouncilEngineVersion }) };
+                    { MathVersion = OlympusTumbleRules.PatronEngineVersion }) };
             await Guard(database).CreateAsync(OlympusRoundStateCodec.Storage.Write(before));
             var request = new OlympusRoundRequest($"current-{god}-choice", 12, true, God: god);
             await Assert.ThrowsAsync<GameWalletUnavailableException>(() => Service(database, wallet, new SeededDraws())

@@ -1,0 +1,1688 @@
+{
+  "sourceRelease": "876d21f8-00cb-4077-88cd-ed08447395d0",
+  "sourceSha": "7890e0ca2e205e3256e531ee719b63b1a4ca5bfd",
+  "assemblySha256": "5871fc7b904b4ab2a4d42ff918a02e80a0967c93907b620dc8019f83d7c77d1d",
+  "scope": "Outcome and exact RNG draw domains/values captured from the deployed production assembly; deterministic automated replay only.",
+  "cases": [
+    {
+      "version": "olympus-divine-v5",
+      "god": null,
+      "played": 0,
+      "remaining": 0,
+      "multiplier": 1,
+      "previous": 0,
+      "seed": 1,
+      "sha256": "f8a771dc0de7597dfcdd54ae9fb5a7ae01a66826836824dee706add025dde2a3"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": null,
+      "played": 0,
+      "remaining": 0,
+      "multiplier": 1,
+      "previous": 0,
+      "seed": 73,
+      "sha256": "a5b702b0e072e6195a3e9833631a3f5e80fa6675d01ade4aca2b81e4554c1052"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": null,
+      "played": 0,
+      "remaining": 0,
+      "multiplier": 1,
+      "previous": 0,
+      "seed": 845,
+      "sha256": "6024d5e047db3c9fd71fe1e1cdaba94fca6ba3f6307ee21b26b395c609021f5c"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": null,
+      "played": 0,
+      "remaining": 0,
+      "multiplier": 1,
+      "previous": 0,
+      "seed": 9817,
+      "sha256": "4dacd6810c7713959ad7caacb4457b520290cccf41ebc10154dc8aeb23f11543"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": null,
+      "played": 0,
+      "remaining": 0,
+      "multiplier": 1,
+      "previous": 0,
+      "seed": 21001,
+      "sha256": "20cf1f47d99c7af417be48a02fb301a713c41cf8a707af723616d6a1f8f3d369"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": null,
+      "played": 0,
+      "remaining": 0,
+      "multiplier": 1,
+      "previous": 0,
+      "seed": 55321,
+      "sha256": "04e63575a1044a3376984afcba7831c6c4e3d2750ead1c8b6713760d2c0fffea"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": null,
+      "played": 0,
+      "remaining": 0,
+      "multiplier": 1,
+      "previous": 0,
+      "seed": 90111,
+      "sha256": "d5c3ede10586fba8a2ab086117e76140716508f26153fd8063ad65ebb35a839e"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": null,
+      "played": 0,
+      "remaining": 0,
+      "multiplier": 1,
+      "previous": 0,
+      "seed": 312117,
+      "sha256": "ac4325679df248b4565ba6954a5510e9f78b3faa2cf135b09e426930b6c9af69"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "zeus",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 1,
+      "sha256": "8f41ee771d62795b5b9de555118d35236fa7f8520b10c8f4c9560f9f25501a5c"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "zeus",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 73,
+      "sha256": "f8d5b97ee18a209896b82f14db540a1e2c96e20db6d3ef1be2721fea279c1a67"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "zeus",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 845,
+      "sha256": "5350e30d8ca77fd639741f7ed589694ba5aa7da57bd74f50aaab52d052f50703"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "zeus",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 9817,
+      "sha256": "440cca3305b23e9b2efc34f48890975d827d63f11f6810717a5a43a74538ed58"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "zeus",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 21001,
+      "sha256": "58635546647471cc2e4d4640186418e11a4d210e3724b2359e787c4ee82a43d5"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "zeus",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 55321,
+      "sha256": "8b33116a84fa4caf5d455aa0432b79f631a2428d7ba0f3f65e2d6e024f02e006"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "zeus",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 90111,
+      "sha256": "55dce232439bab2a10c52b1bb94811fb036bf511e20ad1cd2d48729064acbb24"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "zeus",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 312117,
+      "sha256": "fd70cf59f1bc94cda01d8d163ed25472962d70543c0cf4363f508c1a969bdea1"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "zeus",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 1,
+      "sha256": "ad1774d9230dbc19fc09691281cd92a04c63d2cefe048f2a009442e916693cdc"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "zeus",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 73,
+      "sha256": "701f2db7506bff5e8c632c791c61f1ba17532aab8b9cbefd73c2a07961d14e27"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "zeus",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 845,
+      "sha256": "15e6af2373bbd4c5a2a75c6a849b4b143151356dda90e2c99b3b1a5c1030161e"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "zeus",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 9817,
+      "sha256": "f03ea431bff6f3ac514ee176527e563a18e77d451b9eed404b315b45b92cbaa5"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "zeus",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 21001,
+      "sha256": "89dcbd44ab7e601c49541e6ceec0333003f4d5da76a6b7623f9ce8ed7fbd16a9"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "zeus",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 55321,
+      "sha256": "267ac0bd545131cc5ffd8a67190a60d2e4240a77bb5295c737d080987596de8c"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "zeus",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 90111,
+      "sha256": "54251f40120530f08b4d0646de92618b6b91559aa46fa262ec1f9da7082ae55c"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "zeus",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 312117,
+      "sha256": "22f25d431297e7c2e02e499fad1a040076dadb424b17a166ecebec963c32ea85"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "poseidon",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 1,
+      "sha256": "ce1f008b2c18f804ae3c630f8b024229aaf88c683fc71a05f1f7e4e2492e4075"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "poseidon",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 73,
+      "sha256": "16716d0062f0f26b81dc58995e64241fc692b3c4e8dc389c8f551599807582c0"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "poseidon",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 845,
+      "sha256": "2c56b88ac923750fd375b6758162fb50aee2021499b4450005a0cc684b8e2761"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "poseidon",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 9817,
+      "sha256": "2cb356369e7b9a6605757f626f31552bfe3b0f788531085e334914a29faaff7c"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "poseidon",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 21001,
+      "sha256": "1ecca717f14ee629b56a0651dad74f691c3cfc26c16a4890591f05f63588e312"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "poseidon",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 55321,
+      "sha256": "5a1c698c871a4dbcacadaa5c3ec11ff9285337dc77f28ef4433ce813eb2a7529"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "poseidon",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 90111,
+      "sha256": "28b3b6f7a36a4e380bbfed717cb47301d7c322726c5600672e32c332221b6afc"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "poseidon",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 312117,
+      "sha256": "0c9deac18b402e80d5f4c80d6d605b17f92c88954feb7b34b12f2ec24e506489"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "poseidon",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 1,
+      "sha256": "30c1b9a176b335c8a5da718de30f9184c9fb1502f83abd56429bbd312a7a684f"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "poseidon",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 73,
+      "sha256": "8d1846dedfb9588881f4a9f5a861535ae9b82829e85a941ef7e018c2282d3ce9"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "poseidon",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 845,
+      "sha256": "c490f4d316ef7d618b689bcc4f0499bc4e1ffd35120a0261070789728788a85b"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "poseidon",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 9817,
+      "sha256": "ef79dddd152cb9af4f8db2a465f13c6b00d573e5c83f0ba4cde3ab2166c76b50"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "poseidon",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 21001,
+      "sha256": "bd4faee9386a5da5096f9e8e4c475a9156464d4f93777b00cd422689c7a1f2bb"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "poseidon",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 55321,
+      "sha256": "9fcd397cfb503cc2a8091f2f664a479310001fd332cd68a7b5949e57da6ed3d7"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "poseidon",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 90111,
+      "sha256": "0a2bdefe9d8c88dd270a1c41ab0a1cf585d00c106a880664992661ca9c37e443"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "poseidon",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 312117,
+      "sha256": "b22daaf871c65d8052a7144177aeb28cc9da85a96c3ef1a98a66ff032f5aca92"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "hades",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 1,
+      "sha256": "0bfd80f15c607813665647ddc5c372358709debbaa0382d5ac70176db2489405"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "hades",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 73,
+      "sha256": "04b6289faff092891c08cbe2244171add71b00a7333326b5a9b5ecdb1a873460"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "hades",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 845,
+      "sha256": "c298af03b593d8cb0350fed9db68f4aaadde35338dd97c16e54387c010bb5952"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "hades",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 9817,
+      "sha256": "108b2ab9ad775c1187c6c8eeea5c0e4bd19ac24a224a9991f2e470012dee4363"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "hades",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 21001,
+      "sha256": "772897520e7313373b1a1d630ffedcabe20b01a2ab47f272ac6d05e4bc61fe8c"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "hades",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 55321,
+      "sha256": "e3c2882d8d61ad79300ba5337973d9aad66706c65b875a597a98ccea99cd6888"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "hades",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 90111,
+      "sha256": "6563990a02ac058b248a94b43f2197f34dbbec783e5c7f6eb9fa7f5560f075c9"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "hades",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 312117,
+      "sha256": "6a534974d9af87e45ac3c2b027b3eb096db4e6f55f35e938ac74958234cf9d6a"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "hades",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 1,
+      "sha256": "435aa622eaedfca6f8b0d4f0a11c0a6af31dd8cc8ac8c37732a0b291ef1f47a5"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "hades",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 73,
+      "sha256": "fc590fb5426e7fc11e91a51bfe7019ecb4fb7e3f9b0ed59411bcf95459392840"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "hades",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 845,
+      "sha256": "3a72b1bb07bd0df6cac112f4ba610446b065d1690adab9ed99bf39d81be4e065"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "hades",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 9817,
+      "sha256": "4d0179ef65d5fea4db87f8ba3079d864173b3fb75ad4774cbcada7f38ecee390"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "hades",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 21001,
+      "sha256": "56879b7c8fe11b1c0611b1127e4b031d40d20e2d88fbf699fcd02212596fdcd7"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "hades",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 55321,
+      "sha256": "380cb40369479426198dd0337f4a757508c71baea861f12d9d96f531b5243912"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "hades",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 90111,
+      "sha256": "b7b5a1b591d1416aa5591416a9b8eec64f337735c817cd5052706240bd7b7a2d"
+    },
+    {
+      "version": "olympus-divine-v5",
+      "god": "hades",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 312117,
+      "sha256": "24c29da8af3c8bdcf46af9c92ed0aa720997bc4c1f000f3fe67bb03ef2890a6d"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": null,
+      "played": 0,
+      "remaining": 0,
+      "multiplier": 1,
+      "previous": 0,
+      "seed": 1,
+      "sha256": "553b9eec62d67447724787ab3876b6a2b51e68a36d858d1d5b8c6b3e3e6f1e38"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": null,
+      "played": 0,
+      "remaining": 0,
+      "multiplier": 1,
+      "previous": 0,
+      "seed": 73,
+      "sha256": "3c4a06b684c6a87cd5224c92869a1e7bf71c9abc3aeaf72417423e3555b53124"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": null,
+      "played": 0,
+      "remaining": 0,
+      "multiplier": 1,
+      "previous": 0,
+      "seed": 845,
+      "sha256": "9a0b473a85222b8a97e61dbbb43609645d6505d06a878b349c20de475681a089"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": null,
+      "played": 0,
+      "remaining": 0,
+      "multiplier": 1,
+      "previous": 0,
+      "seed": 9817,
+      "sha256": "c2d35e661b356dca0617b70646073d1f76f0bc65b96e05f2424199d62e5fbf2e"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": null,
+      "played": 0,
+      "remaining": 0,
+      "multiplier": 1,
+      "previous": 0,
+      "seed": 21001,
+      "sha256": "0a6f954e643bfe84ce2f6857179c5d79f4ee731bd20c36ef752f606a27c14184"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": null,
+      "played": 0,
+      "remaining": 0,
+      "multiplier": 1,
+      "previous": 0,
+      "seed": 55321,
+      "sha256": "5dd6292dfd337d6739f640d053b2b528792164540724c21b39c1a72d061ccc27"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": null,
+      "played": 0,
+      "remaining": 0,
+      "multiplier": 1,
+      "previous": 0,
+      "seed": 90111,
+      "sha256": "b90c11c404cb505e3c04c1b3359b5a7dc099798e23dfa1fa8421d64ec00584b3"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": null,
+      "played": 0,
+      "remaining": 0,
+      "multiplier": 1,
+      "previous": 0,
+      "seed": 312117,
+      "sha256": "5c9a4b8ddcd5f4ea69b0e778cc0398c075d1a04dac2227a50693c7238695895d"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "zeus",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 1,
+      "sha256": "9a90ac39b4fac9a15a8a6cda61013dd8996489ce811e072de11e58053320bfe0"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "zeus",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 73,
+      "sha256": "2a851e6efb1c78c11f531b0a1fe835d5d8994ea62733c33a7147696e9718668e"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "zeus",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 845,
+      "sha256": "ae7661eda50f1a40ddd3b0d97a508e7f566ea24a99461c651db6a9530b1493f2"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "zeus",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 9817,
+      "sha256": "4ad35d241e8c72d305f2da17871d635ec03a64c0a44cc71242917af54e8266d9"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "zeus",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 21001,
+      "sha256": "3fa27286cb4db5238a50a72f36c6153c351cef74c3f8e092b77cf78d33d829e3"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "zeus",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 55321,
+      "sha256": "28a046225f45f33ff6ca82462919dab00c024717346b22ce49033de06cbbe43f"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "zeus",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 90111,
+      "sha256": "539b5c982e7c7a690ae6c0f98ee81d8c02c5c7417d3a34a1038a13496a0d868c"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "zeus",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 312117,
+      "sha256": "5ec71b1275f7bf75fc0f30694a6a47b10ba9996679d3dc43017d0032a4dbb3e0"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "zeus",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 1,
+      "sha256": "3d35cc4a3f7745d55bc75e0bdaa2695e6cc2b15fa3944748de339ad4731bb03f"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "zeus",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 73,
+      "sha256": "04a73088dd972d902437c1f0cfdbb2d930543ed6596f088fd689b732d15d7215"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "zeus",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 845,
+      "sha256": "132fc28c34110c5ee3770f494a982e4dd068f7c4a6ccf572eac87c3292e54921"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "zeus",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 9817,
+      "sha256": "7afcf557fab79d7b6aa729c982805159ad2e399d5bfc33142fc4c7b0f5b22473"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "zeus",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 21001,
+      "sha256": "735e85f4db0e5fae4be5e03906cd97d315e709c1402f8221bfdc6ba9dbef1c8f"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "zeus",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 55321,
+      "sha256": "df8e2580f019664a1fa135bf3274f905c910d31591917da0e88070c5fb310001"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "zeus",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 90111,
+      "sha256": "be04fc778fc3f7b24edfdf1f298af80ad5a8b19edda42f967797269131c6ee35"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "zeus",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 312117,
+      "sha256": "2d58ec707238979bd435dece1527192a66bdc25b262175f6d35b33a3d575a275"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "poseidon",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 1,
+      "sha256": "3d5482de069a91de8c0f348296f6b62ed42190937924ed495f12cd2a034c3324"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "poseidon",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 73,
+      "sha256": "3ae55b988830ebb869099b5c9ee63d10aa22e7ecb74c5c2879b9b5143f24e096"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "poseidon",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 845,
+      "sha256": "0ba1f77159d296973a9841faa894797f9c1122e73fd79e424468deddbf79b8ab"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "poseidon",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 9817,
+      "sha256": "f8d9c75efec6ad234fb411944a96f5472809e6393998d73c874410ee49778e98"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "poseidon",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 21001,
+      "sha256": "8f5c1fc596059a4d396a6983a46efa853013a7f758f0af58fd9da9346124c41c"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "poseidon",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 55321,
+      "sha256": "9cccd3013a620d3a16e347f948026944fbf537d3d1ff1b3d007d146427682b94"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "poseidon",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 90111,
+      "sha256": "79fe334afd58671c9600ac807b7d74a6605ce0d69d5ad08ec5352e9d69d4f55a"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "poseidon",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 312117,
+      "sha256": "5152b33b6969f96931f6ed38507da3b417c9de28d349238fdc6c334b7d31835e"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "poseidon",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 1,
+      "sha256": "1738e02f48acc1b88dad5ab0cf5eeb395ed5d516dd04a03f872d5eddfcacab92"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "poseidon",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 73,
+      "sha256": "7d5eb181bfd42bde44d35ad4b590e76da8a0ce70f9b1180198334bf8ebea05ad"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "poseidon",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 845,
+      "sha256": "6903d5e4aeaab0d6cb7bb97b9d8666317b411299b2d78d2ca4ff8e716e0057dc"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "poseidon",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 9817,
+      "sha256": "7d97fcbbf01906d1c5857fffefe584ce9feba382b341dfff792f262065e8996c"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "poseidon",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 21001,
+      "sha256": "0df83309b8c9653268bd953d164738d9cf394a852506b33d4f50a68ed96324b6"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "poseidon",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 55321,
+      "sha256": "b1bc4029202f6851ec86398b3032f6b433ef090fc740a2d2162cf336a338cd40"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "poseidon",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 90111,
+      "sha256": "0a6656b7019ee56b1d710b144baf0a07e69844327c5287e88c7381ab38f95fcd"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "poseidon",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 312117,
+      "sha256": "ffd325cc1dd4ea8ff693fa9f55da6a256fa496274d986fac25e7f307b60138f7"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "hades",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 1,
+      "sha256": "e1ea84c732d8f379ff3808b32a972b1c83beb719e17262976df3be18830c2337"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "hades",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 73,
+      "sha256": "ec19876fae895590c022e77c18d7d72184f559985166ff04b970d691fb68ea4c"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "hades",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 845,
+      "sha256": "9fa8979fa70e5bf32eae92888c103c39417741d8b528e1bad3c3618121af205b"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "hades",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 9817,
+      "sha256": "fbb6a3c80ff24ee41467fe60ec05f1a8b7a00ef36efd4c0a2a29269be11484d7"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "hades",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 21001,
+      "sha256": "f5cbd1f1c903b89586eefabebb897e3a1b51020f548698a647c7608baec133d4"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "hades",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 55321,
+      "sha256": "25849c2152ebe22630c14c0c093a171189158cf3424f4c4c11b3b09293acb948"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "hades",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 90111,
+      "sha256": "213c8475b180b9450fa93008d4bf2ffd91ce8b21d8dd64daa9034f1b51b0a2ce"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "hades",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 312117,
+      "sha256": "488635453853af6713d42409cefe0cb687e6aaf7b3246ee62bdf40e126b2ce49"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "hades",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 1,
+      "sha256": "3f4ffff42e149b281fb3e38e2b96d9d996a3cd8845060d42ade15e672585f81b"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "hades",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 73,
+      "sha256": "a0acce3ca0111fd2946f9a848ded25a3e13733a24c1be06a42704701d0b0cf18"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "hades",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 845,
+      "sha256": "89e7c1f253da00cb0754b4ec7e931da1a2a4f3a2955f6ff95dced8f07299ec1c"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "hades",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 9817,
+      "sha256": "6bd37f2a383de71e06fac4c578115ce5f1f906ccd03482a5da391f656d7dbd3d"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "hades",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 21001,
+      "sha256": "1be1807aee095f9fe6467de6cac9ea32c11fc56d37410a6d033d85db406845d8"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "hades",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 55321,
+      "sha256": "9623096fe7449ee8da7624cbc38d6479de377c1e37509e68c62aeae30132068d"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "hades",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 90111,
+      "sha256": "a9c9662272e0d4c92410946289990ff8b6b92705fbf6bf96536c26510cb779d7"
+    },
+    {
+      "version": "olympus-divine-v6",
+      "god": "hades",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 312117,
+      "sha256": "46324afbbe1f63f5ecfe17087400d0ac9ebfc67b42886617e5d734cb3324a390"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": null,
+      "played": 0,
+      "remaining": 0,
+      "multiplier": 1,
+      "previous": 0,
+      "seed": 1,
+      "sha256": "553b9eec62d67447724787ab3876b6a2b51e68a36d858d1d5b8c6b3e3e6f1e38"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": null,
+      "played": 0,
+      "remaining": 0,
+      "multiplier": 1,
+      "previous": 0,
+      "seed": 73,
+      "sha256": "3c4a06b684c6a87cd5224c92869a1e7bf71c9abc3aeaf72417423e3555b53124"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": null,
+      "played": 0,
+      "remaining": 0,
+      "multiplier": 1,
+      "previous": 0,
+      "seed": 845,
+      "sha256": "9a0b473a85222b8a97e61dbbb43609645d6505d06a878b349c20de475681a089"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": null,
+      "played": 0,
+      "remaining": 0,
+      "multiplier": 1,
+      "previous": 0,
+      "seed": 9817,
+      "sha256": "c2d35e661b356dca0617b70646073d1f76f0bc65b96e05f2424199d62e5fbf2e"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": null,
+      "played": 0,
+      "remaining": 0,
+      "multiplier": 1,
+      "previous": 0,
+      "seed": 21001,
+      "sha256": "0a6f954e643bfe84ce2f6857179c5d79f4ee731bd20c36ef752f606a27c14184"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": null,
+      "played": 0,
+      "remaining": 0,
+      "multiplier": 1,
+      "previous": 0,
+      "seed": 55321,
+      "sha256": "5dd6292dfd337d6739f640d053b2b528792164540724c21b39c1a72d061ccc27"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": null,
+      "played": 0,
+      "remaining": 0,
+      "multiplier": 1,
+      "previous": 0,
+      "seed": 90111,
+      "sha256": "b90c11c404cb505e3c04c1b3359b5a7dc099798e23dfa1fa8421d64ec00584b3"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": null,
+      "played": 0,
+      "remaining": 0,
+      "multiplier": 1,
+      "previous": 0,
+      "seed": 312117,
+      "sha256": "5c9a4b8ddcd5f4ea69b0e778cc0398c075d1a04dac2227a50693c7238695895d"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "zeus",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 1,
+      "sha256": "a070289da78b42da5fc8a815cb5801e16f57bac7040d871c4d84301d044adcce"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "zeus",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 73,
+      "sha256": "28cd76415525472263e51ca401bf27e3f14e508d517f6f596ec1618722cd04e2"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "zeus",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 845,
+      "sha256": "d24ae11b07b29419187bb544037b3aa5f6058c9eff7a3aca893dbc632123154d"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "zeus",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 9817,
+      "sha256": "e41f0ef4a7d0facbc3ae0b48903675a65e1cf5fb114db0ffd1711de7cba7215b"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "zeus",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 21001,
+      "sha256": "96ab27072581d29a70712d92b49b1d30f3d387b9496d98f6b7e32713a154ccba"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "zeus",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 55321,
+      "sha256": "7bd8506dc219f17f613d18f290241e25d37443b6f0aebffe3454c988b33cb881"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "zeus",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 90111,
+      "sha256": "e83d5b7b452e03afc0b348a1c2aee264b9112a7c558b0418f0c6ba2b199a4f9b"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "zeus",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 312117,
+      "sha256": "736824fcbd5b100a44269c0b715d339d04658c587da5c255dd4d6cdb61757fdd"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "zeus",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 1,
+      "sha256": "1966ff9b07ff2bbbdaffc808a5ea065a7ff0965aaddabc22bf782c8da9b165ee"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "zeus",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 73,
+      "sha256": "20c88d48dee7dc0882167f4b79bfcf1787e3019ff440765ed276eb70a806f247"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "zeus",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 845,
+      "sha256": "2d8a6e03eafea60e795812effd0350334a25881ba252568a9c31537f104b40e0"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "zeus",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 9817,
+      "sha256": "3a0457411b57228f6b90adbf0ef9c16895606107fedea280f6b78e27ef08cb2f"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "zeus",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 21001,
+      "sha256": "9f64ec5f42e50166f3a0cbf30492b109419978209e09da3ce48c80555b4faa88"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "zeus",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 55321,
+      "sha256": "33b1650c53c97bdf201955bf757c3c5fdcfd12ee301e611dfb982f585de1b200"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "zeus",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 90111,
+      "sha256": "33b2f2a20ec6afde7bffeb4eb11cc80c288e1b004dadab94266e5f937de45d4a"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "zeus",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 312117,
+      "sha256": "4679c8afd349b1edcd39310ecf35b388b9efdc7aec0239d2c6f784df065268d7"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "poseidon",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 1,
+      "sha256": "7cf9dbf229a894d7d31c61d2ac530cab281ad78f75a9626182226af35eb5c7b6"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "poseidon",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 73,
+      "sha256": "f7d69f20ba793f1eb5113c86e1db4ca1482ed4295438b79f0c9141de6a3185c7"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "poseidon",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 845,
+      "sha256": "e5051a2e1fa8367a4b64d909302c3df6bb11d3274b74bca765753d7202531abe"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "poseidon",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 9817,
+      "sha256": "741e5fc6ca008a556174ec10a8f1b25d2655ea96f2c15eece6f52b779ee94aac"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "poseidon",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 21001,
+      "sha256": "c7f977d572b934110f11bd2014a393709dc40755ea26a0a00a2afba92e8883f4"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "poseidon",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 55321,
+      "sha256": "c3cb5da9b550420eaf58e44919b0f68a6e3132e80ecdfb0b0220ab5594b9e17b"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "poseidon",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 90111,
+      "sha256": "611d1d93c63e766e18f9aaf76657ba92e01c3aa8df3566316da545b1897e6cdb"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "poseidon",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 312117,
+      "sha256": "52b1760bfcb1b469a7e0cab1d5c7b82b7ca60b6ec61026625f881c8415f422c3"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "poseidon",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 1,
+      "sha256": "dcba72a78fbbb8f52a5d76b4699d2066955509c458dda98d8d74b087ecb90b57"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "poseidon",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 73,
+      "sha256": "1ad842b5278e077f55889957968a08752415ce425e4075d92ef757940a8544cc"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "poseidon",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 845,
+      "sha256": "25921a6e1e77b236af107c6f252f61dedb51e7f98ef7711f9b044a50794edd2c"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "poseidon",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 9817,
+      "sha256": "076b1687159141855befdfe7f790bb8ae46280460a8a5b8c6a71e4e97ca4e619"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "poseidon",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 21001,
+      "sha256": "4a01870674a9918ec6429c5e50796b2630d150b9b8b07239e06badd00b5520b9"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "poseidon",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 55321,
+      "sha256": "3f78cd50cebcd14821a1a122f79d4b5a3e2fe911dda984578599cf9902ffbabd"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "poseidon",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 90111,
+      "sha256": "e5a3a47f65917bffd79134d1bbef115a0246a50d4a9dcb95e0b6382685042bea"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "poseidon",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 312117,
+      "sha256": "abe9128303a66f765feb41cc1a045dfa1c74bd7ded059f87068a5a5d78ec5841"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "hades",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 1,
+      "sha256": "77c8a28ee2cf67ef9a93f8e60d6fae78b8d2fe200e8ae0eed8a62b3cde00a1b2"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "hades",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 73,
+      "sha256": "8cfcb80ab77766c1742e2f39f6812d0fdb2c3def60451fdffa41d93fe06f37a8"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "hades",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 845,
+      "sha256": "eed4063ca6c1a407840c9dd1af6e59d42499ad8c5e701eefce47a438b0fa8a4e"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "hades",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 9817,
+      "sha256": "bbf2ae130d198c337ca03301980448cac76e96353b1a9e4ea8d1ba71138a5383"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "hades",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 21001,
+      "sha256": "95673e0c19cd385d9a2aa0b65de32cc199a648da7f040e0f65de855dab5ccc87"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "hades",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 55321,
+      "sha256": "96707e84d6c360643fdf3c428cd3fece6828924d4f38e906fff2c4add9a6294f"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "hades",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 90111,
+      "sha256": "01de9bec9cc18ed6a57563c4799f46ffb440f78e7f40e35180e3a81d497597d0"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "hades",
+      "played": 0,
+      "remaining": 8,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 312117,
+      "sha256": "8f2f9a365a12789beab938b8dabbff1f1a970ac4299a0571b0c641f273ea1ddc"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "hades",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 1,
+      "sha256": "56ebd2a7662f89b7c735c8ed21c138b1f57ab25fcb332cca95cb5ee1c059e826"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "hades",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 73,
+      "sha256": "f5be0339f9d3bfff1be6477227e8f72d0c5b0c2d5a4ef44f58c803f44e480666"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "hades",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 845,
+      "sha256": "b15e47cec2fd483aed3c4b1454f613921393d8a6fdb91e6022ce9297b2b6fee7"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "hades",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 9817,
+      "sha256": "6384cce176312b574afd34bcf26d146ecb6629340bb6eab4d6be0c3a4df78842"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "hades",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 21001,
+      "sha256": "3e2433c9e30423ccdac71680d8ffc3899aa6dd63742c9eb36d9284644faed828"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "hades",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 55321,
+      "sha256": "a8a1ffdba7a7905d16924f89698eb227bf2269c3ae560efd504f909e6e2dcbe8"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "hades",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 90111,
+      "sha256": "74f6f55a3458e0f9536522addcb88760b1c8c0fca1971ff53ab38c7dd6d77cec"
+    },
+    {
+      "version": "olympus-divine-v7",
+      "god": "hades",
+      "played": 5,
+      "remaining": 1,
+      "multiplier": 3,
+      "previous": 12,
+      "seed": 312117,
+      "sha256": "54aca489e5b47b6d0eff3a4683cffc4d0016df02532dbc5fca09a8739bf534e2"
+    }
+  ]
+}

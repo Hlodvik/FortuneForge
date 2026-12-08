@@ -28,6 +28,7 @@ public static class OlympusTumbleRules
     public const string DivineEngineVersion = "olympus-divine-v5";
     public const string QualifiedEngineVersion = "olympus-divine-v6";
     public const string CouncilEngineVersion = "olympus-divine-v7";
+    public const string PatronEngineVersion = "olympus-divine-v8";
     private const int ReelCount = 6;
     private const int RowCount = 5;
     private const int MinimumMatchCount = 8;
@@ -65,11 +66,11 @@ public static class OlympusTumbleRules
         ["3","4","5","6","7","8","A","J","2","3","4","5","6","7","2","3"];
 
     public static bool SupportsEngineVersion(string? value) =>
-        value is LegacyEngineVersion or EngineVersionV2 or EngineVersionV3 or EngineVersion or DivineEngineVersion or QualifiedEngineVersion or CouncilEngineVersion;
+        value is LegacyEngineVersion or EngineVersionV2 or EngineVersionV3 or EngineVersion or DivineEngineVersion or QualifiedEngineVersion or CouncilEngineVersion or PatronEngineVersion;
 
     public static bool SupportsPaidEngineVersion(string? value) =>
-        value is EngineVersionV2 or EngineVersionV3 or EngineVersion or DivineEngineVersion or QualifiedEngineVersion or CouncilEngineVersion;
-    public static bool SupportsDivineEngineVersion(string? value) => value is DivineEngineVersion or QualifiedEngineVersion or CouncilEngineVersion;
+        value is EngineVersionV2 or EngineVersionV3 or EngineVersion or DivineEngineVersion or QualifiedEngineVersion or CouncilEngineVersion or PatronEngineVersion;
+    public static bool SupportsDivineEngineVersion(string? value) => value is DivineEngineVersion or QualifiedEngineVersion or CouncilEngineVersion or PatronEngineVersion;
 
     public static OlympusTumbleOutcome Resolve(string engineVersion, long wagerPoints,
         bool showcase, Func<int, int> nextIndex, OlympusDivineContext? divine = null)
@@ -77,7 +78,7 @@ public static class OlympusTumbleRules
 
     internal static OlympusTumbleOutcome ResolveQualified(long wagerPoints, Func<int, int> nextIndex,
         OlympusDivineContext divine, OlympusQualifiedMath model) =>
-        ResolveCore(CouncilEngineVersion, wagerPoints, false, nextIndex, divine, model);
+        ResolveCore(PatronEngineVersion, wagerPoints, false, nextIndex, divine, model);
 
     private static OlympusTumbleOutcome ResolveCore(string engineVersion, long wagerPoints,
         bool showcase, Func<int, int> nextIndex, OlympusDivineContext? divine, OlympusQualifiedMath? model)
@@ -89,11 +90,11 @@ public static class OlympusTumbleRules
             LegacyEngineVersion => (LegacySymbols, 3),
             EngineVersionV2 => (V2Symbols, 4),
             EngineVersionV3 or EngineVersion or DivineEngineVersion => (Symbols, 4),
-            QualifiedEngineVersion or CouncilEngineVersion => (OlympusQualifiedMath.Paytable, 4),
+            QualifiedEngineVersion or CouncilEngineVersion or PatronEngineVersion => (OlympusQualifiedMath.Paytable, 4),
             _ => throw new ArgumentException("Unknown Olympus tumble rules.", nameof(engineVersion))
         };
         var isDivine = SupportsDivineEngineVersion(engineVersion);
-        var qualified = engineVersion is QualifiedEngineVersion or CouncilEngineVersion;
+        var qualified = engineVersion is QualifiedEngineVersion or CouncilEngineVersion or PatronEngineVersion;
         if (isDivine && (showcase || divine is null)) throw new ArgumentException("Divine rounds require authoritative context.");
         if (!isDivine && divine is not null) throw new ArgumentException("Historical rounds cannot use new powers.");
         if (qualified) model ??= OlympusQualifiedMath.For(divine!.IsBonus ? divine.God : null, engineVersion);
@@ -121,9 +122,9 @@ public static class OlympusTumbleRules
             multiplierSum = 2;
         }
         var reels = initial.Select(column => column.ToArray()).ToArray();
-        var hadesBoostTarget = engineVersion == CouncilEngineVersion && divine is { IsBonus: true, God: "hades" }
+        var hadesBoostTarget = engineVersion == PatronEngineVersion && divine is { IsBonus: true, God: "hades" }
             ? OlympusGodPowers.HadesTarget(initial.SelectMany(reel => reel)) : null;
-        var power = isDivine ? OlympusGodPowers.Apply(reels, divine!, nextIndex) : null;
+        var power = isDivine ? OlympusGodPowers.Apply(reels, divine!, nextIndex, engineVersion) : null;
         var steps = new List<OlympusTumbleStep>();
         var total = 0L;
         var clearGridPoints = 0L;

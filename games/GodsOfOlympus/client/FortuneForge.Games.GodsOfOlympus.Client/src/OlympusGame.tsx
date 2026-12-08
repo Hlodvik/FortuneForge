@@ -288,7 +288,7 @@ export function OlympusGame(props: OlympusGameProps) {
         onChoose={god => {setSelectedGod(god); setCouncilOpen(false); playCue('button-click')}} />}
     </OlympusCouncilDialog>
     <WinHelpDialog isOpen={help} theme="gods-of-olympus" title="The Olympian Guide" eyebrow="Gods of Olympus" closeButtonRef={helpClose} onClose={() => setHelp(false)}>
-      <OlympusGuide rules={state?.councilRules} />
+      <OlympusGuide rules={state?.councilRules} state={state?.divine} />
     </WinHelpDialog>
     <OlympusAudioSettings open={settings} onClose={() => setSettings(false)} volume={audio.preferences.volume}
       musicMuted={audio.musicMuted} muted={audio.preferences.mode === 'muted'} onToggleMusic={audio.toggleMusicMuted}

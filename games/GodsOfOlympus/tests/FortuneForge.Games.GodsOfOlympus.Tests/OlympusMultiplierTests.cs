@@ -35,8 +35,8 @@ public sealed class OlympusMultiplierTests
         Assert.Equal(7, outcome.Multiplier);
         Assert.Equal(84, outcome.TotalPoints);
         var saved = new OlympusDivineState(0, 0, 7, 12, "poseidon", 5, 1, 0)
-            { MathVersion = OlympusTumbleRules.CouncilEngineVersion };
-        var next = OlympusDivineState.Advance(saved, 12, outcome, OlympusTumbleRules.CouncilEngineVersion);
+            { MathVersion = OlympusTumbleRules.PatronEngineVersion };
+        var next = OlympusDivineState.Advance(saved, 12, outcome, OlympusTumbleRules.PatronEngineVersion);
         Assert.Equal(7, next.Multiplier);
         Assert.Equal(84, next.AwardedPoints);
         Assert.Equal(6, next.Remaining);
@@ -50,7 +50,7 @@ public sealed class OlympusMultiplierTests
         var model = OlympusQualifiedMath.For(bonus ? "poseidon" : null);
         var indices = initial.Concat(ordinary).Distinct().ToDictionary(symbol => symbol, symbol => OlympusTestDraws.ForSymbol(model, symbol));
         var offset = 0;
-        return OlympusTumbleRules.Resolve(OlympusTumbleRules.CouncilEngineVersion, wager, false, _ =>
+        return OlympusTumbleRules.Resolve(OlympusTumbleRules.PatronEngineVersion, wager, false, _ =>
         {
             var index = offset++;
             return indices[index < 30 ? initial[index] : ordinary[(index - 30) % ordinary.Length]];

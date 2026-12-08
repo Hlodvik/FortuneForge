@@ -228,10 +228,9 @@ try {
   // Declaring this fixture's empty favicon avoids Chrome's unrelated automatic
   // /favicon.ico lookup before the game package is mounted.
   await page.route('**/healthz', route => route.fulfill({ status: 200, contentType: 'text/html',
-    body: '<!doctype html><html><head><link rel="icon" href="data:,"></head><body><main id="game"></main></body></html>' }));
+    body: `<!doctype html><html><head><link rel="icon" href="data:,">${css.map(name => `<link rel="stylesheet" href="/assets/${name}">`).join('')}</head><body><main id="game"></main></body></html>` }));
   await page.goto(`${host.origin}/healthz`);
-  await page.evaluate(async styles => {
-    document.documentElement.innerHTML = `<head><link rel="icon" href="data:,">${styles.map(url => `<link rel="stylesheet" href="${url}">`).join('')}</head><body><main id="game"></main></body>`;
+  await page.evaluate(async () => {
     const response = await fetch('/local/session');
     const { csrfToken } = await response.json();
     const transport = (url, options = {}) => fetch(url, { ...options, credentials: 'same-origin',
@@ -244,7 +243,7 @@ try {
       onPresentation(name, detail) { window.presentationEvents.push({ name, detail, now: performance.now(),
         mode: window.presentationGame?.state.turbo ? 'fast' : 'normal' }); } });
     addEventListener('pagehide', () => window.presentationGame.destroy(), { once: true });
-  }, css.map(name => `/assets/${name}`));
+  });
   const startup = await snapshot();
   dimmerReview(startup.openingDimmer, page.viewportSize());
   report.startupDimmer = { before: startup.openingDimmer };

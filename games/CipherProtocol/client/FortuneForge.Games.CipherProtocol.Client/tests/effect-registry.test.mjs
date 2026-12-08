@@ -7,6 +7,14 @@ import { createServer } from 'vite'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { atlasPlaybackTracks, atlasPlaybackDurationMs, layeredPlaybackDurationMs, sampleAtlasFrame, validateFrameAtlas } from '../dist/types/effects/framePlayback.js'
+import { buildCabinetGeometry } from '../dist/types/effects/cabinetGeometry.js'
+
+// Test-only measured layout, deliberately rectangular and offset from the viewport origin.
+const geometry = buildCabinetGeometry({ x: 123, y: 217, width: 720, height: 560 },
+  Array.from({ length: 20 }, (_, index) => {
+    const reel = Math.floor(index / 4), row = index % 4
+    return { position: { reel, row }, box: { x: 123 + 30 + reel * 130, y: 217 + 154 + row * 90, width: 130, height: 90 } }
+  }), Array.from({ length: 5 }, (_, reel) => ({ x: 123 + 45 + reel * 125, y: 217 + 18, width: 110, height: 86 })))
 
 test('the actual production registry matches its PNG geometry and every authored track stays in populated cells', async () => {
   const server = await createServer({ configFile: false, root: fileURLToPath(new URL('..', import.meta.url)), server: { middlewareMode: true }, appType: 'custom' })
@@ -54,11 +62,12 @@ test('the actual Decoy renderer follows both explicit merge origins and never gu
     const event = { sequence: 1, type: 'wilds-copied', beforeBoard: board, afterBoard: board, positions: [{ reel: 2, row: 2 }], copyEdges: [
       { from: { reel: 1, row: 2 }, to: { reel: 2, row: 2 } }, { from: { reel: 3, row: 2 }, to: { reel: 2, row: 2 } },
     ] }
-    const render = () => renderToStaticMarkup(createElement(CipherEventEffects, { c: { frame: { event, committed: false }, reducedMotion: false } }))
+    const render = () => renderToStaticMarkup(createElement(CipherEventEffects, { c: { frame: { event, committed: false }, reducedMotion: false }, geometry }))
     const merged = render()
     assert.equal((merged.match(/cp-decoy-glyph/g) ?? []).length, 2)
-    assert.match(merged, /M 158 353 L 250 353/)
-    assert.match(merged, /M 342 353 L 250 353/)
+    assert.match(merged, /M 225 379 L 355 379/)
+    assert.match(merged, /M 485 379 L 355 379/)
+    assert.equal((merged.match(/wild-masked-v2\.png/g) ?? []).length, 2, 'both moving copies use the replacement Wild artwork')
     event.copyEdges = []
     const older = render()
     assert.doesNotMatch(older, /cp-decoy-glyph|animateMotion/)
@@ -93,7 +102,7 @@ test('all ten normal and Elite gadget presentations render only the server-speci
       ['DECOY', 'wilds-copied', 'decoy-copy', elite ? 6 : 3],
     ]) {
       const event = { sequence: 1, type, gadget, elite, reel: 1, beforeBoard: board, afterBoard: board, positions: Array.from({ length: targets }, (_, i) => ({ reel: Math.floor(i / 4), row: i % 4 })), copyEdges: [] }
-      const render = () => renderToStaticMarkup(createElement(CipherEventEffects, { c: { frame: { event, committed: false }, reducedMotion: false } }))
+      const render = () => renderToStaticMarkup(createElement(CipherEventEffects, { c: { frame: { event, committed: false }, reducedMotion: false }, geometry }))
       const html = render(), expected = gadget === 'EMP' ? elite ? 2 : 1 : targets
       assert.equal((html.match(new RegExp(`data-effect="${raster}"`, 'g')) ?? []).length, expected, `${gadget}/${elite}`)
       event.positions = []

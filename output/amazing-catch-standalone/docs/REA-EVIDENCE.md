@@ -27,8 +27,8 @@ retained body is **2,761,976 bytes**, SHA-256
 REA exported those already captured bytes for static inspection; the export
 did not fetch or execute the game again.
 
-REA's source analysis selected the game script and left nine other inventoried
-files outside analysis scope. Structure-only analysis was requested, so it did
+REA's source analysis selected the game script and its captured `commons.js`,
+and left nine other inventoried files outside analysis scope. Structure-only analysis was requested, so it did
 not produce semantic IR or semantic traces. The selected script also exceeded
 the member-mutation analysis limit of **524,288 alias states**. Graph coverage
 is partial; dynamic relationships and unselected code remain unresolved. Static
@@ -81,6 +81,28 @@ The source inventory and its capture links are saved separately as
 `assets-native-v2/inventory.json` in the local investigation directory. These
 counts describe recovered source resources, independently of the published
 runtime bank below.
+
+## Used presentation paths checked separately
+
+A follow-up static audit checked original caller paths, rather than treating a
+loaded media ID as an implemented effect. The following original uses were
+confirmed in the retained game script identified above. Offsets are zero-based
+UTF-16 character positions in that script, not byte offsets or playback times.
+
+| Native family | Original use | Source positions |
+| --- | --- | --- |
+| `reelExcitementFront`, `reelExcitementBack` | Front/back anticipation layers | `1569558`, `2357156`, `2573600` |
+| `winSymbolFrame` | Initial, micro and cycling winning-cell outlines | `2267314`, `2597158` |
+| `fireworks` | Forty-frame, 8×5 texture; meter-unlock and spin-counter-reset bursts | `1439873`, `1655428`, `2379614`, `2532254`, `2574602` |
+| `godRay` | Free-spin total presentation | `2501127`, `2536016`, `2539504` |
+| `wheelAdWin` | Native wheel-activation title before transition to the wheel | `2556300`–`2558200` |
+| `uiSpinButtonTracer` | Spin-control tracer configuration | `2019966` |
+
+The fireworks factory defaults to 33 ms per frame (about 1,320 ms for all forty
+frames); its unlock cluster uses ten bursts with up to 500 ms of authored delay.
+The original win-frame cycle has an 800 ms delay. These are inert source facts,
+not measurements of the remote game. Implementation and browser verification
+are reported separately in [VERIFICATION.md](VERIFICATION.md).
 
 ## Published media and verification scope
 

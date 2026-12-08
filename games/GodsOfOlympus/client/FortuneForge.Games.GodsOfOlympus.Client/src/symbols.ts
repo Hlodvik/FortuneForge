@@ -7,17 +7,17 @@ import drachmaToken from './assets/art/optimized/drachma-token.png'
 import hermesWingMedallion from './assets/art/optimized/hermes-wing-medallion.png'
 import lightningVolley from './assets/art/optimized/lightning-volley.png'
 import scatterEagle from './assets/art/optimized/olympian-scatter-eagle-v1.webp'
-import amethyst from './assets/art/optimized/olympian-amethyst.png'
-import citrine from './assets/art/optimized/olympian-citrine.png'
-import emerald from './assets/art/optimized/olympian-emerald.png'
-import ruby from './assets/art/optimized/olympian-ruby.png'
-import sapphire from './assets/art/optimized/olympian-sapphire.png'
+import amethyst from './assets/art/symbols/amethyst-trillion-v1.png'
+import crystal from './assets/art/symbols/crystal-round-v1.png'
+import emerald from './assets/art/symbols/emerald-pear-v1.png'
+import ruby from './assets/art/symbols/ruby-diamond-v3.png'
+import sapphire from './assets/art/symbols/sapphire-classic-v1.png'
 import poseidonWaveMedallion from './assets/art/optimized/poseidon-wave-medallion.png'
 import thunderboltShield from './assets/art/optimized/thunderbolt-shield.png'
 import zeusGauntlet from './assets/art/optimized/zeus-gauntlet.png'
-import chalice from './assets/art/reference/chalice.png'
-import ring from './assets/art/reference/ring.png'
-import hourglass from './assets/art/reference/hourglass.png'
+import drachmaHoard from './assets/art/symbols/drachma-hoard-v3.png'
+import ring from './assets/art/symbols/greek-signet-v1.png'
+import hermesSandals from './assets/art/symbols/hermes-sandals-v1.png'
 import crown from './assets/art/reference/crown.png'
 import multiplierGreen from './assets/art/reference/multiplier-green.png'
 import multiplierBlue from './assets/art/reference/multiplier-blue.png'
@@ -28,14 +28,14 @@ import { createThemedSymbolSet } from '@fortuneforge/slot-game-runtime/symbols'
 import { GODS_TUMBLE_MULTIPLIERS } from './tumble'
 
 const baseSymbols = createThemedSymbolSet({
-  id: 'gods-of-olympus-symbols-v2',
+  id: 'gods-of-olympus-symbols-v3',
   serverSymbolSetId: CLASSIC_SLOT_SYMBOL_SET_ID,
   symbols: {
-    '2': { label: 'Golden Olympian chalice', image: chalice },
+    '2': { label: 'Greek gold hoard', image: drachmaHoard },
     '3': { label: 'Olympian emerald', image: emerald },
-    '4': { label: 'Ruby Olympian ring', image: ring },
+    '4': { label: 'Greek owl signet ring', image: ring },
     '5': { label: 'Olympian ruby', image: ruby },
-    '6': { label: 'Olympian hourglass', image: hourglass },
+    '6': { label: 'Hermes winged sandals', image: hermesSandals },
     '7': { label: 'Golden Olympian crown', image: crown },
     ACE: { label: 'Olympian wild orb', image: wildOrb },
     FREE: { label: 'Golden eagle scatter', image: scatterEagle },
@@ -51,7 +51,7 @@ const baseSymbols = createThemedSymbolSet({
   additionalSymbols: {
     '8': { label: 'Olympian sapphire', image: sapphire },
     A: { label: 'Olympian amethyst', image: amethyst },
-    J: { label: 'Olympian citrine', image: citrine },
+    J: { label: 'White Olympian crystal', image: crystal },
   },
   valueToken: { label: 'drachma', image: drachmaToken },
   energyEarnLabel: '+1 divine favor',

@@ -1,5 +1,19 @@
 export const CELL_WIDTH = 272;
 export const CELL_HEIGHT = 334;
+export const ANTICIPATION = Object.freeze({ symbols: 26, accelerationMs: 500, decelerationMs: 2000,
+  finalSpeed: 3, amplitude: .2, damping: .8 });
+
+export function anticipationDistance(elapsedMs, initialSpeed = 16) {
+  const acceleration = ANTICIPATION.accelerationMs / 1000;
+  const deceleration = ANTICIPATION.decelerationMs / 1000;
+  const time = Math.max(0, Math.min(acceleration + deceleration, elapsedMs / 1000));
+  const peak = (2 * ANTICIPATION.symbols - ANTICIPATION.finalSpeed * deceleration
+    - initialSpeed * acceleration) / (acceleration + deceleration);
+  const first = initialSpeed * Math.min(time, acceleration)
+    + (peak - initialSpeed) * Math.min(time, acceleration) ** 2 / (2 * acceleration);
+  const after = Math.max(0, time - acceleration);
+  return (first + peak * after + (ANTICIPATION.finalSpeed - peak) * after ** 2 / (2 * deceleration)) * CELL_HEIGHT;
+}
 
 export function projection(width, height) {
   const portrait = width < height;
@@ -49,6 +63,24 @@ export function bounceDuration(profile) {
 
 export function positionOf(column, row) {
   return { x: (column - 2) * CELL_WIDTH, y: (row - 1) * CELL_HEIGHT };
+}
+
+export function cashLabelCents(cashUnits, wagerCents) {
+  const cents = cashUnits * wagerCents / 2;
+  if (!Number.isSafeInteger(cashUnits) || cashUnits < 0 || !Number.isSafeInteger(wagerCents)
+    || wagerCents < 0 || !Number.isSafeInteger(cents)) throw new Error('Invalid cash label denomination.');
+  return cents;
+}
+
+// Clockwise wedge centers in the recovered native jackpot_wheel.png, starting
+// at the fixed top pointer. This describes its pixels, not prize probability.
+export const WHEEL_ART_ORDER = Object.freeze(['SUPER', 'BIG', 'MAJOR', 'BIG', 'MEGA', 'BIG',
+  'MAJOR', 'BIG', 'MEGA', 'MAJOR', 'BIG', 'MAJOR']);
+
+export function wheelStopAngle(prize) {
+  const index = WHEEL_ART_ORDER.indexOf(prize);
+  if (index < 0) throw new Error('Unknown native wheel prize.');
+  return -Math.PI * (12 + index / 6);
 }
 
 export const easeOut = t => 1 - (1 - t) ** 3;

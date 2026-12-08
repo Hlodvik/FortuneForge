@@ -97,6 +97,7 @@ public static class OlympusTumbleRules
         if (isDivine && (showcase || divine is null)) throw new ArgumentException("Divine rounds require authoritative context.");
         if (!isDivine && divine is not null) throw new ArgumentException("Historical rounds cannot use new powers.");
         if (qualified) model ??= OlympusQualifiedMath.For(divine!.IsBonus ? divine.God : null, engineVersion);
+        if (qualified) rules = model!.Awards;
         var hasMultipliers = engineVersion == EngineVersion || isDivine;
         var pool = isDivine ? DivinePool : hasMultipliers ? MultiplierPool :
             rules.SelectMany(value => Enumerable.Repeat(value.Symbol, value.Weight)).ToArray();
@@ -120,6 +121,8 @@ public static class OlympusTumbleRules
             multiplierSum = 2;
         }
         var reels = initial.Select(column => column.ToArray()).ToArray();
+        var hadesBoostTarget = engineVersion == CouncilEngineVersion && divine is { IsBonus: true, God: "hades" }
+            ? OlympusGodPowers.HadesTarget(initial.SelectMany(reel => reel)) : null;
         var power = isDivine ? OlympusGodPowers.Apply(reels, divine!, nextIndex) : null;
         var steps = new List<OlympusTumbleStep>();
         var total = 0L;
@@ -130,7 +133,8 @@ public static class OlympusTumbleRules
             var wilds = isDivine ? counts.GetValueOrDefault("ACE") : 0;
             var wildTarget = wilds == 0 ? null : rules.OrderByDescending(rule => counts.GetValueOrDefault(rule.Symbol))
                 .ThenByDescending(rule => rule.Multiplier).First().Symbol;
-            var winners = rules.Select(rule => (rule.Symbol, Multiplier: isDivine && !qualified ? rule.Multiplier * .55m : rule.Multiplier,
+            var winners = rules.Select(rule => (rule.Symbol, Multiplier: rule.Multiplier *
+                    (rule.Symbol == hadesBoostTarget ? OlympusQualifiedMath.HadesCommonSymbolBoost : isDivine && !qualified ? .55m : 1m),
                     Count: counts.GetValueOrDefault(rule.Symbol) + (rule.Symbol == wildTarget ? wilds : 0)))
                 .Where(rule => rule.Count >= MinimumMatchCount).ToArray();
             if (winners.Length == 0) break;

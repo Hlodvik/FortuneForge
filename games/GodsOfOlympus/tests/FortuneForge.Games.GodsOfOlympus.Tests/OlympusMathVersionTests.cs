@@ -116,13 +116,28 @@ public sealed class OlympusMathVersionTests
     [InlineData("zeus", OlympusTumbleRules.QualifiedEngineVersion)]
     [InlineData("poseidon", OlympusTumbleRules.QualifiedEngineVersion)]
     [InlineData("hades", OlympusTumbleRules.QualifiedEngineVersion)]
-    [InlineData("zeus", OlympusTumbleRules.CouncilEngineVersion)]
-    [InlineData("poseidon", OlympusTumbleRules.CouncilEngineVersion)]
-    [InlineData("hades", OlympusTumbleRules.CouncilEngineVersion)]
     public void ReturnScalesExactlyAcrossMinimumMaximumAndOddFundedWagers(string god, string version)
     {
         var baseline = Cycles(2, god, version);
         foreach (var wager in new long[] { 3, 12, 100, 101, 2000 }) Assert.Equal(baseline, Cycles(wager, god, version));
+    }
+
+    [Theory]
+    [InlineData("zeus")]
+    [InlineData("poseidon")]
+    public void HalfPointBaseAwardsScaleExactlyAcrossEvenPaidStakes(string god)
+    {
+        var baseline = Cycles(2, god, OlympusTumbleRules.CouncilEngineVersion);
+        foreach (var wager in new long[] { 4, 12, 100, 2000 })
+            Assert.Equal(baseline, Cycles(wager, god, OlympusTumbleRules.CouncilEngineVersion));
+    }
+
+    [Fact]
+    public void HadesBoostScalesExactlyWhenItsQuarterPointAwardsAreWholePoints()
+    {
+        var baseline = Cycles(4, "hades", OlympusTumbleRules.CouncilEngineVersion);
+        foreach (var wager in new long[] { 8, 12, 100, 2000 })
+            Assert.Equal(baseline, Cycles(wager, "hades", OlympusTumbleRules.CouncilEngineVersion));
     }
 
     [Fact]

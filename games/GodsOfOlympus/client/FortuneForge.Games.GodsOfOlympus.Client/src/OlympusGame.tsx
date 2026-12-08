@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { AudioSettingsDialog, SlotMachine, WinHelpDialog, usePrefersReducedMotion, useSlotAudio, type GridPosition } from '@fortuneforge/slot-client-core'
+import { SlotMachine, WinHelpDialog, usePrefersReducedMotion, type GridPosition } from '@fortuneforge/slot-client-core'
 import { createOlympusApi, type OlympusFetch, type OlympusResult, type OlympusState } from './api'
 import { GODS_OF_OLYMPUS_EXPERIENCE_SET as experience } from './manifest'
 import { GODS_TUMBLE_INITIAL_REELS, GODS_TUMBLE_MULTIPLIERS } from './tumble'
 import { GodsTumbleAwardBadge } from './GodsTumbleAwardBadge'
 import { OlympusCouncil, OlympusCouncilDialog, OlympusProgressSeal, OlympusGuide } from './OlympusCouncil'
 import { OlympusControls } from './OlympusControls'
+import { OlympusAudioSettings } from './OlympusAudioSettings'
+import { useOlympusAudio } from './useOlympusAudio'
 import { OlympusReel } from './OlympusReel'
 import { OlympusOrbIndicator } from './OlympusOrbIndicator'
 import { OlympusPowerEffect, OLYMPUS_POWER_TIMING } from './OlympusPowerEffect'
 import { OLYMPUS_REEL_MOTION, olympusLandingDuration } from './olympusReelMotion'
 import { useOlympusLayout } from './useOlympusLayout'
+import { olympusBackdrop } from './olympusBackdrops'
 import { OlympusCelebrationDialog, OlympusCountUp, OlympusMultiplierCollection, formatOlympusCents, OLYMPUS_WIN_TIMING, olympusWinCelebration,
   type OlympusCelebration, type OlympusCollectedCoin } from './OlympusWinPresentation'
 import type { OlympusGod } from './divine'
@@ -33,7 +36,7 @@ const initial = () => GODS_TUMBLE_INITIAL_REELS.map(column => [...column])
 export function OlympusGame(props: OlympusGameProps) {
   const { account, authenticatedFetch } = props
   const api = useMemo(() => account && authenticatedFetch ? createOlympusApi(authenticatedFetch, account.userId) : null, [account?.userId, authenticatedFetch])
-  const audio = useSlotAudio(experience.sounds)
+  const audio = useOlympusAudio()
   const reduced = usePrefersReducedMotion()
   const [state, setState] = useState<OlympusState | null>(null)
   const [result, setResult] = useState<OlympusResult | null>(null)
@@ -85,12 +88,12 @@ export function OlympusGame(props: OlympusGameProps) {
     setEffect(null); setShownMultiplier(next.olympusTumble?.multiplier ?? 1)
     setPhase('idle'); setTumblePoints(next.payout.totalPoints); setCollectedCoins([])
     if (next.divine && next.freeSpinsAwarded > 0) {
-      playCue(next.isFreeSpin ? 'bonus-retrigger' : 'bonus-entry')
+      stopResultCues()
       setAuto(false); setCelebration({ title: 'CONGRATULATIONS!',
         spins: next.freeSpinsAwarded,
         text: 'YOU HAVE WON', detail: next.isFreeSpin ? 'YOUR MULTIPLIER STAYS WITH YOU' : undefined })
     } else if (next.olympusTumble?.divine?.context.isBonus && !next.divine?.remaining) {
-      setAuto(false); playCue('bonus-complete'); setCelebration({title: 'CONGRATULATIONS!', text: 'YOU HAVE WON',
+      stopResultCues(); setAuto(false); setCelebration({title: 'CONGRATULATIONS!', text: 'YOU HAVE WON',
         detail: `IN ${next.olympusTumble.divine.context.spinsPlayed + 1} FREE SPINS`, points: next.divine?.awardedPoints ?? next.payout.totalPoints})
     } else if (next.payout.totalPoints >= next.wagerPoints * 8) {
       setAuto(false); setCelebration(olympusWinCelebration(next.payout.totalPoints, next.wagerPoints))
@@ -133,7 +136,7 @@ export function OlympusGame(props: OlympusGameProps) {
   useEffect(() => { props.onSpinStateChange?.(busy); return () => props.onSpinStateChange?.(false) }, [busy, props.onSpinStateChange])
   useEffect(() => {
     if (audioStarted.current) startLoop(state?.freeSpinsRemaining ? 'special-ambience' : 'ambience')
-  }, [state?.freeSpinsRemaining, audio.preferences.mode, startLoop])
+  }, [state?.freeSpinsRemaining, audio.preferences.mode, audio.musicMuted, startLoop])
   useEffect(() => {
     if (ready && state?.divine?.remaining && !state.divine.god && !selectedGod && !celebration) setCouncilOpen(true)
   }, [ready, state?.divine?.remaining, state?.divine?.god, selectedGod, celebration])
@@ -234,22 +237,24 @@ export function OlympusGame(props: OlympusGameProps) {
   const totalPopup = !busy && !celebration && Boolean(result?.payout.totalPoints)
   const popupPoints = stepAward > 0 ? stepAward : totalPopup ? result!.payout.totalPoints : 0
   const headerMultiplier = busy ? shownMultiplier : state?.divine?.remaining ? state.divine.multiplier : result?.olympusTumble?.multiplier ?? 1
+  const councilGod = state?.divine?.remaining ? state.divine.god ?? selectedGod : null
   const content = <div ref={gameRef} className="slots-page olympus-game" data-slot-theme={experience.cabinet.id} data-game-busy={busy || undefined} data-expanded={reels[0]?.length === 6 || undefined}
     data-reveal-immediately={revealImmediately || reduced || undefined}
-    data-council={state?.divine?.remaining ? state.divine.god ?? selectedGod ?? 'awaiting' : undefined} data-effect={effect ?? undefined} data-phase={phase}
-    style={{ '--olympus-backdrop': `url("${experience.cabinet.pageBackdropImage}")`, '--slot-symbol-rows': rows,
+    data-council={state?.divine?.remaining ? councilGod ?? 'awaiting' : undefined} data-effect={effect ?? undefined} data-phase={phase}
+    style={{ '--olympus-backdrop': `url("${olympusBackdrop(councilGod)}")`, '--slot-symbol-rows': rows,
       '--olympus-win-hold': `${OLYMPUS_WIN_TIMING.hold}ms`, '--olympus-clear-time': `${OLYMPUS_WIN_TIMING.clear}ms`,
       '--olympus-power-duration': `${OLYMPUS_POWER_TIMING.charge + OLYMPUS_POWER_TIMING.reveal}ms` } as CSSProperties}>
     <header className="olympus-game__header">
       <div className="olympus-game__brand"><h1 className="olympus-game__accessible">Gods of Olympus</h1>
         <img src={experience.cabinet.titleArtwork?.src} width={640} height={328} alt="" />
       <div className={`olympus-game__tumble-total ${tumblePoints ? 'has-win' : ''}`} aria-live="polite">
-        <small>{busy ? 'TUMBLE WIN' : result?.payout.totalPoints ? 'TOTAL WIN' : 'DIVINE TRIBUTE'}</small>
+        <small>WIN</small>
         <strong><OlympusCountUp value={tumblePoints * 25} duration={busy ? 550 : 800} instant={reduced || revealImmediately || phase === 'spin'} format={formatOlympusCents} /></strong>
       </div></div>
     </header>
     <main className="olympus-game__temple">
       <div ref={stageRef} className="olympus-game__stage"><div className="olympus-game__cabinet" aria-busy={busy}>
+        <div className="olympus-game__board">
         <div className="olympus-cabinet-marker olympus-cabinet-marker--sparks">
           {state?.councilRules && <OlympusProgressSeal state={state.divine} rules={state.councilRules}
             disabled={!ready || busy || Boolean(celebration)} onOpen={() => { onNavigate(); playCue('button-click'); setCouncilOpen(true) }} />}
@@ -268,24 +273,26 @@ export function OlympusGame(props: OlympusGameProps) {
           reelOverlay={popupPoints > 0 ? <GodsTumbleAwardBadge key={totalPopup ? `total:${result!.spinId}` : `tumble:${stepIndex}`}
             positions={totalPopup ? [] : cleared} columns={columns} rows={rows} amount={money(popupPoints * .25)} amountPoints={popupPoints}
             total={totalPopup} instant={reduced || revealImmediately} onCountingChange={countAudio} /> : null} />
-      </div></div>
-      <OlympusControls wagerPoints={wager} wagerIndex={wagerIndex} wagerOptions={experience.rules.wagerOptions}
+        </div>
+      <OlympusControls balanceCents={Math.round(balance * 100)} wagerPoints={wager} wagerIndex={wagerIndex} wagerOptions={experience.rules.wagerOptions}
         onSelectWager={index => { if (!spinning.current && !pending && !state?.freeSpinsRemaining && index >= 0 && index < experience.rules.wagerOptions.length) setWagerIndex(index) }}
         disabled={!ready || help || settings || councilOpen || Boolean(celebration) || Boolean(state?.divine?.remaining && !state.divine.god && !selectedGod && !pending)} wagerLocked={Boolean(pending || state?.freeSpinsRemaining)} freeSpins={state?.freeSpinsRemaining ?? 0}
         auto={auto} onAutoChange={setAuto} busy={busy} stopRequested={busy && revealImmediately}
-        onControlSound={() => playCue('bet-step')} onSpin={() => { void spin() }} />
+        onControlSound={() => playCue('bet-step')} onSpin={() => { void spin() }}
+        onHelp={openHelp} onSettings={() => { onNavigate(); playCue('button-click'); setSettings(true) }} />
+      </div></div>
       {error && <div className="olympus-game__score"><p role="alert">{error} <button onClick={() => setReload(value => value + 1)} disabled={busy}>Reconnect / recover</button></p></div>}
     </main>
-    <footer className="olympus-game__footer"><button onClick={openHelp}>How to win</button><button onClick={() => { onNavigate(); playCue('button-click'); setSettings(true) }}>Sound</button><span>Balance {money(balance)}</span></footer>
-    <OlympusCouncilDialog open={councilOpen} onClose={() => setCouncilOpen(false)}>
+    <OlympusCouncilDialog open={councilOpen} choosing={Boolean(state?.divine?.remaining && !state.divine.god)} onClose={() => setCouncilOpen(false)}>
       {state?.councilRules && <OlympusCouncil state={state.divine} rules={state.councilRules} selected={selectedGod} disabled={!ready || busy || Boolean(pending) || Boolean(celebration)}
         onChoose={god => {setSelectedGod(god); setCouncilOpen(false); playCue('button-click')}} />}
     </OlympusCouncilDialog>
     <WinHelpDialog isOpen={help} theme="gods-of-olympus" title="The Olympian Guide" eyebrow="Gods of Olympus" closeButtonRef={helpClose} onClose={() => setHelp(false)}>
       <OlympusGuide rules={state?.councilRules} />
     </WinHelpDialog>
-    <AudioSettingsDialog isOpen={settings} theme="gods-of-olympus" onClose={() => setSettings(false)} preferences={audio.preferences}
-      onToggleMuted={audio.toggleMuted} onToggleResultsOnly={audio.toggleResultsOnly} onVolumeChange={audio.setVolume} />
+    <OlympusAudioSettings open={settings} onClose={() => setSettings(false)} volume={audio.preferences.volume}
+      musicMuted={audio.musicMuted} muted={audio.preferences.mode === 'muted'} onToggleMusic={audio.toggleMusicMuted}
+      onToggleMuted={audio.toggleMuted} onVolumeChange={audio.setVolume} />
     <OlympusCelebrationDialog celebration={celebration} onCountingChange={countAudio} onTierChange={tierAudio} onClose={() => { stopResultCues(); playCue('button-click'); setCelebration(null) }} />
   </div>
   return props.renderShell ? props.renderShell({ balance, onNavigate, children: content }) : content

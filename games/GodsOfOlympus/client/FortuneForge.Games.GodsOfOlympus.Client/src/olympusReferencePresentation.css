@@ -8,7 +8,7 @@
 .olympus-game .olympus-controls,
 .olympus-game .olympus-game__score,
 .olympus-game .olympus-game__footer { font-family: 'Olympus Futura',sans-serif; }
-.olympus-game { grid-template-rows: clamp(88px,13vh,112px) minmax(0,1fr) 34px; }
+.olympus-game { --olympus-controls-height: 144px; grid-template-rows: clamp(88px,13vh,112px) minmax(0,1fr); }
 .olympus-game .olympus-game__header { grid-template-columns: 1fr 1.3fr 1fr; }
 .olympus-game .olympus-game__brand { display: grid; grid-template-rows: minmax(0,1fr) 22px; overflow: visible; }
 .olympus-game .olympus-game__brand > img { min-height: 0; }
@@ -28,9 +28,9 @@
 .olympus-orb-indicator__value { position: relative; z-index: 1; display: flex; align-items: baseline; justify-content: center; padding-top: 2%; }
 .olympus-game .olympus-orb-indicator__value strong { font: 400 clamp(1.2rem,2.5vw,2rem)/1 'Olympus Wild Breath',serif; color: #fff7c9; text-shadow: 0 2px #341536,0 0 4px #341536,0 0 7px #341536; }
 .olympus-game .olympus-orb-indicator__value small { font: 800 clamp(.6rem,1vw,.8rem)/1 'Olympus Futura',sans-serif; color: #fff4ca; text-shadow: 0 1px 3px #11072a,0 0 5px #11072a; }
-.olympus-game .olympus-celebration { background: #070722b8; backdrop-filter: none; }
+.olympus-game .olympus-celebration { background: radial-gradient(ellipse at center,#192c5266,transparent 65%),#050817d9; backdrop-filter: blur(2px); }
 .olympus-game .olympus-celebration__content {
-  width: min(1100px,96vw,calc(94dvh * 1.95)); max-width: none; max-height: none;
+  width: min(1100px,96vw,calc(94dvh * 1.95)); max-width: none; max-height: none; container-type: inline-size;
   aspect-ratio: 1.95; padding: 0; border: 0; border-radius: 0; overflow: visible;
   background: none; box-shadow: none;
 }
@@ -41,11 +41,11 @@
   filter: drop-shadow(0 8px 22px #0009);
 }
 .olympus-celebration__layout {
-  position: absolute; inset: 27% 12% 9%; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: clamp(2px,.6vw,9px); min-width: 0;
+  position: absolute; inset: 26% 8% 9%; display: grid; grid-template-rows: 30fr 12fr 33fr 11fr 10fr;
+  align-items: center; justify-items: center; gap: .25cqi; min-width: 0;
 }
 .olympus-game .olympus-celebration h2 {
-  flex: 0 1 27%; width: 100%; min-height: 0; margin: 0; display: grid; place-items: center;
+  grid-row: 1; width: 100%; height: 100%; min-height: 0; margin: 0; display: grid; place-items: center;
   font: 700 clamp(1rem,5.8vw,4.7rem)/1 'Olympus Dalek',serif;
   color: #ffe59a; -webkit-text-stroke: .5px #b77718;
   text-shadow: 0 1px #ffffdb,0 3px #ad6710,0 5px #442008,0 7px 5px #000;
@@ -53,36 +53,51 @@
 .olympus-game .olympus-celebration h2[data-tier=mega],
 .olympus-game .olympus-celebration h2:not([data-tier]) { font-size: clamp(.8rem,4vw,3.5rem); }
 .olympus-game .olympus-celebration__heading-art {
-  display: block; width: 100%; height: 100%; max-height: 115px; min-height: 0;
+  display: block; width: 90%; height: 100%; max-height: 115px; min-height: 0;
   object-fit: contain; filter: drop-shadow(0 4px 2px #0008);
 }
+.olympus-congratulations { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 3px #0009); }
 .olympus-game .olympus-celebration__message,
 .olympus-game .olympus-celebration__detail {
-  margin: 0; font: 400 clamp(.65rem,2.7vw,2rem)/1.1 'Olympus Wild Breath',serif;
+  grid-row: 2; margin: 0; font: 400 clamp(.6rem,3cqi,2rem)/1.1 'Olympus Wild Breath',serif;
   color: #fff08c; text-shadow: 0 2px #000,0 0 3px #000; text-transform: uppercase;
 }
 .olympus-game .olympus-celebration__counter {
-  flex: 0 1 30%; width: 80%; min-height: 0; margin: 0; padding: 0;
+  grid-row: 3; width: 80%; height: 100%; min-height: 0; margin: 0; padding: 0;
   display: flex; align-items: center; justify-content: center; flex-direction: column;
-  background: url('./assets/art/reference/plate.png') center / 100% 100% no-repeat; border: 0;
+  background: none; border: 0; gap: .3cqi;
 }
 .olympus-game .olympus-celebration__counter > .olympus-count-up {
-  font: 400 clamp(1.1rem,5.8vw,4.6rem)/1.1 'Olympus Wild Breath',serif;
-  color: #ffec99; text-shadow: 0 2px #a35e12,0 4px #5a2b12,0 6px 4px #000;
+  font: 400 clamp(1.5rem,8cqi,5.5rem)/1 'Olympus Wild Breath',serif;
+  color: #ffe96c; -webkit-text-stroke: .6px #a36515; paint-order: stroke fill; text-shadow: 0 2px #fff5ab,0 4px #9b5216,0 6px 4px #000;
 }
 .olympus-game .olympus-celebration__counter > small {
-  font: 800 clamp(.5rem,1.6vw,1.1rem)/1 'Olympus Futura',sans-serif; letter-spacing: 0;
+  font: 400 clamp(.65rem,3.2cqi,2rem)/1 'Olympus Wild Breath',serif; letter-spacing: .03em; color: #fff08c; text-shadow: 0 2px 3px #000;
 }
+.olympus-game .olympus-celebration__detail { grid-row: 4; font-size: clamp(.55rem,2.4cqi,1.5rem); }
 .olympus-game .olympus-celebration__layout > button {
-  flex-shrink: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
-  padding: .2em; margin: 0; color: #fff; font: 800 clamp(.5rem,1.6vw,1.1rem)/1.1 'Olympus Futura',sans-serif;
+  grid-row: 5; border: 0; border-radius: 0; background: none; box-shadow: none;
+  padding: .4em; margin: 0; color: #fff; font: 800 clamp(.5rem,1.8cqi,1.1rem)/1.1 'Olympus Futura',sans-serif;
   text-shadow: 0 1px 2px #000;
 }
 .olympus-game .olympus-celebration--mega .olympus-celebration__content,
 .olympus-game .olympus-celebration--legendary .olympus-celebration__content { background: none; box-shadow: none; }
 .olympus-reference-aura { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.olympus-council-dialog--choosing { background: #030612d9; backdrop-filter: blur(3px); padding: 12px; }
+.olympus-council-dialog--choosing > section { max-width: 1060px; max-height: calc(100dvh - 24px); border: 0; border-radius: 0; background: none; box-shadow: none; }
+.olympus-council-dialog--choosing .olympus-council { border: 0; background: none; box-shadow: none; padding: .5rem 1rem; }
+.olympus-council-dialog--choosing .olympus-council__charge { display: block; text-align: center; }
+.olympus-council-dialog--choosing .olympus-council__charge > img,
+.olympus-council-dialog--choosing .olympus-council__number { display: none; }
+.olympus-council-dialog--choosing .olympus-council__charge h2 { font-family: 'Olympus Dalek',serif; }
+.olympus-council-dialog--choosing .olympus-council__invitation,
+.olympus-council-dialog--choosing .olympus-council__promise { text-align: center; }
+.olympus-council-dialog--choosing .olympus-council__patrons { justify-items: center; }
+@media(min-width:800px) {
+  .olympus-council-dialog--choosing .olympus-patron--illustrated { width: min(100%,calc((100dvh - 260px) * .6667)); }
+}
 @media(max-width:540px) {
-  .olympus-game { grid-template-rows: 88px minmax(0,1fr) 34px; }
+  .olympus-game { grid-template-rows: 88px minmax(0,1fr); }
   .olympus-orb-indicator { width: min(100%,90px); grid-template-rows: 12px minmax(0,1fr); }
   .olympus-orb-indicator__label { font-size: .55rem; letter-spacing: .02em; }
   .olympus-game .olympus-orb-indicator__value strong { font-size: 1.2rem; }
@@ -93,11 +108,11 @@
   .olympus-game .olympus-celebration__content { width: 98vw; }
   .olympus-celebration__layout { gap: 2px; }
 }
-@media(max-height:500px) { .olympus-game { grid-template-rows: 66px minmax(0,1fr) 28px; } }
+@media(max-height:500px) { .olympus-game { grid-template-rows: 66px minmax(0,1fr); } }
 .olympus-game .olympus-game__header { display: flex; justify-content: center; }
 .olympus-game .olympus-game__brand { width: min(100%,300px); }
 .olympus-game .olympus-game__stage { box-sizing: border-box; padding-top: 44px; }
-.olympus-game .olympus-game__cabinet { overflow: visible; }
+.olympus-game .olympus-game__cabinet { overflow: visible; translate: 0 -18px; }
 .olympus-game .olympus-cabinet-marker {
   position: absolute; z-index: 12; width: 112px; height: 98px; top: -88px;
   transform-origin: 50% 85%;
@@ -114,9 +129,11 @@
 .olympus-game .olympus-game__cabinet .slot-game-frame { border: 0; border-radius: 0; background: none; box-shadow: none; }
 .olympus-game .olympus-game__cabinet .slot-game-frame::before,
 .olympus-game .olympus-game__cabinet .slot-game-frame::after { display: none; }
-.olympus-game .olympus-game__cabinet .slot-game-frame__visuals { padding: 3.3% 3.5%; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.olympus-game .olympus-game__cabinet .slot-game-frame__visuals { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 .olympus-game .olympus-game__cabinet .slot-machine__playfield { border: 0; border-radius: 0; box-shadow: none; }
+.olympus-game .olympus-game__cabinet::before { content: ''; position: absolute; inset: 0; z-index: -1; clip-path: polygon(5.5% 5%,94.5% 5%,96% 12%,96% 88%,94.5% 96%,5.5% 96%,4% 88%,4% 12%); background: linear-gradient(110deg,#10233f,#1c3c5c 50%,#10243e); }
 .olympus-game .olympus-game__cabinet::after { content: ''; position: absolute; inset: 0; z-index: 6; pointer-events: none; background: url('./assets/art/reference/cabinet-frame-trim.png') center / 100% 100% no-repeat; filter: drop-shadow(0 3px 4px #3a1b0599); }
+.olympus-game .olympus-game__board::after { content: ''; position: absolute; left: 5.5%; right: 5.5%; bottom: 0; height: 3px; z-index: 6; pointer-events: none; background: linear-gradient(#fff2af,#bd821e); box-shadow: 0 2px #583517,0 -1px #3b250e; }
 @media(max-width:800px) {
   .olympus-game .olympus-cabinet-marker--sparks { left: 16px; }
   .olympus-game .olympus-cabinet-marker--multiplier { right: 16px; }
@@ -130,9 +147,13 @@
   .olympus-game .olympus-orb-indicator__value small { font-size: .6rem; }
 }
 @media(max-height:500px) {
+  .olympus-game { --olympus-board-ratio: 2.4; }
+  .olympus-game[data-expanded] { --olympus-board-ratio: 1.9; }
   .olympus-game .olympus-game__stage { padding-top: 36px; }
   .olympus-game .olympus-cabinet-marker { width: 80px; height: 72px; top: -63px; }
   .olympus-game .olympus-orb-indicator__label { font-size: .5rem; }
   .olympus-game .olympus-orb-indicator__value strong { font-size: 1.15rem; }
 }
+@media(max-width:600px) { .olympus-game { --olympus-controls-height: 174px; } }
+@media(max-height:500px) and (min-width:601px) { .olympus-game { --olympus-controls-height: 108px; } }
 @media(prefers-reduced-motion:reduce) { .olympus-game .olympus-celebration__rays { animation: none; } }

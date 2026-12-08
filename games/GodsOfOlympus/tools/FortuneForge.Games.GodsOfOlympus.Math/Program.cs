@@ -25,7 +25,7 @@ Console.WriteLine(json);
 static object Measure(string god, int spins, int seed, long wager, string version, int? token, int? baseToken)
 {
     var random = new Random(seed);
-    var baseModel = baseToken is { } baseWeight ? new OlympusQualifiedMath(null, baseWeight) : OlympusQualifiedMath.For(null, version);
+    var baseModel = baseToken is { } baseWeight ? new OlympusQualifiedMath(null, baseWeight, version == OlympusTumbleRules.CouncilEngineVersion) : OlympusQualifiedMath.For(null, version);
     var bonusModel = token is { } weight ? new OlympusQualifiedMath(god, weight) : OlympusQualifiedMath.For(god,
         version == OlympusTumbleRules.CouncilEngineVersion ? version : OlympusTumbleRules.QualifiedEngineVersion);
     OlympusTumbleOutcome Resolve(long amount, OlympusDivineContext context) => version == OlympusTumbleRules.CouncilEngineVersion && (token is not null || baseToken is not null)
@@ -35,6 +35,12 @@ static object Measure(string god, int spins, int seed, long wager, string versio
     var returns = new double[spins];
     long basePoints = 0, bonusPoints = 0, bonusSpins = 0, councils = 0;
     var baseHits = 0;
+    var baseBelowWager = 0;
+    var baseOneToTwo = 0;
+    var baseTwoToEight = 0;
+    var baseEightPlus = 0;
+    var baseMultiplierWins = 0;
+    var baseMultiplierLandings = 0;
     for (var paid = 0; paid < spins; paid++)
     {
         var paidOutcome = Resolve(wager, new(false, null, 1, 0, 0, 0));
@@ -42,6 +48,14 @@ static object Measure(string god, int spins, int seed, long wager, string versio
         var cycle = paidOutcome.TotalPoints;
         basePoints += cycle;
         if (cycle > 0) baseHits++;
+        if (cycle > 0 && cycle < wager) baseBelowWager++;
+        else if (cycle >= wager && cycle < wager * 2) baseOneToTwo++;
+        else if (cycle >= wager * 2 && cycle < wager * 8) baseTwoToEight++;
+        else if (cycle >= wager * 8) baseEightPlus++;
+        if (paidOutcome.InitialReels.Concat(paidOutcome.Steps.SelectMany(step => step.Reels)).SelectMany(reel => reel).Any(symbol => symbol.StartsWith('X'))) baseMultiplierLandings++;
+        if (paidOutcome.Multiplier > 1 && cycle > 0) baseMultiplierWins++;
+        if (paidOutcome.TotalPoints != paidOutcome.BaseTotalPoints * paidOutcome.Multiplier)
+            throw new InvalidOperationException("Base multiplier award does not reconcile.");
         if (state.Remaining > 0) councils++;
         while (state.Remaining > 0)
         {
@@ -63,6 +77,9 @@ static object Measure(string god, int spins, int seed, long wager, string versio
     return new { god, candidateTokenWeight = token, candidateBaseTokenWeight = baseToken, rtp = mean, confidence95Lower = mean - half, confidence95Upper = mean + half,
         standardDeviationWagers = sd, baseRtp = basePoints / (double)(spins * wager), bonusRtp = bonusPoints / (double)(spins * wager),
         baseHitRate = baseHits / (double)spins, completeCycleHitRate = returns.Count(value => value > 0) / (double)spins,
+        baseBelowWagerRate = baseBelowWager / (double)spins, baseOneToTwoWagerRate = baseOneToTwo / (double)spins,
+        baseTwoToEightWagerRate = baseTwoToEight / (double)spins, baseEightPlusRate = baseEightPlus / (double)spins,
+        baseMultiplierLandingRate = baseMultiplierLandings / (double)spins, baseMultiplierWinRate = baseMultiplierWins / (double)spins,
         win8xRate = Rate(8), win25xRate = Rate(25), win100xRate = Rate(100), win1000xRate = Rate(1000),
         maximumObservedWagers = sorted[^1], medianWagers = Quantile(.5), percentile95Wagers = Quantile(.95), percentile99Wagers = Quantile(.99), bonusSpins, councils };
 }

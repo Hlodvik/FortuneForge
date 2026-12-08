@@ -1,15 +1,21 @@
 import { Application, Assets, Container, Graphics, Rectangle, Sprite, Texture, Text } from 'pixi.js';
 import { Spine } from 'pixi-spine';
+import { createFireworks } from './fireworks.mjs';
 import { MULTIPLIERS, SYMBOLS, validateBoard } from '../shared/contract.mjs';
 import { CELL_WIDTH, CELL_HEIGHT, projection, spinProfile, rollingDistance,
-  landingBounce, bounceDuration, positionOf, easeOut } from './scene-math.mjs';
+  landingBounce, bounceDuration, positionOf, easeOut, cashLabelCents, wheelStopAngle,
+  anticipationDistance, ANTICIPATION } from './scene-math.mjs';
 
 const LABEL_STYLE = { fontFamily: 'Roboto, Arial, sans-serif', fontWeight: '900', fill: '#ffffff',
   stroke: '#641c07', strokeThickness: 5, dropShadow: true, dropShadowColor: '#140601',
   dropShadowDistance: 5, dropShadowBlur: 0, align: 'center' };
 const SYMBOL_IDS = [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 20];
-const REQUIRED_TEXTURES = ['frame', 'reelBackground', 'mainGameStaticBG', 'countups',
+const REQUIRED_TEXTURES = ['frame', 'reelBackground', 'mainGameStaticBG', 'fsStaticBG', 'fsLogo',
+  'freeSpinFlyingGem', 'countupBigWin', 'moneySymNumbers', 'moneySymDotComma', 'jackpotWheel', 'fireworks',
+  'countupsSmallAlt', 'dotandcommaSmallAlt',
+  'sym_11_bar2_sharp', 'sym_11_bar3_sharp', 'sym_21_sharp', 'countups',
   'dotandcomma', 'countupsSmall', 'dotandcommaSmall', 'symbolToken',
+  ...SYMBOL_IDS.map(id => `sym_${String(id).padStart(2, '0')}`),
   ...SYMBOL_IDS.map(id => `sym_${String(id).padStart(2, '0')}_sharp`)];
 const ANIMATED_SYMBOL = {
   0: ['freeSpinSymbolAnimations', null, 'idle', 'land', 'initial_win'],
@@ -25,9 +31,15 @@ const ANIMATED_SYMBOL = {
   11: ['moneySymbolAnimations', 'gold_bar_1', 'static', 'spin', 'normal_win'],
   20: ['freeSpinGemAnimations', null, 'idle', 'landing', 'transition_to_empty'],
 };
+const REQUIRED_SPINES = ['maingameBackground', 'freeSpinBackground', 'uiSpinButton',
+  'wheelAdFrame', 'wheelAdSlices', 'wheelAdTokenCollect', 'jackpotPrizePanel', 'jackpotWheelAnimations',
+  'freeSpinMeterCollect', 'freeSpinMeterLevels', 'freeSpinMultiplierEffect', 'freeSpinLevelPopups',
+  'bigWinSpine', 'frameGlow', 'fsReelBgAnimation', 'FSS', 'winSymbolFrame', 'godRay', 'wheelAdWin',
+  'uiSpinButtonTracer', 'reelExcitementFront', 'reelExcitementBack',
+  ...new Set(Object.values(ANIMATED_SYMBOL).map(config => config[0]))];
 
 export async function createScene(element, { mediaManifest, onSpin = () => {},
-  onQuickStop = () => {}, onProgress = () => {}, onCue = () => {} } = {}) {
+  onQuickStop = () => {}, onProgress = () => {}, onCue = () => {}, onPresentation = () => {} } = {}) {
   const manifest = mediaManifest ?? await fetch('/media/manifest.json').then(response => {
     if (!response.ok) throw new Error('Amazing Catch media manifest could not be loaded.');
     return response.json();
@@ -40,6 +52,7 @@ export async function createScene(element, { mediaManifest, onSpin = () => {},
     'sym_11_bar2_sharp', 'sym_11_bar3_sharp', 'sym_21_sharp', 'jackpotWheel',
     'moneySymNumbers', 'moneySymDotComma']);
   for (const id of REQUIRED_TEXTURES) if (!textureDefs[id]) throw new Error(`Missing native texture: ${id}`);
+  for (const id of REQUIRED_SPINES) if (!manifest.spines[id]) throw new Error(`Missing native animation: ${id}`);
   const jobs = [...wantedTextures].filter(id => textureDefs[id]).map(id => ({ id, type: 'texture',
     definition: textureDefs[id] })).concat(Object.entries(manifest.spines).map(([id, definition]) =>
     ({ id, definition, type: 'spine' })));
@@ -89,8 +102,17 @@ export async function createScene(element, { mediaManifest, onSpin = () => {},
   let currentProjection;
   let hurryRequested = false;
   let tokenCount = 0;
+  let currentWager = 100;
+  let cycleGeneration = 0;
+  let wheelView = null;
   const animations = new Set();
+  const boneLabels = new Set();
   const waiters = new Set();
+  const current = generation => !destroyed && generation === cancelGeneration;
+  const fireworks = createFireworks(textures.get('fireworks'), {
+    delay, getGeneration: () => cancelGeneration, isCurrent: current,
+  });
+  const anticipationNodes = new Set();
 
   function sprite(id, { width, height } = {}) {
     const texture = textures.get(id);
@@ -102,14 +124,19 @@ export async function createScene(element, { mediaManifest, onSpin = () => {},
     return object;
   }
   function native(id, parent, { x = 0, y = 0, scale = 1, animation, loop = true, skin } = {}) {
+    if (destroyed) return null;
     const data = skeletons.get(id);
-    if (!data) return null;
+    if (!data) throw new Error(`Native animation ${id} is unavailable.`);
     const object = new Spine(data);
     object.autoUpdate = false;
     object.position.set(x, y);
     object.scale.set(scale);
     if (skin && data.findSkin(skin)) { object.skeleton.setSkinByName(skin); object.skeleton.setSlotsToSetupPose(); }
-    if (animation && data.findAnimation(animation)) object.state.setAnimation(0, animation, loop);
+    object.nativeAssetId = id;
+    if (animation) {
+      if (!data.findAnimation(animation)) throw new Error(`Native animation ${id}.${animation} is unavailable.`);
+      object.state.setAnimation(0, animation, loop);
+    }
     object.update(0);
     animations.add(object);
     parent?.addChild(object);
@@ -125,12 +152,14 @@ export async function createScene(element, { mediaManifest, onSpin = () => {},
   }
   function clear(parent) { for (const child of [...parent.children]) dispose(child); }
   function animate(object, name, loop = false, track = 0) {
-    if (!object || !object.spineData.findAnimation(name)) return Promise.resolve();
+    if (destroyed || !object || object.destroyed || !object.spineData) return Promise.resolve();
+    if (!object.spineData.findAnimation(name)) throw new Error(`Native animation ${object.nativeAssetId}.${name} is unavailable.`);
     const entry = object.state.setAnimation(track, name, loop);
     if (loop) return Promise.resolve();
     return delay(entry.animation.duration * 1000 / Math.max(.01, object.state.timeScale));
   }
   function delay(ms) {
+    if (destroyed) return Promise.resolve();
     const generation = cancelGeneration;
     return new Promise(resolve => {
       const waiter = { until: performance.now() + ms, resolve, generation };
@@ -151,6 +180,9 @@ export async function createScene(element, { mediaManifest, onSpin = () => {},
     const object = new Text(text, { ...LABEL_STYLE, fontSize: size });
     object.anchor.set(.5);
     return object;
+  }
+  function followPopupBone(spine, text, offset) {
+    boneLabels.add({ spine, text, offset, fit: Math.min(1, 900 / text.width) });
   }
   function digits(value, { sheet = 'countupsSmall', punctuation = 'dotandcommaSmall',
     advance = 70, punctuationAdvance = 60, scale = .75, decimals = true, sheetColumns = 10 } = {}) {
@@ -206,6 +238,11 @@ export async function createScene(element, { mediaManifest, onSpin = () => {},
   reelArea.addChild(backgrounds, frame);
   const boardLayer = new Container();
   boardLayer.zIndex = 5;
+  boardLayer.eventMode = 'static';
+  boardLayer.hitArea = new Rectangle(-CELL_WIDTH * 2.5, -CELL_HEIGHT * 1.5, CELL_WIDTH * 5, CELL_HEIGHT * 3);
+  boardLayer.on('pointertap', () => {
+    if (!destroyed && uiState.busy) { hurry(); onQuickStop(); }
+  });
   const effects = new Container();
   effects.zIndex = 15;
   reelArea.addChild(boardLayer, effects);
@@ -240,12 +277,15 @@ export async function createScene(element, { mediaManifest, onSpin = () => {},
   const meter = new Container();
   meter.zIndex = 14;
   const meterLevels = native('freeSpinMeterLevels', meter);
-  const meterCollect = native('freeSpinMeterCollect', meter, { animation: '00_loop' });
+  const meterCollect = native('freeSpinMeterCollect', meter, { animation: 'onboarding_loop' });
   const meterCounter = label('', 45);
   meterCounter.y = 550;
   meter.addChild(meterCounter);
   world.addChild(meter);
   const spinButton = native('uiSpinButton', ui, { animation: 'idle', skin: 'spin_button' });
+  const spinTracer = native('uiSpinButtonTracer', ui, { animation: 'static', loop: false });
+  ui.setChildIndex(spinTracer, 0);
+  spinTracer.eventMode = 'none';
   spinButton.eventMode = 'static';
   spinButton.cursor = 'pointer';
   spinButton.hitArea = new Rectangle(-95, -95, 190, 190);
@@ -255,6 +295,12 @@ export async function createScene(element, { mediaManifest, onSpin = () => {},
   });
   spinButton.on('pointerup', () => animate(spinButton, uiState.busy ? 'idleSpin' : 'idle', true));
   spinButton.on('pointerupoutside', () => animate(spinButton, uiState.busy ? 'idleSpin' : 'idle', true));
+  spinButton.on('pointerover', () => { if (!uiState.busy) animate(spinTracer, 'moveOver'); });
+  spinButton.on('pointerout', () => { if (!uiState.busy) animate(spinTracer, 'moveOut'); });
+  function presentation(phase) {
+    if (!destroyed) spinButton.visible = spinTracer.visible = phase !== 'wheel';
+    onPresentation(phase);
+  }
 
   function makeCell(cell, { sharp = true, dynamic = false } = {}) {
     const group = new Container();
@@ -273,10 +319,11 @@ export async function createScene(element, { mediaManifest, onSpin = () => {},
       group.tokenSprite = token;
     }
     if (cell.symbol === 11) {
-      const value = cell.cashUnits / 2;
-      const number = digits(value >= 100 ? String(value) : value.toFixed(2), {
-        sheet: value > 10.99 && textures.has('countupsSmallAlt') ? 'countupsSmallAlt' : 'countupsSmall',
-        punctuation: value > 10.99 && textures.has('dotandcommaSmallAlt') ? 'dotandcommaSmallAlt' : 'dotandcommaSmall' });
+      const denomination = cell.cashUnits / 2;
+      const value = cashLabelCents(cell.cashUnits, currentWager) / 100;
+      const number = digits(value >= 100 && Number.isInteger(value) ? String(value) : value.toFixed(2), {
+        sheet: denomination > 10.99 ? 'countupsSmallAlt' : 'countupsSmall',
+        punctuation: denomination > 10.99 ? 'dotandcommaSmallAlt' : 'dotandcommaSmall' });
       number.y = 111;
       group.addChild(number);
       group.valueLabel = number;
@@ -301,11 +348,16 @@ export async function createScene(element, { mediaManifest, onSpin = () => {},
     }
   }
   async function cellAnimation(column, row, kind = 'land') {
+    const generation = cancelGeneration;
+    if (!current(generation)) return;
     const view = cellViews[column][row];
     if (!view || view.destroyed) return;
     const config = ANIMATED_SYMBOL[view.cell.symbol];
     if (!config) return;
     const [id, basicSkin, idle, land, win] = config;
+    const cycle = kind === 'cycle' || kind === 'cycle-micro';
+    const micro = kind === 'micro' || kind === 'cycle-micro';
+    const winning = kind === 'win' || micro || cycle;
     const skin = view.cell.symbol === 11 ? view.cell.cashUnits / 2 > 10.99 ? 'gold_bar_3'
       : view.cell.cashUnits / 2 > 4.99 ? 'gold_bar_2' : 'gold_bar_1' : basicSkin;
     const animated = native(id, view, { skin });
@@ -313,8 +365,16 @@ export async function createScene(element, { mediaManifest, onSpin = () => {},
     view.image.visible = false;
     if (view.valueLabel) view.setChildIndex(view.valueLabel, view.children.length - 1);
     if (view.tokenSprite) view.setChildIndex(view.tokenSprite, view.children.length - 1);
-    await animate(animated, kind === 'land' ? land : kind === 'win' ? win : kind);
-    if (view.destroyed) return;
+    let frame;
+    if (winning && [3, 4, 5, 6, 7, 8, 9, 10, 11].includes(view.cell.symbol)) {
+      frame = native('winSymbolFrame', view);
+      view.setChildIndex(frame, 0);
+    }
+    const clip = kind === 'land' ? land : winning ? micro && animated.spineData.findAnimation('low_win') ? 'low_win' : win : kind;
+    await Promise.all([animate(animated, clip), frame ? animate(frame,
+      cycle ? 'win_box_cycle_win' : micro ? 'win_box_micro_win' : 'win_box_initial_win') : Promise.resolve()]);
+    if (!current(generation) || view.destroyed) return;
+    dispose(frame);
     dispose(animated);
     view.image.visible = true;
   }
@@ -329,7 +389,9 @@ export async function createScene(element, { mediaManifest, onSpin = () => {},
     });
   }
   function updateFeature(feature) {
+    if (destroyed) return;
     featureVisible = !!feature;
+    onCue('ambience', { ambience: feature ? 'free' : 'base', level: feature?.level ?? 0 });
     baseStatic.visible = !featureVisible;
     baseBackground.visible = !featureVisible;
     if (fsStatic) fsStatic.visible = featureVisible;
@@ -345,7 +407,8 @@ export async function createScene(element, { mediaManifest, onSpin = () => {},
       meterCounter.text = `FREE SPINS ${feature.remaining}\n×${MULTIPLIERS[feature.level]}`;
       const prefixes = ['x1', 'x2', 'x3', 'x5', 'x25'];
       prefixes.forEach((prefix, index) => animate(meterLevels,
-        `${prefix}_${index === feature.level ? '03_active' : index <= feature.unlockedLevel ? '01_ready' : '00_inactive'}`, true, index));
+        `${prefix}_${index === feature.level ? '03_active' : index < feature.level ? '05_faded'
+          : index <= feature.unlockedLevel ? '01_ready' : '00_inactive'}`, true, index));
       if (feature.lures > 0) animate(meterCollect, `0${Math.min(16, feature.lures)}_loop`, true);
       else animate(meterCollect, 'onboarding_loop', true);
     }
@@ -373,43 +436,78 @@ export async function createScene(element, { mediaManifest, onSpin = () => {},
     }
     ad.position.set(portrait ? -370 : -900, portrait ? -800 : 170);
     ad.scale.set(portrait ? .95 : .7);
-    panel.position.set(portrait ? 360 : -900, portrait ? -500 : -160);
-    panel.scale.set(portrait ? 1 : .75);
+    panel.position.set(wheelView ? portrait ? 0 : -750 : portrait ? 360 : -900,
+      wheelView ? portrait ? -480 : 200 : portrait ? -500 : -160);
+    panel.scale.set(wheelView ? portrait ? 1.2 : 1 : portrait ? 1 : .75);
+    if (wheelView) {
+      wheelView.backdrop.position.copyFrom(backdrop.position);
+      wheelView.backdrop.scale.copyFrom(backdrop.scale);
+      wheelView.wheel.position.set(portrait ? 0 : 350, portrait ? 400 : 40);
+      wheelView.wheel.scale.set(portrait ? 1.1 : .96);
+      animate(wheelView.background, backgroundAnimation, true);
+    }
     meter.position.set(portrait ? 0 : -800, portrait ? -880 : -300);
     meter.scale.set(portrait ? .9 : .7);
     const landscapeUiMatch = .54;
     spinButton.position.set(portrait ? 0 : width / (2 * fit) - 200 * landscapeUiMatch,
       portrait ? height / (2 * fit) - 390 : 0);
     spinButton.scale.set(portrait ? 1.5 : 1.3 * landscapeUiMatch);
+    spinTracer.position.copyFrom(spinButton.position);
+    spinTracer.scale.copyFrom(spinButton.scale);
   }
 
   function setSession(next) {
+    if (destroyed) return;
     cancelGeneration++;
+    cycleGeneration++;
+    fireworks.clear();
+    clearAnticipation();
     for (const waiter of [...waiters]) { waiters.delete(waiter); waiter.resolve(); }
     spin = null;
-    for (const cue of ['reelSpin', 'reelSpinFs', 'countUpLoop', 'jackpotWheelLoop']) onCue(cue, { stop: true });
+    // These persistent controls may temporarily belong to a wheel overlay.
+    // Return them before destroying that overlay during request recovery.
+    world.addChild(ad, panel);
+    wheelView = null;
+    adTokens.visible = false;
+    animate(panelSpine, 'idle', true);
+    presentation('idle');
+    stopPresentationAudio();
     hurryRequested = false;
     clear(effects);
     clear(overlay);
     session = next;
+    currentWager = next.feature?.wagerCents ?? next.wagerCents ?? uiState.wagerCents ?? 100;
     updateFeature(next.feature);
-    updatePanel(next.feature?.wagerCents ?? next.wagerCents ?? next.bets?.[0] ?? 100);
+    updatePanel(currentWager);
     renderBoard(next.board);
   }
   function setUiState(next) {
-    if (next.wagerCents !== undefined && next.wagerCents !== uiState.wagerCents) updatePanel(next.wagerCents);
+    if (destroyed) return;
+    if (next.wagerCents !== undefined && next.wagerCents !== currentWager) {
+      currentWager = next.wagerCents;
+      updatePanel(currentWager);
+      if (!spin && session) { cycleGeneration++; renderBoard(session.board); }
+    }
     uiState = { ...uiState, ...next };
+    boardLayer.cursor = uiState.busy ? 'pointer' : 'default';
     spinButton.alpha = uiState.canSpin || uiState.busy ? 1 : .55;
     animate(spinButton, uiState.busy ? 'idleSpin' : 'idle', true);
+    if (!uiState.busy) { spinTracer.state.timeScale = 1; animate(spinTracer, 'static', false); }
   }
   function startSpin(options = {}) {
+    if (destroyed) return;
     if (!session) throw new Error('Cannot spin before an authoritative session is loaded.');
     hurryRequested = false;
+    cycleGeneration++;
+    fireworks.clear();
+    clearAnticipation();
     clear(effects);
     clear(overlay);
     const profile = spinProfile(options);
     spin = { started: performance.now(), profile, generation: cancelGeneration, landed: new Set(),
-      previousFeature: session.feature, visualCounter: 0 };
+      previousFeature: session.feature, visualCounter: 0, scatterLands: 0, moneyLands: 0, contacts: new Set() };
+    spinTracer.state.timeScale = spinTracer.spineData.findAnimation('spin').duration / (profile.minimum / 1000) * 1.1;
+    animate(spinTracer, 'spin');
     // Decorative sequence only: paid landing cells are supplied exclusively by settle().
     for (let column = 0; column < 5; column++) {
       clear(columns[column]);
@@ -422,16 +520,29 @@ export async function createScene(element, { mediaManifest, onSpin = () => {},
       }
     }
     onCue('spinButton');
+    if (options.freeSpin) onCue('FREESPIN_COUNTDOWN');
     onCue(options.freeSpin ? 'reelSpinFs' : 'reelSpin', { loop: true });
   }
-  function hurry() { hurryRequested = true; }
+  function hurry() {
+    if (destroyed || hurryRequested) return;
+    hurryRequested = true;
+    onCue('spinQuickStopRequest');
+    onCue('SKIP_COUNTUP');
+  }
+  function stopPresentationAudio() {
+    for (const cue of ['reelSpin', 'reelSpinFs', 'countUpLoop', 'jackpotWheelLoop', 'bigMegaLoop',
+      'preBigWin', 'freespinIntro', 'freespinOutro', 'freespinTotalWinLong', 'freespinTotalWinShort',
+      'freeSpinExcitement', 'excitement1', 'excitement2', 'excitement3', 'jackpotAmbience1', 'jackpotAmbience2'])
+      onCue(cue, { stop: true });
+  }
 
-  async function landColumn(column, board, activeSpin) {
+  async function landColumn(column, board, activeSpin, { anticipated = false } = {}) {
     if (destroyed || activeSpin.generation !== cancelGeneration) return;
     activeSpin.landed.add(column);
     const holder = columns[column];
+    holder.y = 0;
     clear(holder);
-    const padding = hurryRequested ? 2 : 3;
+    const padding = anticipated ? ANTICIPATION.symbols : hurryRequested ? 2 : 3;
     const moving = new Container();
     holder.addChild(moving);
     cellViews[column] = [];
@@ -445,16 +556,95 @@ export async function createScene(element, { mediaManifest, onSpin = () => {},
       if (target) cellViews[column].push(view);
     }
     const distance = padding * CELL_HEIGHT;
-    const travel = 1000 * padding / activeSpin.profile.speed;
-    await tween(travel, progress => { moving.y = -distance * (1 - progress); });
-    onCue(activeSpin.previousFeature ? 'reelStopFs' : 'reelStop');
-    await tween(bounceDuration(activeSpin.profile), progress => {
-      moving.y = landingBounce(progress * bounceDuration(activeSpin.profile) / 1000, activeSpin.profile);
+    const travel = anticipated ? ANTICIPATION.accelerationMs + ANTICIPATION.decelerationMs
+      : 1000 * padding / activeSpin.profile.speed;
+    await tween(travel, progress => {
+      moving.y = anticipated ? -distance + anticipationDistance(progress * travel, activeSpin.profile.speed)
+        : -distance * (1 - progress);
     });
+    if (!current(activeSpin.generation)) return;
+    onCue(activeSpin.previousFeature ? 'reelStopFs' : 'reelStop');
+    const bounce = anticipated ? { ...activeSpin.profile, speed: ANTICIPATION.finalSpeed,
+      amplitude: ANTICIPATION.amplitude, damping: ANTICIPATION.damping } : activeSpin.profile;
+    await tween(bounceDuration(bounce), progress => {
+      moving.y = landingBounce(progress * bounceDuration(bounce) / 1000, bounce);
+    });
+    if (!current(activeSpin.generation)) return;
     moving.y = 0;
+    activeSpin.contacts.add(column);
     columnMasks[column].clear().beginFill(0xffffff).drawRect(-136, -558, 272, 1059).endFill();
     for (const extra of [...moving.children].slice(3)) dispose(extra);
+    if (board[column].some(cell => cell.symbol === 0)) onCue(`freespinAttention${Math.min(3, ++activeSpin.scatterLands)}`);
+    if (board[column].some(cell => cell.symbol === 11)) onCue(`moneySymAttention${Math.min(3, ++activeSpin.moneyLands)}`);
+    if (board[column].some(cell => cell.symbol === 20)) onCue('goldenLureAttention');
+    if (board[column].some(cell => cell.symbol === 2)) onCue('collectSymbolAttention');
+    if (board[column].some(cell => cell.token)) onCue('jackpotTokenReelLand');
     await Promise.all(cellViews[column].map((view, row) => cellAnimation(column, row)));
+  }
+  function clearAnticipation() {
+    // A highlighted reel temporarily sits above the source fader. Restore its
+    // holder and mask before disposing the transient front/back graphics.
+    for (let index = 0; index < columns.length; index++) {
+      if (columns[index].parent !== boardLayer) boardLayer.addChild(columns[index], columnMasks[index]);
+    }
+    for (const node of anticipationNodes) dispose(node);
+    anticipationNodes.clear();
+  }
+  async function anticipatedLanding(column, board, active, hint = { type: 'free-spins' }) {
+    const generation = active.generation;
+    while (current(generation) && !hurryRequested
+      && Array.from({ length: column }, (_, index) => index).some(index => !active.contacts.has(index))) await delay(16);
+    if (!current(generation)) return;
+    if (hurryRequested) return landColumn(column, board, active);
+    const big = hint.type === 'big-win';
+    const prefix = big ? 'bg' : 'fs';
+    const fader = new Graphics().beginFill(0x20002f).drawRect(-2050, -2050, 4100, 4100).endFill();
+    fader.alpha = 0; fader.zIndex = 7.5;
+    reelArea.addChild(fader);
+    const back = native('reelExcitementBack', reelArea);
+    back.position.x = big ? (column - 2) * CELL_WIDTH : 0;
+    back.zIndex = big ? -8.25 : 3;
+    const front = native('reelExcitementFront', reelArea);
+    front.position.x = back.position.x;
+    front.zIndex = 10;
+    const highlighted = new Container();
+    highlighted.zIndex = 8.3;
+    reelArea.addChild(highlighted);
+    highlighted.addChild(columns[column], columnMasks[column]);
+    for (const node of [fader, back, front, highlighted]) anticipationNodes.add(node);
+    const level = Math.max(1, Math.min(3, hint.level ?? 1));
+    onCue(big ? `bigWinExcitementStart${level}` : 'freeSpinExcitementStart');
+    await Promise.all([animate(back, `${prefix}_excitement_appearing`), animate(front, `${prefix}_excitement_appearing`),
+      tween(500, progress => { fader.alpha = progress * .5; })]);
+    if (!current(generation)) return;
+    animate(back, `${prefix}_excitement_idle`, true); animate(front, `${prefix}_excitement_idle`, true);
+    await landColumn(column, board, active, { anticipated: !hurryRequested });
+    if (!current(generation)) return;
+    onCue(big ? `bigWinExcitementEnd${level}` : 'freeSpinExcitementEnd');
+    await tween(500, progress => {
+      fader.alpha = .5 * (1 - progress);
+      back.alpha = front.alpha = Math.max(0, 1 - progress * 500 / 150);
+    });
+    if (!current(generation)) return;
+    clearAnticipation();
+  }
+  async function idleWayCycle(round) {
+    const generation = cancelGeneration;
+    const cycle = ++cycleGeneration;
+    const groups = round.wayGroups?.length ? round.wayGroups : round.winningCells.length
+      ? [{ cells: round.winningCells }] : [];
+    if (!groups.length) return;
+    let index = 0;
+    while (current(generation) && cycle === cycleGeneration && !spin) {
+      await delay(800);
+      if (!current(generation) || cycle !== cycleGeneration || spin) return;
+      const cells = groups[index++ % groups.length].cells;
+      const selected = new Set(cells.map(([column, row]) => `${column},${row}`));
+      for (let column = 0; column < 5; column++) for (let row = 0; row < 3; row++)
+        cellViews[column][row].alpha = selected.has(`${column},${row}`) ? 1 : .6;
+      await Promise.all(cells.map(([column, row]) => cellAnimation(column, row,
+        round.winCents / round.wagerCents <= 1.01 ? 'cycle-micro' : 'cycle')));
+    }
   }
   async function flying(object, from, to, ms = 500, parent = effects) {
     parent.addChild(object);
@@ -467,30 +657,38 @@ export async function createScene(element, { mediaManifest, onSpin = () => {},
     dispose(object);
   }
   async function showCollectedCash(round) {
+    const generation = cancelGeneration;
+    if (!current(generation)) return;
     if (!round.cashWinCents) return;
     const collectColumn = round.board.findIndex(column => column.some(cell => cell.symbol === 2));
     if (collectColumn < 0) return;
     const collectRow = round.board[collectColumn].findIndex(cell => cell.symbol === 2);
     const transition = Math.min(2, collectRow);
     await cellAnimation(collectColumn, collectRow, `text_transition_${transition}`);
+    if (!current(generation)) return;
     onCue('collectSymCollect');
     const destination = positionOf(collectColumn, collectRow);
     const transfers = [];
     for (let column = 0; column < 5; column++) for (let row = 0; row < 3; row++) {
       const cell = round.board[column][row];
       if (cell.symbol !== 11) continue;
-      const amount = cell.cashUnits * round.wagerCents / 200;
+      const amount = cashLabelCents(cell.cashUnits, round.wagerCents) / 100;
       transfers.push(flying(digits(amount), positionOf(column, row), destination, 230));
     }
     await Promise.all(transfers);
-    const total = digits(round.cashWinCents / 100 / round.multiplier, { scale: 1, advance: 65, punctuationAdvance: 45 });
+    if (!current(generation)) return;
+    const totalCents = round.featureEvents.capped ? round.cashWinCents : round.cashWinCents / round.multiplier;
+    const total = digits(totalCents / 100, { scale: 1, advance: 65, punctuationAdvance: 45 });
     total.position.set(destination.x, destination.y - 45);
     effects.addChild(total);
     await cellAnimation(collectColumn, collectRow, 'number_burst');
+    if (!current(generation)) return;
     onCue('collectSymPay');
     await delay(800);
   }
   async function collectLures(round, previousFeature) {
+    const generation = cancelGeneration;
+    if (!current(generation)) return;
     if (!previousFeature) return;
     const targetFeature = round.feature;
     const gained = Math.min(16 - previousFeature.lures,
@@ -504,18 +702,25 @@ export async function createScene(element, { mediaManifest, onSpin = () => {},
     for (let column = 0; column < 5; column++) for (let row = 0; row < 3; row++) {
       if (round.board[column][row].symbol !== 20 || collected >= gained) continue;
       await delay(200);
+      if (!current(generation)) return;
       onCue('freeSpinGemDetach');
       const gem = sprite(textures.has('freeSpinFlyingGem') ? 'freeSpinFlyingGem' : 'sym_20_sharp');
       await flying(gem, positionOf(column, row), target.position, 500);
+      if (!current(generation)) return;
       await cellAnimation(column, row, 'transition_to_empty');
+      if (!current(generation)) return;
       collected++;
       const count = previousFeature.lures + collected;
       await animate(meterCollect, `0${count}_collect`);
+      if (!current(generation)) return;
       animate(meterCollect, `0${count}_loop`, true);
       onCue(count % 4 === 0 ? 'freespinProgressUnlock' : 'freespinProgressUpdate');
+      if (count % 4 === 0) void fireworks.cluster(reelArea);
     }
   }
   async function collectTokens(round) {
+    const generation = cancelGeneration;
+    if (!current(generation)) return;
     const tokens = [];
     for (let column = 0; column < 5; column++) for (let row = 0; row < 3; row++) {
       if (!round.board[column][row].token) continue;
@@ -529,18 +734,27 @@ export async function createScene(element, { mediaManifest, onSpin = () => {},
     if (!tokens.length) return;
     onCue('jackpotTokenDetach');
     await Promise.all(tokens);
+    if (!current(generation)) return;
     tokenCount += tokens.length;
     onCue('jackpotToken');
-    if (adTokens) { adTokens.visible = true; await animate(adTokens, 'token_collect'); adTokens.visible = false; }
+    if (adTokens) {
+      adTokens.visible = true; await animate(adTokens, 'token_collect');
+      if (!current(generation)) return;
+      adTokens.visible = false;
+    }
     animate(adFrame, `idle_lvl_${tokenCount >= 15 ? 4 : tokenCount >= 10 ? 3 : tokenCount >= 5 ? 2 : 1}`, true);
   }
-  async function countWin(amount, { large = false, duration = 800, title } = {}) {
+  async function countWin(amount, { large = false, duration = 800, title, afterCount } = {}) {
+    const generation = cancelGeneration;
+    if (!current(generation)) return;
     const group = new Container();
-    group.position.set(currentProjection.portrait ? 0 : featureVisible ? -50 : 0, 100);
+    if (large) group.position.set(currentProjection.portrait ? 0 : featureVisible ? -50 : 0, 100);
+    else group.position.copyFrom(reelArea.position);
     overlay.addChild(group);
     const tier = title === 'JUST FOR THE WIN' ? '04_jftwin' : title === 'EPIC WIN' ? '03_epicwin'
       : title === 'MEGA WIN' ? '02_megawin' : title === 'BIG WIN' ? '01_bigwin' : null;
     const titleAnimation = tier ? native('bigWinSpine', group, { animation: `${tier}_appearing` }) : null;
+    if (tier) onCue('BIG_WIN_COUNTUP_START');
     if (titleAnimation) {
       animate(titleAnimation, `${tier}_appearing`).then(() => {
         if (!titleAnimation.destroyed) animate(titleAnimation, `${tier}_idle`, true);
@@ -563,80 +777,178 @@ export async function createScene(element, { mediaManifest, onSpin = () => {},
       number.scale.x *= factor;
       number.scale.y *= factor;
     });
+    if (!current(generation)) return;
+    onCue('countUpEnd', { amountCents: amount });
+    if (afterCount) await afterCount();
+    if (!current(generation)) return;
     await delay(hurryRequested ? 120 : large ? 1400 : 600);
+    if (!current(generation)) return;
     await tween(420, progress => { group.alpha = 1 - progress; });
     dispose(group);
   }
   async function featureModal(round) {
+    const generation = cancelGeneration;
+    if (!current(generation)) return;
     const entered = round.featureEvents.entered;
     const activated = round.featureEvents.levelActivated;
     const completed = round.featureEvents.completed;
     if (!entered && !activated && !completed) return;
+    if (entered) {
+      onCue('freespinScatterWin');
+      const scatters = [];
+      round.board.forEach((column, x) => column.forEach((cell, y) => { if (cell.symbol === 0) scatters.push([x, y]); }));
+      await Promise.all(scatters.map(([column, row]) => cellAnimation(column, row, 'win')));
+      if (!current(generation)) return;
+    }
+    if (completed) {
+      await delay(1000);
+      if (!current(generation)) return;
+    }
     const layer = new Container();
     overlay.addChild(layer);
     const shade = new Graphics().beginFill(0x001834, .82).drawRect(-2400, -2400, 4800, 4800).endFill();
     layer.addChild(shade);
     if (entered) {
-      onCue('freespinIntro');
-      const intro = native('FSS', layer, { animation: 'free spins_intro', scale: .75 });
-      const text = label('10 FREE SPINS\nCOLLECT GOLDEN LURES\nTO UNLOCK HIGHER MULTIPLIERS', 58);
+      onCue('FreespinIntroIn.enter');
+      const intro = native('FSS', layer, { animation: 'free spins_intro', scale: .75, loop: false });
+      const text = label(`${round.feature.remaining} FREE SPINS\nCOLLECT GOLDEN LURES\nTO UNLOCK HIGHER MULTIPLIERS`, 58);
       text.y = 350;
       layer.addChild(text);
       await delay(intro ? 2500 : 1800);
+      if (!current(generation)) return;
       updateFeature(round.feature);
+      onCue('FreespinIntroOut.enter');
       onCue('freespinStart');
     } else if (activated) {
       const value = MULTIPLIERS[round.feature.level];
       const priorValue = MULTIPLIERS[session.feature.level];
+      void fireworks.burst(meter, { x: 0, y: meterCounter.y - 40, scale: 3 });
+      onCue('freespinReset');
       onCue('freespinProgressActivation');
       await Promise.all([
         animate(meterLevels, `x${priorValue}_04_deactivation`, false, session.feature.level),
         animate(meterLevels, `x${value}_02_activation`, false, round.feature.level),
         ...fsBackplates.map(background => animate(background, `fs_level${round.feature.level + 1}_transition`)),
       ]);
+      if (!current(generation)) return;
       onCue('newLevelPopup');
-      const popup = native('freeSpinLevelPopups', layer, { animation: 'popup_appear' });
-      const text = label(`×${value} LEVEL STARTS\n5 FREE SPINS`, 80);
-      layer.addChild(text);
-      await delay(popup ? 2400 : 1800);
+      const popup = native('freeSpinLevelPopups', layer, { animation: 'popup_appear', loop: false });
+      const text = label(`×${value} LEVEL STARTS`, 64);
+      const multiplied = label('ALL WINS ARE MULTIPLIED', 64);
+      layer.addChild(text, multiplied);
+      followPopupBone(popup, text, 70);
+      followPopupBone(popup, multiplied, 170);
+      await animate(popup, 'popup_appear');
+      if (!current(generation)) return;
+      animate(popup, 'popup_idle', true);
+      await delay(1800);
+      if (!current(generation)) return;
+      await animate(popup, 'popup_dsappear');
+      if (!current(generation)) return;
       updateFeature(round.feature);
     } else {
-      onCue('freespinOutro');
+      onCue('FreespinOutroIn.enter');
+      const long = round.featureEvents.totalWinCents / round.wagerCents >= 30;
+      onCue(long
+        ? 'freespinTotalWinCountUpLong' : 'freespinTotalWinShort');
+      const rays = native('godRay', layer, { animation: 'idle' });
+      layer.setChildIndex(rays, 1);
+      const flash = new Graphics().beginFill(0xffffff).drawRect(-2050, -2050, 4100, 4100).endFill();
+      flash.alpha = 0; flash.zIndex = 1000;
+      layer.sortableChildren = true;
+      layer.addChild(flash);
+      await tween(75, progress => { flash.alpha = progress; });
+      if (!current(generation)) return;
+      await tween(300, progress => { flash.alpha = 1 - progress; });
+      if (!current(generation)) return;
+      dispose(flash);
       const total = label('FREE SPINS TOTAL WIN', 72);
       total.y = -260;
       layer.addChild(total);
-      await countWin(round.featureEvents.totalWinCents, { duration: 5550, large: true });
+      await countWin(round.featureEvents.totalWinCents, { duration: long ? 5550 : 1, large: true,
+        afterCount: long ? () => fireworks.cluster(layer) : undefined });
+      if (!current(generation)) return;
       updateFeature(null);
+      onCue('FreespinOutroOut.enter');
     }
     await tween(400, progress => { layer.alpha = 1 - progress; });
     dispose(layer);
   }
-  async function showWheel(round) {
-    if (!round.wheel) return;
+  async function wheelTrigger() {
+    const generation = cancelGeneration;
+    const trigger = new Container();
+    overlay.addChild(trigger);
+    const shade = new Graphics().beginFill(0x20002f).drawRect(-2050, -2050, 4100, 4100).endFill();
+    shade.alpha = 0;
+    trigger.addChild(shade, ad);
+    adTokens.visible = true;
     onCue('jackpotTrigger');
+    await Promise.all([animate(adTokens, 'wheel_activation'), tween(500, progress => { shade.alpha = progress * .5; })]);
+    if (!current(generation)) return null;
+    const title = native('wheelAdWin', trigger, { x: currentProjection.portrait ? 0 : 150,
+      y: currentProjection.portrait ? 0 : -150 });
+    await animate(title, 'wheel_win');
+    if (!current(generation)) return null;
+    onCue('jackpotTransition');
+    const white = new Graphics().beginFill(0xffffff).drawRect(-2050, -2050, 4100, 4100).endFill();
+    white.alpha = 0; white.zIndex = 1000;
+    overlay.addChild(white);
+    await tween(600, progress => { white.alpha = progress; });
+    if (!current(generation)) return null;
+    world.addChild(ad);
+    adTokens.visible = false;
+    tokenCount = 0;
+    animate(adFrame, 'idle_lvl_1', true);
+    dispose(trigger);
+    return white;
+  }
+  async function showWheel(round) {
+    const generation = cancelGeneration;
+    if (!current(generation)) return;
+    if (!round.wheel) return;
+    presentation('wheel');
+    const white = await wheelTrigger();
+    if (!current(generation)) return;
+    onCue('jackpotLoopBeforeStop');
     const layer = new Container();
     overlay.addChild(layer);
-    layer.addChild(new Graphics().beginFill(0x001834, .85).drawRect(-2500, -2500, 5000, 5000).endFill());
+    const wheelBackdrop = new Container();
+    wheelBackdrop.position.copyFrom(backdrop.position);
+    wheelBackdrop.scale.copyFrom(backdrop.scale);
+    wheelBackdrop.addChild(sprite('fsStaticBG'));
+    const wheelBackground = native('freeSpinBackground', wheelBackdrop,
+      { animation: currentProjection.portrait ? 'idle_portrait' : 'idle_landscape' });
+    layer.addChild(wheelBackdrop, panel);
+    panel.position.set(currentProjection.portrait ? 0 : -750, currentProjection.portrait ? -480 : 200);
+    panel.scale.set(currentProjection.portrait ? 1.2 : 1);
+    animate(panelSpine, 'jackpot_idle', true);
     const wheelContainer = new Container();
     wheelContainer.position.set(currentProjection.portrait ? 0 : 350, currentProjection.portrait ? 400 : 40);
     wheelContainer.scale.set(currentProjection.portrait ? 1.1 : .96);
+    wheelView = { backdrop: wheelBackdrop, background: wheelBackground, wheel: wheelContainer };
     layer.addChild(wheelContainer);
     const wheel = sprite('jackpotWheel', { width: 1100, height: 1100 });
     wheelContainer.addChild(wheel);
     const wheelAnimation = native('jackpotWheelAnimations', wheelContainer, { scale: .8, animation: 'active_start' });
-    await animate(wheelAnimation, 'active_start');
+    await Promise.all([animate(wheelAnimation, 'active_start'), animate(panelSpine, 'jackpot_active_start'),
+      tween(1200, progress => { if (white) white.alpha = 1 - progress; })]);
+    if (!current(generation)) return;
+    dispose(white);
     animate(wheelAnimation, 'active_loop', true);
+    animate(panelSpine, 'jackpot_active_loop', true);
     onCue('jackpotWheelLoop');
     await tween(2200, progress => { wheel.rotation = -progress * Math.PI * 8; });
+    if (!current(generation)) return;
     onCue('jackpotWheelSlowdown');
-    const pattern = ['SUPER', 'BIG', 'MAJOR', 'BIG', 'MEGA', 'BIG', 'MAJOR', 'BIG', 'MEGA', 'MAJOR', 'BIG', 'MAJOR'];
-    const index = pattern.indexOf(round.wheel.prize);
+    onCue('jackpotLoopAfterStop');
     const startRotation = wheel.rotation;
-    const finalRotation = -Math.PI * (12 + index / 6);
+    const finalRotation = wheelStopAngle(round.wheel.prize);
     await tween(1800, progress => { wheel.rotation = startRotation + (finalRotation - startRotation) * easeOut(progress); });
+    if (!current(generation)) return;
     onCue('jackpotWheelLoop', { stop: true });
     onCue('jackpotWheelStop');
-    await animate(wheelAnimation, 'active_end');
+    await Promise.all([animate(wheelAnimation, 'active_end'), animate(panelSpine, 'jackpot_active_end')]);
+    if (!current(generation)) return;
     const target = `win_${round.wheel.prize === 'SUPER' ? 'diamond' : round.wheel.prize.toLowerCase()}`;
     animate(wheelAnimation, round.wheel.prize === 'SUPER' ? 'diamond_win' : 'win');
     animate(panelSpine, target);
@@ -644,11 +956,19 @@ export async function createScene(element, { mediaManifest, onSpin = () => {},
     await countWin(round.wheelWinCents ?? Math.max(0, round.winCents - round.waysWinCents - round.cashWinCents),
       { large: true, duration: 3200,
       title: round.wheel.prize });
+    if (!current(generation)) return;
+    world.addChild(panel);
+    wheelView = null;
     dispose(layer);
     animate(panelSpine, 'idle', true);
+    resize();
+    onCue('ambience', { ambience: 'base' });
+    presentation('idle');
   }
   async function settle(round) {
+    if (destroyed) return;
     validateBoard(round.board);
+    currentWager = round.wagerCents;
     const active = spin;
     if (!active) { renderBoard(round.board); session = round; updateFeature(round.feature); return; }
     const generation = active.generation;
@@ -656,12 +976,19 @@ export async function createScene(element, { mediaManifest, onSpin = () => {},
       && performance.now() - active.started < active.profile.minimum) await delay(16);
     if (destroyed || cancelGeneration !== generation) return;
     const landings = [];
+    const scatterAnticipation = !active.previousFeature && !uiState.quick && !hurryRequested
+      && round.board[0].some(cell => cell.symbol === 0) && round.board[2].some(cell => cell.symbol === 0);
     for (let column = 0; column < 5; column++) {
       const offset = active.profile.stops[column] * 1000 / active.profile.speed;
       landings.push((async () => {
         await delay(hurryRequested ? column * 20 : offset);
         if (cancelGeneration !== generation) return;
-        await landColumn(column, round.board, active);
+        const anticipation = scatterAnticipation && column === 4;
+        const bigHint = !scatterAnticipation && !uiState.quick && !hurryRequested && round.excitement?.reel === column;
+        if (anticipation) await anticipatedLanding(column, round.board, active);
+        else if (bigHint) await anticipatedLanding(column, round.board, active,
+          { ...round.excitement, type: active.previousFeature ? 'free-spins' : 'big-win' });
+        else await landColumn(column, round.board, active);
       })());
     }
     await Promise.all(landings);
@@ -675,27 +1002,35 @@ export async function createScene(element, { mediaManifest, onSpin = () => {},
     await showCollectedCash(round);
     if (cancelGeneration !== generation || destroyed) return;
     if (round.winningCells.length) {
-      onCue(round.winCents < round.wagerCents * 1.01 ? 'microWin' : 'countUpLoop');
+      const ratio = (round.waysWinCents + round.cashWinCents) / round.wagerCents;
+      if (ratio < 15) onCue(ratio < 1.01 ? 'MicroBASIC' : `${ratio < 2.99 ? 'Small' : ratio < 7.99 ? 'Medium' : 'Large'}${active.previousFeature ? 'FREESPIN' : 'BASIC'}`);
       const keys = new Set(round.winningCells.map(([column, row]) => `${column},${row}`));
       for (let column = 0; column < 5; column++) for (let row = 0; row < 3; row++)
         cellViews[column][row].alpha = keys.has(`${column},${row}`) ? 1 : .6;
-      await Promise.all(round.winningCells.map(([column, row]) => cellAnimation(column, row, 'win')));
+      await Promise.all(round.winningCells.map(([column, row]) => cellAnimation(column, row, ratio <= 1.01 ? 'micro' : 'win')));
+      if (!current(generation)) return;
     }
     const baseWin = round.waysWinCents + round.cashWinCents;
     if (baseWin) {
       const ratio = baseWin / round.wagerCents;
       const large = ratio >= 15;
       const title = ratio >= 90 ? 'JUST FOR THE WIN' : ratio >= 60 ? 'EPIC WIN' : ratio >= 30 ? 'MEGA WIN' : large ? 'BIG WIN' : undefined;
-      if (active.previousFeature && round.multiplier > 1) {
+      if (active.previousFeature && round.multiplier > 1 && !round.featureEvents.capped) {
+        onCue('FREE_SPINS_PRE_MULTIPLIED_WIN');
+        onCue('FREE_SPINS_COUNT_UP_START');
         await countWin(baseWin / round.multiplier, { duration: 1000 });
-        onCue('freespinMultiplierBeam');
+        if (!current(generation)) return;
+        onCue('FREE_SPINS_COUNT_UP_END');
+        onCue('freespinMultiplierBeam', { multiplier: round.multiplier });
         const beam = native('freeSpinMultiplierEffect', meter);
         await animate(beam, `x${round.multiplier}_multiplier_${currentProjection.portrait ? 'portrait' : 'landscape'}`);
+        if (!current(generation)) return;
         dispose(beam);
       }
       if (large) onCue('preBigWin');
       await countWin(baseWin, { large, title, duration: large ? 4000 : ratio >= 8 ? 1000 : ratio >= 3 ? 800 : ratio >= 1.01 ? 500 : 100 });
-      onCue(large ? 'bigWinEnd' : 'countUpEnd');
+      if (!current(generation)) return;
+      if (large) onCue('bigWinEnd');
     }
     await showWheel(round);
     if (cancelGeneration !== generation || destroyed) return;
@@ -707,6 +1042,7 @@ export async function createScene(element, { mediaManifest, onSpin = () => {},
     updateFeature(round.feature);
     updatePanel(round.wagerCents);
     clear(effects);
+    void idleWayCycle(round);
   }
 
   app.ticker.add(() => {
@@ -717,6 +1053,15 @@ export async function createScene(element, { mediaManifest, onSpin = () => {},
         || hurryRequested && waiter.until - now > 150) { waiters.delete(waiter); waiter.resolve(); }
     }
     for (const object of animations) if (!object.destroyed) object.update(Math.min(app.ticker.deltaMS, 100) / 1000);
+    fireworks.update(Math.min(app.ticker.deltaMS, 100));
+    for (const binding of boneLabels) {
+      if (binding.spine.destroyed || binding.text.destroyed) { boneLabels.delete(binding); continue; }
+      const bone = binding.spine.skeleton.findBone('Diamond/Multiplier');
+      if (!bone) continue;
+      const scale = bone.scaleX;
+      binding.text.scale.set(scale * binding.fit);
+      binding.text.position.set(bone.worldX, bone.worldY + binding.offset * scale);
+    }
     if (spin) for (let column = 0; column < 5; column++) {
       if (spin.landed.has(column)) continue;
       const distance = rollingDistance(now - spin.started, spin.profile, column);
@@ -730,11 +1075,16 @@ export async function createScene(element, { mediaManifest, onSpin = () => {},
     destroy() {
       if (destroyed) return;
       destroyed = true;
+      stopPresentationAudio();
+      cycleGeneration++;
+      fireworks.destroy();
+      clearAnticipation();
       cancelGeneration++;
       observer.disconnect();
       for (const waiter of waiters) waiter.resolve();
       waiters.clear();
       animations.clear();
+      boneLabels.clear();
       app.destroy(true, { children: true, texture: false, baseTexture: false });
     } };
 }

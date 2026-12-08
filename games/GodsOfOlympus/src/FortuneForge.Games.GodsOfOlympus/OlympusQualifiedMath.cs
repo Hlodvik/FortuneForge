@@ -4,15 +4,19 @@ namespace FortuneForge.Games.GodsOfOlympus;
 internal sealed class OlympusQualifiedMath
 {
     internal const decimal TargetRtp = .965m;
+    internal const decimal HadesCommonSymbolBoost = 1.25m;
     internal static readonly (string Symbol, decimal Multiplier, int Weight)[] Paytable =
         [("2",1,0),("3",1,0),("4",1,0),("5",1,0),("6",1,0),("7",2,0),("8",3,0),("A",5,0),("J",10,0)];
     private static readonly int[] BaseWeights = [14,14,14,14,14,12,8,6,4];
+    private static readonly int[] FrequentBaseWeights = [18,16,15,13,12,10,7,5,4];
     private static readonly int[] ZeusWeights = [1,1,16,16,16,16,14,12,8];
     private static readonly int[] OtherWeights = [12,12,12,12,12,12,11,10,7];
     private static readonly string[] Symbols = ["2","3","4","5","6","7","8","A","J","X2","X3","X5","X10","FREE"];
     private readonly int[] cumulative;
+    internal (string Symbol, decimal Multiplier, int Weight)[] Awards { get; }
     internal int DrawDomain => cumulative[^1];
     private static readonly OlympusQualifiedMath Base = new(null, 100);
+    private static readonly OlympusQualifiedMath FrequentBase = new(null, 500, true);
     private static readonly OlympusQualifiedMath Zeus = new("zeus", 74);
     private static readonly OlympusQualifiedMath Poseidon = new("poseidon", 1700);
     private static readonly OlympusQualifiedMath Hades = new("hades", 288);
@@ -20,7 +24,8 @@ internal sealed class OlympusQualifiedMath
     private static readonly OlympusQualifiedMath ShortPoseidon = new("poseidon", 1150);
     private static readonly OlympusQualifiedMath ShortHades = new("hades", 110);
     internal static OlympusQualifiedMath For(string? god, string version = OlympusTumbleRules.CouncilEngineVersion) => (version, god) switch
-    { (_, null) => Base,
+    { (OlympusTumbleRules.CouncilEngineVersion, null) => FrequentBase,
+        (_, null) => Base,
         (OlympusTumbleRules.QualifiedEngineVersion, "zeus") => Zeus,
         (OlympusTumbleRules.QualifiedEngineVersion, "poseidon") => Poseidon,
         (OlympusTumbleRules.QualifiedEngineVersion, "hades") => Hades,
@@ -28,10 +33,12 @@ internal sealed class OlympusQualifiedMath
         (OlympusTumbleRules.CouncilEngineVersion, "poseidon") => ShortPoseidon,
         (OlympusTumbleRules.CouncilEngineVersion, "hades") => ShortHades,
         _ => throw new ArgumentException("Unknown Olympian patron.", nameof(god)) };
-    internal OlympusQualifiedMath(string? god, int multiplierUnitWeight)
+    internal OlympusQualifiedMath(string? god, int multiplierUnitWeight, bool frequentBase = false)
     {
         if (multiplierUnitWeight < 0) throw new ArgumentOutOfRangeException(nameof(multiplierUnitWeight));
-        var weights = god == "zeus" ? ZeusWeights : god is null ? BaseWeights : OtherWeights;
+        if (frequentBase && god is not null) throw new ArgumentException("The frequent-hit profile is base-game only.");
+        Awards = frequentBase ? Paytable.Select(rule => (rule.Symbol, rule.Multiplier * .5m, rule.Weight)).ToArray() : Paytable;
+        var weights = frequentBase ? FrequentBaseWeights : god == "zeus" ? ZeusWeights : god is null ? BaseWeights : OtherWeights;
         var all = weights.Select(value => value * 10000).Concat(new[] {
             multiplierUnitWeight * 5, multiplierUnitWeight * 2, multiplierUnitWeight, multiplierUnitWeight, 10000 }).ToArray();
         cumulative = new int[all.Length];

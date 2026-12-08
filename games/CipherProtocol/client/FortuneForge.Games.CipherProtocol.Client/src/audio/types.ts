@@ -14,7 +14,7 @@ export type CabinetSound = typeof CIPHER_SOUNDS[number]
 
 export type SoundCue = { sound: CabinetSound; durationMs?: number; strength?: number; reel?: number; loop?: boolean; offsetMs?: number; releaseMs?: number; variant?: number }
 export type SoundStop = (() => void) & { preserveOnTransition?: boolean; fadeOut?: (durationMs: number) => void; onEnded?: (listener: () => void) => void }
-export type AudioTag = 'event' | 'counter' | 'win' | 'reels' | 'music' | 'reaction'
+export type AudioTag = 'event' | 'counter' | 'win' | 'reels' | 'music' | 'music-tail' | 'reaction'
 export type AudioStep = { atMs: number; tag: AudioTag } & (
   | { kind: 'sound'; cue: SoundCue }
   | { kind: 'duck'; active: boolean }

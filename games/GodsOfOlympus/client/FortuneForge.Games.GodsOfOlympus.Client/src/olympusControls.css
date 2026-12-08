@@ -1,57 +1,50 @@
 .olympus-controls {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: max(480px, var(--olympus-board-width, 900px));
-  min-width: 0;
-  margin: 0 auto;
-  padding: .25rem clamp(.6rem, 3vw, 2rem) .35rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  border: 1px solid #d9b55d80;
-  border-radius: .7rem;
-  background: linear-gradient(180deg, #171b32e6, #090c1ce8);
-  box-shadow: inset 0 -1px 0 #f8dd8d26, 0 12px 28px #04061040;
+ position:relative;box-sizing:border-box;width:100%;height:var(--olympus-controls-height);min-width:0;margin:0;padding:12px 6% 32px;
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,1.5fr) 88px minmax(90px,1fr);align-items:center;gap:12px;
+ border:0;border-radius:0;background:none;box-shadow:none;color:#fff0bf;
 }
-.olympus-controls__wager { display: grid; gap: .25rem; min-width: 0; }
-.olympus-controls__wager label { font: 700 .65rem/1.4 Arial, sans-serif; letter-spacing: .16em; color: #d7bc7a; }
-.olympus-controls__wager select, .olympus-controls__wager output { font: 700 clamp(1.25rem, 3vw, 1.8rem)/1.25 Georgia, serif; font-variant-numeric: tabular-nums; color: #fff5dc; }
-.olympus-controls__wager select { max-width: 100%; border: 0; border-radius: .25rem; padding: .1rem 1rem .1rem 0; background: transparent; cursor: pointer; color-scheme: dark; }
-.olympus-controls__wager small { font: 600 .6rem/1.5 Arial, sans-serif; letter-spacing: .1em; color: #c4c7d1; }
-.olympus-controls__cluster { display: grid; justify-items: center; gap: .25rem; }
-.olympus-controls__row { display: flex; align-items: center; gap: .65rem; }
-.olympus-controls button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; cursor: pointer; color: #fff9e9; }
-.olympus-controls__step { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1px solid #e7d6a980; border-radius: 50%; background: #ffffff07; transition: background .15s, border-color .15s; }
-.olympus-controls__step svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
-.olympus-controls__step:hover:enabled { background: #d5b56824; border-color: #ffe6a4; }
-.olympus-controls__spin { position: relative; isolation: isolate; width: 82px; height: 82px; display: grid; place-items: center; padding: 14px; border: 2px solid #fff9e9; border-radius: 50%; background: #0b0e1b99; box-shadow: 0 0 0 3px #080c1770; transition: background .18s, box-shadow .18s, transform .12s; }
-.olympus-controls__spin-icon { width: 100%; height: 100%; fill: currentColor; filter: drop-shadow(0 2px 2px #0008); transition: transform .25s; }
-.olympus-controls__spin:hover:enabled { background: radial-gradient(circle at 40% 30%, #bd9c5455, #161b30 75%); box-shadow: 0 0 0 4px #080c1770, 0 0 0 5px #ffe2a3a6, 0 0 24px #e9c36633; }
-.olympus-controls__spin:hover:enabled:not([data-running]) .olympus-controls__spin-icon { transform: rotate(18deg); }
-.olympus-controls__spin:active:enabled { transform: scale(.94); }
-.olympus-controls__spin[data-stopping] { opacity: .6; }
-.olympus-controls__auto { min-height: 30px; min-width: 102px; display: flex; align-items: center; justify-content: center; gap: .25rem; padding: .1rem .55rem; border: 1px solid #e7d6a980; border-radius: 20px; background: #090d1c; font: 700 .61rem/1 Arial, sans-serif; letter-spacing: .06em; }
-.olympus-controls__auto svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.olympus-controls__auto[aria-pressed=true] { color: #ffe5a3; background: #6c521c80; border-color: #ffe5a3; }
-@media (max-width: 480px) {
-  .olympus-controls { padding: .3rem .6rem .4rem; gap: .5rem; }
-  .olympus-controls__row { gap: .5rem; }
-  .olympus-controls__spin { width: 72px; height: 72px; padding: 11px; }
-  .olympus-controls__wager small { font-size: .52rem; letter-spacing: .05em; }
+.olympus-controls__balance{grid-column:1;display:grid;gap:8px;min-width:0}
+.olympus-controls__balance small,.olympus-controls__wager label,.olympus-controls__wager small{font:700 clamp(8px,.85vw,11px)/1.25 'Olympus Dalek',serif;color:#dfc383;text-transform:uppercase;letter-spacing:.025em}
+.olympus-controls__balance output,.olympus-controls__wager select,.olympus-controls__wager output{font:400 clamp(20px,2.5vw,28px)/1.15 'Olympus Wild Breath',serif;font-variant-numeric:tabular-nums;color:#fff0bc;text-shadow:0 2px #382010;white-space:nowrap;min-width:0}
+.olympus-controls__balance output{font-size:clamp(17px,2vw,23px)}
+.olympus-controls__wager{grid-column:2;display:grid;grid-template-columns:36px minmax(0,1fr) 36px;align-items:center;justify-items:center;gap:5px 3px;min-width:0}
+.olympus-controls__wager label{grid-column:2;grid-row:1;white-space:nowrap}
+.olympus-controls__wager select,.olympus-controls__wager output{grid-column:2;grid-row:2;max-width:100%;text-align:center}
+.olympus-controls__wager select{appearance:none;width:100%;border:0;border-radius:2px;padding:5px 0;background:transparent;cursor:pointer;color-scheme:dark}
+.olympus-controls__wager select option{font-family:'Olympus Futura',sans-serif;background:#14203a}
+.olympus-controls__wager small{grid-column:1/-1;grid-row:3;font:800 9px/1.2 'Olympus Futura',sans-serif;color:#bdcbe0;letter-spacing:.06em}
+.olympus-controls__bet-steps{display:contents}
+.olympus-controls button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer;color:#ffecad}
+.olympus-controls__step,.olympus-controls__tool{display:grid;place-items:center;width:36px;height:44px;padding:6px;border:1px solid #d2a448;border-radius:5px;background:linear-gradient(#283c5d,#101b35);box-shadow:inset 0 1px #fff1ad55,0 3px #080e1f}
+.olympus-controls__step:first-child{grid-column:1;grid-row:2}.olympus-controls__step:last-child{grid-column:3;grid-row:2}
+.olympus-controls__step svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square}
+.olympus-controls__step:hover:enabled,.olympus-controls__tool:hover:enabled{background:linear-gradient(#3b5276,#192a4a);border-color:#ffe9a5}
+.olympus-controls__spin{grid-column:3;position:relative;isolation:isolate;width:88px;height:88px;display:grid;grid-template-rows:1fr 13px;place-items:center;padding:13px 16px 10px;border:5px solid #e6b84d;border-radius:50%;background:radial-gradient(circle at 42% 28%,#41638b,#183452 50%,#0d1734 80%);box-shadow:inset 0 0 0 2px #fff0a7,inset 0 0 0 5px #74501f,inset 0 4px 12px #04091c,0 0 0 2px #67421a,0 4px 0 2px #070f24,0 6px 12px #0008;transition:transform .12s,filter .15s}
+.olympus-controls__spin-icon{width:100%;height:100%;min-height:0;fill:currentColor;filter:drop-shadow(0 2px 1px #0008)}
+.olympus-controls__spin-label{font:700 10px/1 'Olympus Dalek',serif;letter-spacing:.04em;text-shadow:0 2px #261704}
+.olympus-controls__spin:hover:enabled{filter:brightness(1.15)}.olympus-controls__spin:active:enabled{transform:translateY(2px)}
+.olympus-game .olympus-controls__spin:disabled{opacity:1;cursor:default}.olympus-controls__spin:disabled .olympus-controls__spin-icon,.olympus-controls__spin:disabled .olympus-controls__spin-label{opacity:.4}
+.olympus-controls__utilities{grid-column:4;display:grid;justify-items:center;gap:8px}
+.olympus-controls__auto{min-height:32px;width:100%;max-width:116px;display:flex;align-items:center;justify-content:center;gap:3px;padding:5px;border:1px solid #b68c3f;border-radius:4px;background:linear-gradient(#243553,#111d35);font:700 9px/1 'Olympus Dalek',serif;box-shadow:inset 0 1px #ffe9a32b,0 2px #060c1b}
+.olympus-controls__auto svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.olympus-controls__auto[aria-pressed=true]{color:#fff0b0;background:#735323;border-color:#ffe5a3}
+.olympus-controls__tools{display:flex;align-items:center;justify-content:center;gap:8px}
+.olympus-controls__tool{height:36px;width:36px;font:700 22px/1 'Olympus Dalek',serif}.olympus-controls__tool svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:600px){
+ .olympus-controls{grid-template-columns:minmax(0,1fr) 78px minmax(0,1fr);grid-template-rows:auto auto;padding:16px 6% 30px;gap:6px 10px}
+ .olympus-controls__wager{grid-column:1;grid-row:1/3;grid-template-columns:1fr 1fr;gap:4px}
+ .olympus-controls__wager label{grid-column:1/-1;grid-row:1}.olympus-controls__wager select,.olympus-controls__wager output{grid-column:1/-1;grid-row:2;font-size:24px}
+ .olympus-controls__step:first-child{grid-column:1;grid-row:3}.olympus-controls__step:last-child{grid-column:2;grid-row:3}
+ .olympus-controls__wager small{grid-row:4;font-size:8px;letter-spacing:0}
+ .olympus-controls__balance{grid-column:3;grid-row:1;justify-items:center;gap:4px}.olympus-controls__balance output{font-size:clamp(15px,4.3vw,21px)}
+ .olympus-controls__balance small,.olympus-controls__wager label{font-size:9px}
+ .olympus-controls__spin{grid-column:2;grid-row:1/3;width:78px;height:78px;padding:12px 13px 8px}
+ .olympus-controls__utilities{grid-column:3;grid-row:2;gap:7px;width:100%}.olympus-controls__auto{font-size:8px}.olympus-controls__tools{gap:7px}
 }
-@media (max-height: 500px) {
-  .olympus-controls__spin { width: 60px; height: 60px; padding: 9px; }
-  .olympus-controls__row { gap: .5rem; }
-  .olympus-controls__auto { min-height: 24px; }
-  .olympus-controls__wager select, .olympus-controls__wager output { font-size: 1.2rem; }
+@media(max-height:500px) and (min-width:601px){
+ .olympus-controls{padding-block:10px 26px;padding-inline:5%;grid-template-columns:minmax(0,1fr) minmax(130px,1.5fr) 64px 82px;gap:6px}
+ .olympus-controls__spin{width:64px;height:64px;padding:8px 10px 6px;grid-template-rows:1fr 9px;border-width:4px}.olympus-controls__spin-label{font-size:8px}
+ .olympus-controls__utilities{gap:4px}.olympus-controls__auto{font-size:8px;min-height:26px}.olympus-controls__tools{gap:4px}.olympus-controls__tool{width:30px;height:30px}
+ .olympus-controls__balance output{font-size:15px}
 }
-@media (max-width: 350px) {
-  .olympus-controls__row { gap: .3rem; }
-  .olympus-controls { padding-inline: .55rem; }
-  .olympus-controls__spin { width: 68px; height: 68px; }
-  .olympus-controls__wager select, .olympus-controls__wager output { font-size: 1.15rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .olympus-controls *, .olympus-controls__spin { transition: none; animation: none !important; }
-}
+@media(prefers-reduced-motion:reduce){.olympus-controls *{transition:none}}

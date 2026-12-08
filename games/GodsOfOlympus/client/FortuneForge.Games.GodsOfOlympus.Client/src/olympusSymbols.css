@@ -8,6 +8,9 @@
   width: 90%; height: 94%; max-width: 90%; max-height: 94%; object-fit: contain;
   filter: drop-shadow(0 3px 2px #09030a88);
 }
+.olympus-game .olympus-reel .slot-symbol[data-symbol='8'] .slot-symbol__image {
+  width: 78%; height: 82%; max-width: 78%; max-height: 82%;
+}
 .olympus-game .olympus-reel .slot-symbol[data-symbol='ACE'] .slot-symbol__artwork::after {
   font: 900 clamp(.5rem,1.6vw,1.2rem)/1 Georgia,serif; letter-spacing: -.05em;
 }

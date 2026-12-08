@@ -31,11 +31,19 @@ function refreshHud() {
   text('auto-value', autoLeft ? String(autoLeft) : 'AUTO');
   text('feature-value', session.feature
     ? `${session.feature.remaining} FREE SPINS · ${MULTIPLIERS[session.feature.level]}×` : '243 WAYS');
-  document.getElementById('bet').disabled = busy || session.feature !== null || unresolved;
+  document.getElementById('bet').disabled = busy || session.feature !== null || unresolved || autoLeft > 0;
   document.getElementById('autoplay').disabled = unresolved;
   document.getElementById('quick').setAttribute('aria-pressed', String(quick));
   document.getElementById('sound').setAttribute('aria-pressed', String(audio?.enabled));
   document.getElementById('sound').setAttribute('aria-label', audio?.enabled ? 'Mute sound' : 'Enable sound');
+  for (const [buttonId, assetId] of [
+    ['sound', audio?.enabled ? 'uiMenuBarIconSoundTexture' : 'uiMenuBarIconSoundToggledTexture'],
+    ['quick', quick ? 'uiButtonIconQuickSpinToggledTexture' : 'uiButtonIconQuickSpinTexture'],
+    ['autoplay', autoLeft ? 'uiButtonIconAutoPlayToggledTexture' : 'uiButtonIconAutoPlayTexture'],
+  ]) {
+    const image = document.getElementById(buttonId).querySelector('img');
+    if (image && media.textures[assetId]) image.src = media.textures[assetId].url;
+  }
   document.getElementById('spin-accessible').setAttribute('aria-label', busy ? 'Hurry presentation' : 'Spin');
   scene?.setUiState({ busy, quick, wagerCents: session.feature?.wagerCents ?? wager,
     canSpin: !unresolved && (session.feature !== null || session.balanceCents >= wager) });
@@ -91,6 +99,7 @@ function mountHud() {
 
 function showPanel(title, content, bind) {
   if (panel.open) panel.close();
+  panel.oncancel = null;
   panel.innerHTML = `<header><h1 id="panel-title">${title}</h1><button class="panel-close" aria-label="Close">×</button></header>${content}`;
   panel.querySelector('.panel-close').onclick = () => panel.close();
   panel.showModal();
@@ -111,7 +120,7 @@ function openMenu() {
 }
 
 function openBets() {
-  if (busy || session.feature || unresolved) return;
+  if (busy || session.feature || unresolved || autoLeft > 0) return;
   showPanel('Choose your bet', `<div class="bet-grid">${session.bets.map(bet =>
     `<button data-bet="${bet}" class="${wager === bet ? 'selected' : ''}">${money(bet)}</button>`).join('')}</div>`, () => {
     for (const button of panel.querySelectorAll('[data-bet]')) button.onclick = () => {
@@ -200,6 +209,7 @@ async function runLoop(recover = false) {
       recover = false;
       if (round.debitCents > 0 && autoLeft > 0) autoLeft--;
       await scene.settle(round);
+      if (exiting) break;
       session = round; lastWin = round.winCents;
       if (round.featureEvents.completed) text('status', `FREE SPINS TOTAL ${money(round.featureEvents.totalWinCents)}`);
       else text('status', '');
@@ -209,10 +219,11 @@ async function runLoop(recover = false) {
       else break;
     }
   } catch (error) {
+    if (exiting) return;
     busy = false;
     scene?.setSession(session ?? api.session);
     showError(error);
-  } finally { looping = false; busy = false; refreshHud(); }
+  } finally { looping = false; busy = false; if (!exiting) refreshHud(); }
 }
 
 async function boot() {
@@ -224,9 +235,10 @@ async function boot() {
     audio.setEnabled(preference('sound', 'true') === 'true');
     scene = await createScene(host, { mediaManifest: media,
       onSpin: spinIntent, onQuickStop: spinIntent,
+      onPresentation: phase => hud.classList.toggle('presentation-wheel', phase === 'wheel'),
       onProgress: value => { loading.querySelector('progress').value = typeof value === 'number' ? value : value.loaded / value.total; },
       onCue: (name, options = {}) => {
-        if (options.ambience) void audio.ambience(options.ambience);
+        if (options.ambience) void audio.ambience(options.ambience, options.level);
         else if (options.stop) audio.stop(name, options.fade);
         else void audio.play(name, options);
       },
@@ -234,7 +246,7 @@ async function boot() {
     const initial = await api.initialize();
     session = initial.session;
     if (!session.bets.includes(wager)) wager = session.bets.includes(100) ? 100 : session.bets[0];
-    lastWin = initial.recoveredRound?.winCents ?? 0;
+    lastWin = initial.recoveredRound?.winCents ?? session.lastWinCents ?? 0;
     scene.setSession(session);
     mountHud(); refreshHud(); loading.hidden = true;
     if (initial.recoveredRound) announce(`Your interrupted round recovered. Win ${money(lastWin)}.`);

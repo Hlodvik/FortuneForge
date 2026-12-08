@@ -1,0 +1,14 @@
+golden_reel_onboarding.png
+size:492,492
+filter:Linear,Linear
+images/fs_reel_bg_dark
+bounds:2,44,80,320
+rotate:90
+images/gradient
+bounds:306,231,184,259
+offsets:45,0,274,300
+images/sym_30
+bounds:324,69,159,160
+images/win_box
+bounds:2,126,302,364
+offsets:49,43,400,450

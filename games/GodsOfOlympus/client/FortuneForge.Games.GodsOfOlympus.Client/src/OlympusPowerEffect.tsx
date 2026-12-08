@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react'
 import type { GridPosition } from '@fortuneforge/slot-client-core'
 import { OLYMPUS_PATRONS, type OlympusGod } from './divine'
-import { OLYMPUS_PATRON_ART } from './olympusPatronArt'
 import './olympusPowerEffect.css'
 
 const titles: Record<OlympusGod, string> = { zeus: 'THUNDERSTRIKE', poseidon: 'TIDAL SURGE', hades: 'UNDERWORLD' }
@@ -14,7 +13,6 @@ export function OlympusPowerEffect({ god, positions, columns, rows, instant }: {
   return <div className="olympus-power" data-god={god} data-instant={instant || undefined} aria-hidden="true">
     <div className="olympus-power__veil" />
     <div className="olympus-power__element" />
-    <img className="olympus-power__portrait" src={OLYMPUS_PATRON_ART[god]} alt="" />
     <div className="olympus-power__title"><strong>{OLYMPUS_PATRONS.find(patron => patron.id === god)!.name}</strong><small>{titles[god]}</small></div>
     <svg className="olympus-power__trails" viewBox="0 0 100 100" preserveAspectRatio="none">
       {positions.map(({ reel, row }, index) => {

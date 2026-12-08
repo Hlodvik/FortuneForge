@@ -1,3 +1,3 @@
 .cp-raster-host{display:block;position:relative;width:100%;height:100%;container-type:size;pointer-events:none;user-select:none}
-.cp-frame-sprite{display:block;position:absolute;inset:0;margin:auto;width:calc(min(100cqw,100cqh * var(--cp-frame-aspect)) * var(--cp-frame-width-scale));height:calc(min(100cqh,100cqw / var(--cp-frame-aspect)) * var(--cp-frame-height-scale));background-repeat:no-repeat;pointer-events:none;user-select:none;image-rendering:auto}
+.cp-frame-sprite{display:block;position:absolute;left:50%;top:50%;translate:-50% -50%;width:calc(min(100cqw,100cqh * var(--cp-frame-aspect)) * var(--cp-frame-width-scale));height:calc(min(100cqh,100cqw / var(--cp-frame-aspect)) * var(--cp-frame-height-scale));background-repeat:no-repeat;pointer-events:none;user-select:none;image-rendering:auto}
 .cp-frame-sprite--fill{width:calc(100cqw * var(--cp-frame-width-scale));height:calc(100cqh * var(--cp-frame-height-scale))}

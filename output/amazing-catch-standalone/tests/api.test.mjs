@@ -109,3 +109,20 @@ test('invalid server symbols cannot replace the saved authoritative result', asy
   assert.equal(api.pending().operationId, operationId);
   assert.equal(api.session.sequence, 0);
 });
+
+test('way highlight metadata must describe the actual paid symbols and award total', async () => {
+  const cells = Array.from({ length: 5 }, (_, column) => Array.from({ length: 3 }, (_, row) => [column, row])).flat();
+  for (const corruption of ['symbol', 'ways', 'total']) {
+    const api = new AmazingCatchApi({ storage: storage(), randomId: () => operationId, fetchImpl: async (url, options) => {
+      if (url.endsWith('/session')) return response(200, session());
+      if (url.includes('/operations/')) return response(404, { error: 'not-found' });
+      const result = round(JSON.parse(options.body), { winCents: 100, waysWinCents: 100,
+        balanceCents: 10000, winningCells: cells,
+        wayGroups: [{ symbol: corruption === 'symbol' ? 4 : 3, columns: 5,
+          ways: corruption === 'ways' ? 1 : 243, winCents: corruption === 'total' ? 101 : 100, cells }] });
+      return response(200, result);
+    } });
+    await api.initialize(); await assert.rejects(api.spin(100), /Invalid Amazing Catch reply: way group/);
+    assert.equal(api.pending().operationId, operationId);
+  }
+});

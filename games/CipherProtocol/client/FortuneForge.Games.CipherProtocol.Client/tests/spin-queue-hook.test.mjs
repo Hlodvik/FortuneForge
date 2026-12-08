@@ -21,14 +21,16 @@ function reply(operation, version, winCents) {
       receipt: { mathModelId: current.mathModelId, priorStateVersion: version - 1, draws: [{ maximumExclusive: 1, value: 0 }] } } }
 }
 
-async function mountController(transport, reducedMotion = false) {
+async function mountController(transport, reducedMotion = false, renderView = false) {
   const server = await createServer({ configFile: false, root: fileURLToPath(new URL('..', import.meta.url)), server: { middlewareMode: true, hmr: false }, appType: 'custom' })
   const { useCipherProtocol } = await server.ssrLoadModule('/src/useCipherProtocol.ts')
+  const View = renderView ? (await server.ssrLoadModule('/src/CipherProtocolView.tsx')).CipherProtocolView : null
   const dom = new JSDOM('<div id="root"></div>', { url: 'http://127.0.0.1/automated-test', pretendToBeVisual: true })
   let now = 0, serial = 0, controller, accountId = `automated-queue-${reducedMotion ? 'recovery' : 'wins'}`
   const pending = new Map(), originals = new Map()
   const globals = { window: dom.window, document: dom.window.document, navigator: dom.window.navigator, Element: dom.window.Element,
     sessionStorage: dom.window.sessionStorage, IS_REACT_ACT_ENVIRONMENT: true,
+    ResizeObserver: class { observe() {} disconnect() {} },
     matchMedia: () => ({ matches: reducedMotion, addEventListener() {}, removeEventListener() {} }),
     performance: { now: () => now },
     setTimeout: (callback, delay = 0, ...args) => { const token = ++serial; pending.set(token, { at: now + Math.max(0, Number(delay)), callback: () => callback(...args) }); return token },
@@ -38,7 +40,7 @@ async function mountController(transport, reducedMotion = false) {
   const { createRoot } = await import('react-dom/client')
   const root = createRoot(dom.window.document.getElementById('root'))
   const settle = async callback => { await act(async () => { callback?.(); await new Promise(resolve => setImmediate(resolve)) }) }
-  function Harness() { controller = useCipherProtocol({ account: { userId: accountId }, authenticatedFetch: transport }); return null }
+  function Harness() { controller = useCipherProtocol({ account: { userId: accountId }, authenticatedFetch: transport }); return View ? createElement(View, { controller }) : null }
   await settle(() => root.render(createElement(Harness)))
   const next = async () => {
     const entry = [...pending].sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]
@@ -148,14 +150,66 @@ test('a queued spin waits for the authored radio reaction window without dependi
   }
   const harness = await mountController(transport)
   try {
-    await harness.settle(() => { harness.c.toggleMuted(); void harness.c.spin() })
+    await harness.settle(() => { harness.c.toggleMusicMuted(); void harness.c.spin() })
     await harness.settle(() => awaiting.shift()(Response.json(reply(posts[0], 1, 2_500))))
     await harness.until(() => harness.c.frame?.event.type === 'win-evaluated')
-    assert.equal(harness.c.radioReaction.tier, 'excellent'); assert.equal(harness.c.muted, true)
+    assert.equal(harness.c.radioReaction.tier, 'excellent'); assert.equal(harness.c.musicMuted, true)
     await harness.settle(() => { void harness.c.spin(); void harness.c.spin() })
     await harness.advance(1_300)
     assert.equal(posts.length, 1, 'the shorter way-label window does not cut off the reaction')
     await harness.until(() => posts.length === 2)
     assert.equal(harness.c.radioReaction, null); assert.equal(harness.c.spinQueued, false)
+  } finally { await harness.close() }
+})
+
+test('M toggles only the music preference and ignores held keys, shortcuts and editable input', async () => {
+  const harness = await mountController(async () => Response.json(session()))
+  const press = async (target = harness.dom.window, extra = {}) => {
+    await harness.settle(() => target.dispatchEvent(new harness.dom.window.KeyboardEvent('keydown', { key: 'm', code: 'KeyM', bubbles: true, cancelable: true, ...extra })))
+  }
+  try {
+    assert.equal(harness.c.musicMuted, false)
+    await press(); assert.equal(harness.c.musicMuted, true)
+    for (const extra of [{ repeat: true }, { ctrlKey: true }, { metaKey: true }, { altKey: true }]) { await press(harness.dom.window, extra); assert.equal(harness.c.musicMuted, true) }
+    for (const html of ['<input>', '<textarea></textarea>', '<select><option>M</option></select>', '<div contenteditable="true"><span>Text</span></div>', '<div role="textbox"></div>']) {
+      const host = harness.dom.window.document.createElement('div'); host.innerHTML = html; harness.dom.window.document.body.appendChild(host)
+      await press(host.querySelector('span') ?? host.firstElementChild)
+      assert.equal(harness.c.musicMuted, true, `typing in ${html} leaves music unchanged`)
+      host.remove()
+    }
+    await press(harness.dom.window, { key: 'M', shiftKey: true }); assert.equal(harness.c.musicMuted, false)
+    await harness.settle(() => harness.c.toggleMusicMuted()); assert.equal(harness.c.musicMuted, true)
+    assert.equal(harness.c.busy, false); assert.equal(harness.c.pending, null)
+  } finally { await harness.close() }
+})
+
+test('music shortcuts preserve mouse focus without enabling navigation rings, while Tab and pointer input switch navigation state', async () => {
+  const requests = []
+  const harness = await mountController(async (path, init) => {
+    requests.push({ path, method: init?.method ?? 'GET' })
+    assert.ok(path.endsWith('/state'), 'focus checks never submit a round')
+    return Response.json(session())
+  }, false, true)
+  try {
+    const doc = harness.dom.window.document, game = doc.querySelector('.cipher-protocol'), spin = doc.querySelector('.cp-spin')
+    const press = async (key, code = key) => harness.settle(() => doc.activeElement.dispatchEvent(new harness.dom.window.KeyboardEvent('keydown', { key, code, bubbles: true, cancelable: true })))
+    assert.equal(spin.disabled, false)
+    await harness.settle(() => { spin.dispatchEvent(new harness.dom.window.Event('pointerdown', { bubbles: true })); spin.focus() })
+    assert.equal(doc.activeElement, spin)
+    assert.equal(game.dataset.keyboardNavigation, 'false')
+    await press('m', 'KeyM')
+    assert.equal(harness.c.musicMuted, true)
+    assert.equal(doc.activeElement, spin, 'music shortcut does not blur or move focus')
+    assert.equal(game.dataset.keyboardNavigation, 'false', 'music shortcut leaves pointer navigation mode in place')
+    await press('Tab')
+    assert.equal(game.dataset.keyboardNavigation, 'true', 'Tab enables the accessible control focus ring')
+    await press('m', 'KeyM')
+    assert.equal(harness.c.musicMuted, false)
+    assert.equal(doc.activeElement, spin)
+    assert.equal(game.dataset.keyboardNavigation, 'true', 'music shortcut preserves existing keyboard navigation mode')
+    await harness.settle(() => spin.dispatchEvent(new harness.dom.window.Event('pointerdown', { bubbles: true })))
+    assert.equal(game.dataset.keyboardNavigation, 'false', 'pointer interaction exits keyboard navigation mode')
+    assert.equal(doc.activeElement, spin)
+    assert.deepEqual(requests.map(request => request.method), ['GET'])
   } finally { await harness.close() }
 })

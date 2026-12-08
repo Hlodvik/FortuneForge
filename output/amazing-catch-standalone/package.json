@@ -8,6 +8,7 @@
     "dev": "node backend/server.mjs",
     "build": "vite build",
     "test": "node --test",
+    "test:browser": "npm run build && node tests/browser-flow.mjs",
     "verify:assets": "node tools/verify-assets.mjs"
   },
   "dependencies": {

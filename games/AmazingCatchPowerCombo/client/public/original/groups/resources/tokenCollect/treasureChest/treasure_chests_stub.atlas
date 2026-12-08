@@ -1,0 +1,41 @@
+treasure_chests_stub.png
+size:453,255
+filter:Linear,Linear
+images/+3 spins
+bounds:272,151,170,47
+offsets:80,48,331,107
+images/GIANT REELS
+bounds:106,31,222,49
+offsets:55,47,331,107
+rotate:90
+images/GOLDEN REEL
+bounds:164,11,187,47
+offsets:72,49,331,107
+rotate:90
+images/MULTI-COLLECT
+bounds:164,200,277,53
+offsets:27,45,331,107
+images/star
+bounds:398,29,47,56
+offsets:9,4,63,63
+images/stub/banner
+bounds:213,28,170,57
+offsets:1,0,172,65
+rotate:90
+images/stub/fish
+bounds:340,87,111,62
+offsets:18,7,146,77
+images/stub/fish_plaque
+bounds:340,22,63,56
+rotate:90
+images/stub/flare_smaller_bw
+bounds:272,31,118,66
+offsets:4,1,125,71
+rotate:90
+images/stub/pile
+bounds:2,5,248,102
+offsets:96,0,440,240
+rotate:90
+images/stub/pile_glow
+bounds:106,2,56,27
+offsets:9,0,73,46

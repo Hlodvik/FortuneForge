@@ -1,0 +1,12 @@
+free_spins_win.png
+size:458,255
+filter:Linear,Linear
+image/giant_reels
+bounds:2,73,454,83
+offsets:2,21,458,124
+image/golden_reel
+bounds:2,158,454,95
+offsets:2,15,458,124
+image/multi_collect
+bounds:2,2,454,69
+offsets:2,28,458,124

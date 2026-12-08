@@ -1,0 +1,1333 @@
+{
+  "mainAmbience": {
+    "triggerEvent": [
+      "mainAmbiance",
+      "FreespinOutroOut.enter",
+      "jackpotWheelStop"
+    ],
+    "stopList": [
+      "freeSpinScatterWin"
+    ],
+    "sound": "mainAmbience",
+    "volume": 0.4,
+    "pitch": -500,
+    "type": "ambience",
+    "restore": true,
+    "loop": true,
+    "allowOnlyOne": true
+  },
+  "freespinAmbience": {
+    "triggerEvent": [
+      "FreespinIntroOut.enter"
+    ],
+    "stopList": [
+      "mainAmbience"
+    ],
+    "sound": "freespinAmbience",
+    "volume": 0.6,
+    "pitch": -500,
+    "fadeOut": 0.1,
+    "type": "ambience",
+    "allowOnlyOne": true,
+    "followSound": "freespinAmbience1",
+    "restore": true,
+    "loop": true,
+    "stopEvent": [
+      "FreespinOutroIn.enter"
+    ]
+  },
+  "freespinAmbience1": {
+    "triggerEvent": [
+      "FreespinIntroOut.enter"
+    ],
+    "stopList": [
+      "mainAmbience"
+    ],
+    "sound": "freespinAmbience1",
+    "volume": 0.6,
+    "pitch": -500,
+    "fadeOut": 0.1,
+    "type": "ambience",
+    "allowOnlyOne": true,
+    "restore": true,
+    "loop": true,
+    "stopEvent": [
+      "FreespinOutroIn.enter"
+    ]
+  },
+  "freespinAmbience2": {
+    "triggerEvent": [
+      "freespinAmbience2"
+    ],
+    "sound": "freespinAmbience2",
+    "volume": 0.65,
+    "pitch": -500,
+    "fadeOut": 0.2,
+    "type": "ambience",
+    "allowOnlyOne": true,
+    "followSound": "freespinAmbience1",
+    "restore": true,
+    "loop": true,
+    "stopEvent": [
+      "FreespinOutroIn.enter"
+    ]
+  },
+  "freespinAmbience3": {
+    "triggerEvent": [
+      "freespinAmbience3"
+    ],
+    "sound": "freespinAmbience3",
+    "volume": 0.6,
+    "pitch": -500,
+    "fadeOut": 0.2,
+    "type": "ambience",
+    "allowOnlyOne": true,
+    "followSound": "freespinAmbience1",
+    "restore": true,
+    "loop": true,
+    "stopEvent": [
+      "FreespinOutroIn.enter"
+    ]
+  },
+  "freespinAmbience4": {
+    "triggerEvent": [
+      "freespinAmbience4"
+    ],
+    "sound": "freespinAmbience4",
+    "volume": 0.63,
+    "pitch": -500,
+    "fadeOut": 0.2,
+    "type": "ambience",
+    "allowOnlyOne": true,
+    "followSound": "freespinAmbience1",
+    "restore": true,
+    "loop": true,
+    "stopEvent": [
+      "FreespinOutroIn.enter"
+    ]
+  },
+  "freespinAmbience5": {
+    "triggerEvent": [
+      "freespinAmbience5"
+    ],
+    "sound": "freespinAmbience5",
+    "volume": 0.63,
+    "pitch": -500,
+    "fadeOut": 0.2,
+    "type": "ambience",
+    "allowOnlyOne": true,
+    "followSound": "freespinAmbience1",
+    "restore": true,
+    "loop": true,
+    "stopEvent": [
+      "FreespinOutroIn.enter"
+    ]
+  },
+  "freespinWaitingIntro": {
+    "triggerEvent": [
+      "FreespinIntroIn.enter",
+      "freespinIntro"
+    ],
+    "stopList": [
+      "mainAmbience"
+    ],
+    "sound": "freespinIntro",
+    "stopEvent": [
+      "FreespinIntroOut.enter"
+    ],
+    "volume": 0.5,
+    "pitch": -500,
+    "fadeOut": 0.2,
+    "type": "ambience",
+    "loop": true,
+    "allowOnlyOne": true
+  },
+  "freespinStart": {
+    "triggerEvent": [
+      "freespinStart"
+    ],
+    "sound": "freespinStart",
+    "volume": 0.3,
+    "type": "sfx"
+  },
+  "freespinSummary": {
+    "triggerEvent": [
+      "FreespinOutroIn.enter"
+    ],
+    "stopEvent": [
+      "FreespinOutroOut.enter"
+    ],
+    "sound": "freespinSummary",
+    "volume": 0.6,
+    "fadeOut": 0.5,
+    "type": "sfx",
+    "allowOnlyOne": true
+  },
+  "freespinWaitingOutro": {
+    "triggerEvent": [
+      "FreespinOutroIn.enter"
+    ],
+    "stopEvent": [
+      "FreespinOutroOut.enter"
+    ],
+    "sound": "freespinOutro",
+    "volume": 0.5,
+    "pitch": -500,
+    "fadeOut": 0.5,
+    "type": "ambience",
+    "allowOnlyOne": true,
+    "loop": true
+  },
+  "freespinTotalWinShort": {
+    "triggerEvent": [
+      "freespinTotalWinShort"
+    ],
+    "stopEvent": [
+      "FreespinOutroOut.enter"
+    ],
+    "sound": "freespinTotalWinShort",
+    "volume": 0.7,
+    "fadeOut": 1,
+    "type": "sfx",
+    "allowOnlyOne": true,
+    "duck": {
+      "freespinOutro": {
+        "value": 0.01,
+        "attack": 0.1,
+        "duration": 1,
+        "release": 1
+      }
+    }
+  },
+  "freespinTotalWinLong": {
+    "triggerEvent": [
+      "freespinTotalWinCountUpLong"
+    ],
+    "stopEvent": [
+      "FreespinOutroOut.enter"
+    ],
+    "sound": "freespinTotalWinLong",
+    "volume": 0.9,
+    "pitch": -500,
+    "fadeOut": 1,
+    "type": "sfx",
+    "allowOnlyOne": true,
+    "duck": {
+      "freespinOutro": {
+        "value": 0.01,
+        "attack": 0.1,
+        "duration": 6,
+        "release": 2
+      }
+    }
+  },
+  "freeSpinSummaryContinue": {
+    "triggerEvent": [
+      "freeSpinSummaryContinue"
+    ],
+    "sound": "freeSpinSummaryContinue",
+    "volume": 0.4,
+    "type": "sfx"
+  },
+  "jackpotTransition": {
+    "triggerEvent": [
+      "jackpotTransition"
+    ],
+    "sound": "jackpotTransition",
+    "volume": 0.5,
+    "type": "sfx"
+  },
+  "jackpotAmbience1": {
+    "triggerEvent": [
+      "jackpotLoopBeforeStop"
+    ],
+    "stopList": [
+      "mainAmbience"
+    ],
+    "sound": "jackpotAmbience1",
+    "volume": 0.8,
+    "pitch": -500,
+    "fadeOut": 0.3,
+    "type": "ambience",
+    "allowOnlyOne": true,
+    "restore": true,
+    "loop": true,
+    "stopEvent": [
+      "jackpotWinRegular",
+      "jackpotWinSuper"
+    ]
+  },
+  "jackpotAmbience2": {
+    "triggerEvent": [
+      "jackpotLoopAfterStop"
+    ],
+    "sound": "jackpotAmbience2",
+    "volume": 0.72,
+    "pitch": -500,
+    "fadeOut": 0.3,
+    "type": "ambience",
+    "allowOnlyOne": true,
+    "restore": true,
+    "loop": true,
+    "followSound": "jackpotAmbience1",
+    "stopEvent": [
+      "jackpotWinRegular",
+      "jackpotWinSuper"
+    ]
+  },
+  "jackpotWheelLoop": {
+    "triggerEvent": [
+      "jackpotWheelLoop"
+    ],
+    "sound": "jackpotWheelLoop",
+    "volume": 0.8,
+    "loop": true,
+    "fadeIn": 0.1,
+    "fadeOut": 0.2,
+    "type": "sfx",
+    "stopEvent": [
+      "jackpotWheelSlowdown"
+    ]
+  },
+  "jackpotWheelStopButton": {
+    "triggerEvent": [
+      "jackpotWheelStopButton"
+    ],
+    "sound": "jackpotWheelStopButton",
+    "volume": 0.7,
+    "fadeOut": 0.2,
+    "type": "sfx",
+    "stopEvent": [
+      "jackpotWheelStop"
+    ]
+  },
+  "jackpotWheelSlowdown": {
+    "triggerEvent": [
+      "jackpotWheelSlowdown"
+    ],
+    "sound": "jackpotWheelSlowdown",
+    "volume": 0.8,
+    "fadeOut": 0.2,
+    "type": "sfx",
+    "stopEvent": [
+      "jackpotWheelStop"
+    ]
+  },
+  "jackpotWheelStop": {
+    "triggerEvent": [
+      "jackpotWheelStop"
+    ],
+    "sound": "jackpotWheelStop",
+    "volume": 0.9,
+    "type": "sfx",
+    "duck": {
+      "mainAmbience": {
+        "value": 0.01,
+        "attack": 0.05,
+        "duration": 4,
+        "release": 2
+      },
+      "jackpotAmbience1": {
+        "value": 0.5,
+        "attack": 0.05,
+        "duration": 4,
+        "release": 2
+      },
+      "jackpotAmbience2": {
+        "value": 0.4,
+        "attack": 0.05,
+        "duration": 4,
+        "release": 2
+      }
+    }
+  },
+  "jackpotUpdate": {
+    "triggerEvent": [
+      "jackpotUpdate"
+    ],
+    "sound": "jackpotUpdate",
+    "volume": 0.5,
+    "type": "sfx"
+  },
+  "jackpotTokenAttention": {
+    "triggerEvent": [
+      "jackpotTokenReelLand"
+    ],
+    "sound": "jackpotTokenAttention",
+    "volume": 0.35,
+    "allowOnlyOneUntilTime": 0.2,
+    "type": "sfx"
+  },
+  "jackpotTokenLand": {
+    "triggerEvent": [
+      "jackpotTokenLand"
+    ],
+    "sound": "jackpotToken",
+    "volume": 0.7,
+    "allowOnlyOneUntilTime": 0.2,
+    "type": "sfx"
+  },
+  "jackpotTokenDetach": {
+    "triggerEvent": [
+      "jackpotTokenDetach"
+    ],
+    "sound": "jackpotTokenDetach",
+    "volume": 0.7,
+    "type": "sfx"
+  },
+  "jackpotTrigger": {
+    "triggerEvent": [
+      "jackpotTrigger"
+    ],
+    "sound": "jackpotTrigger",
+    "volume": 0.9,
+    "type": "sfx",
+    "duck": {
+      "mainAmbience": {
+        "value": 0.01,
+        "attack": 4,
+        "duration": 7,
+        "release": 2
+      }
+    }
+  },
+  "jackpotWinRegular": {
+    "triggerEvent": [
+      "jackpotWinRegular"
+    ],
+    "sound": "jackpotWinRegular",
+    "volume": 0.8,
+    "type": "sfx"
+  },
+  "jackpotWinSuper": {
+    "triggerEvent": [
+      "jackpotWinSuper"
+    ],
+    "sound": "jackpotWinSuper",
+    "volume": 0.8,
+    "type": "sfx"
+  },
+  "menuButton": {
+    "triggerEvent": [
+      "MenuButton",
+      "jftw-betAndAutoplayItem"
+    ],
+    "sound": "menuButton",
+    "type": "sfx",
+    "volume": [
+      0.3,
+      0.4
+    ],
+    "pitch": [
+      -50,
+      50
+    ]
+  },
+  "spinButton": {
+    "triggerEvent": [
+      "jftw-spinButton",
+      "jftw-autoplaySpinStartButton",
+      "jftw-autoplaySpinStopButton"
+    ],
+    "sound": "spinButton",
+    "volume": 0.4,
+    "type": "sfx"
+  },
+  "quickStop": {
+    "triggerEvent": [
+      "spinQuickStopRequest"
+    ],
+    "sound": "quickStop",
+    "volume": 0.6,
+    "type": "sfx"
+  },
+  "reelSpin": {
+    "triggerEvent": [
+      "spinStart"
+    ],
+    "sound": "reelSpin",
+    "volume": 0.35,
+    "fadeIn": 0.25,
+    "fadeOut": 0.25,
+    "type": "sfx",
+    "loop": true,
+    "stopEvent": [
+      "spinComplete"
+    ],
+    "restore": true
+  },
+  "reelSpinFreeSpin": {
+    "triggerEvent": [
+      "spinStart.freespins"
+    ],
+    "sound": "reelSpinFs",
+    "volume": 0.27,
+    "fadeIn": 0.7,
+    "fadeOut": 0.25,
+    "type": "sfx",
+    "loop": true,
+    "stopEvent": [
+      "spinComplete.freespins"
+    ],
+    "restore": true
+  },
+  "reelStop": {
+    "triggerEvent": [
+      "reelBounce",
+      "reelExcitementBounce"
+    ],
+    "sound": "reelStop",
+    "volume": [
+      0.5,
+      0.6
+    ],
+    "pitch": [
+      -50,
+      50
+    ],
+    "type": "sfx"
+  },
+  "reelStopFreeSpin": {
+    "triggerEvent": [
+      "reelBounce.freespins",
+      "reelExcitementBounce.freespins"
+    ],
+    "sound": "reelStopFs",
+    "volume": [
+      0.12,
+      0.2
+    ],
+    "pitch": [
+      -50,
+      50
+    ],
+    "type": "sfx"
+  },
+  "countUpEnd": {
+    "triggerEvent": [
+      "FREE_SPINS_COUNT_UP_END"
+    ],
+    "sound": "countUpEnd",
+    "volume": 0.8,
+    "delayStart": 0.3,
+    "type": "sfx",
+    "stopList": [
+      "countUpLoop"
+    ]
+  },
+  "countUpLoop": {
+    "triggerEvent": [
+      "FREE_SPINS_COUNT_UP_START"
+    ],
+    "sound": "countUpLoop",
+    "volume": 0.3,
+    "delayStart": 0.7,
+    "fadeOut": 0.3,
+    "type": "sfx",
+    "loop": true
+  },
+  "microWin": {
+    "triggerEvent": [
+      "MicroBASIC",
+      "MicroRESPIN"
+    ],
+    "sound": "microWin",
+    "volume": 0.75,
+    "fadeOut": 1.5,
+    "type": "sfx",
+    "stopEvent": [
+      "SKIP_COUNTUP"
+    ],
+    "duck": {
+      "mainAmbience": {
+        "value": 0.4,
+        "attack": 0.1,
+        "duration": 1,
+        "release": 0.5
+      }
+    }
+  },
+  "smallWin": {
+    "triggerEvent": [
+      "SmallBASIC",
+      "SmallRESPIN",
+      "SmallFREESPIN"
+    ],
+    "sound": "smallWin",
+    "volume": 0.7,
+    "fadeOut": 0.5,
+    "type": "sfx",
+    "stopEvent": [
+      "SKIP_COUNTUP"
+    ],
+    "duck": {
+      "mainAmbience": {
+        "value": 0.1,
+        "attack": 0.3,
+        "duration": 2,
+        "release": 1
+      }
+    }
+  },
+  "mediumWin": {
+    "triggerEvent": [
+      "MediumBASIC",
+      "MediumRESPIN",
+      "MediumFREESPIN"
+    ],
+    "sound": "mediumWin",
+    "volume": 0.7,
+    "fadeOut": 1.5,
+    "type": "sfx",
+    "stopEvent": [
+      "SKIP_COUNTUP"
+    ],
+    "duck": {
+      "mainAmbience": {
+        "value": 0.1,
+        "attack": 0.3,
+        "duration": 2.5,
+        "release": 1.5
+      }
+    }
+  },
+  "largeWin": {
+    "triggerEvent": [
+      "LargeBASIC",
+      "LargeRESPIN",
+      "LargeFREESPIN"
+    ],
+    "sound": "largeWin",
+    "volume": 0.7,
+    "fadeOut": 1.5,
+    "type": "sfx",
+    "stopEvent": [
+      "SKIP_COUNTUP"
+    ],
+    "duck": {
+      "mainAmbience": {
+        "value": 0.1,
+        "attack": 0.3,
+        "duration": 2.7,
+        "release": 1.5
+      }
+    }
+  },
+  "freespinWin1": {
+    "triggerEvent": [
+      "FREE_SPINS_PRE_MULTIPLIED_WIN"
+    ],
+    "sound": "freespinWin1",
+    "volume": 0.82,
+    "fadeOut": 0.2,
+    "delayStart": 0.1,
+    "allowOnlyOneUntilTime": 2,
+    "type": "sfx",
+    "stopEvent": [
+      "SKIP_COUNTUP"
+    ],
+    "duck": {
+      "freespinAmbience1": {
+        "value": 0.01,
+        "attack": 0.2,
+        "duration": 1.7,
+        "release": 2
+      },
+      "freespinAmbience2": {
+        "value": 0.01,
+        "attack": 0.2,
+        "duration": 1.7,
+        "release": 2
+      },
+      "freespinAmbience3": {
+        "value": 0.01,
+        "attack": 0.2,
+        "duration": 1.7,
+        "release": 2
+      },
+      "freespinAmbience4": {
+        "value": 0.01,
+        "attack": 0.2,
+        "duration": 1.7,
+        "release": 2
+      },
+      "freespinAmbience5": {
+        "value": 0.01,
+        "attack": 0.2,
+        "duration": 1.7,
+        "release": 2
+      }
+    }
+  },
+  "freespinWin2": {
+    "triggerEvent": [
+      "FREE_SPINS_PRE_SPEED_UP_COUNT_UP_WIN"
+    ],
+    "sound": "freespinWin2",
+    "delayStart": 0.05,
+    "volume": 0.75,
+    "fadeOut": 1.5,
+    "type": "sfx",
+    "stopEvent": [
+      "SKIP_COUNTUP"
+    ],
+    "duck": {
+      "freespinWin1": {
+        "value": 0.05,
+        "attack": 0.3,
+        "duration": 1,
+        "release": 2
+      },
+      "countUpEnd": {
+        "value": 0.5,
+        "attack": 0.5,
+        "duration": 2,
+        "release": 2
+      }
+    }
+  },
+  "preBigWin": {
+    "triggerEvent": [
+      "preBigWin"
+    ],
+    "stopEvent": [
+      "BIG_WIN_COUNTUP_START"
+    ],
+    "sound": "preBigWin",
+    "volume": 0.7,
+    "pitch": -500,
+    "fadeOut": 0.3,
+    "duck": {
+      "mainAmbience": {
+        "value": 0,
+        "attack": 0.1
+      },
+      "freespinAmbience": {
+        "value": 0,
+        "attack": 0.1
+      },
+      "freespinAmbience1": {
+        "value": 0,
+        "attack": 0.1
+      },
+      "freespinAmbience2": {
+        "value": 0,
+        "attack": 0.1
+      },
+      "freespinAmbience3": {
+        "value": 0,
+        "attack": 0.1
+      },
+      "freespinAmbience4": {
+        "value": 0,
+        "attack": 0.1
+      },
+      "freespinAmbience5": {
+        "value": 0,
+        "attack": 0.1
+      }
+    },
+    "type": "sfx"
+  },
+  "bigMegaLoop": {
+    "triggerEvent": [
+      "BIG_WIN_COUNTUP_START"
+    ],
+    "sound": "bigMegaLoop",
+    "volume": 1,
+    "pitch": -500,
+    "fadeOut": 0.2,
+    "duck": {
+      "mainAmbience": {
+        "value": 0,
+        "attack": 0.1
+      },
+      "freespinAmbience": {
+        "value": 0,
+        "attack": 0.1
+      },
+      "freespinAmbience1": {
+        "value": 0,
+        "attack": 0.1
+      },
+      "freespinAmbience2": {
+        "value": 0,
+        "attack": 0.1
+      },
+      "freespinAmbience3": {
+        "value": 0,
+        "attack": 0.1
+      },
+      "freespinAmbience4": {
+        "value": 0,
+        "attack": 0.1
+      },
+      "freespinAmbience5": {
+        "value": 0,
+        "attack": 0.1
+      },
+      "freespinWin1": {
+        "value": 0.1,
+        "attack": 0.3
+      },
+      "countUpEnd": {
+        "value": 0.1,
+        "attack": 0.3
+      }
+    },
+    "type": "ambience"
+  },
+  "bigWinCountUpEnd": {
+    "triggerEvent": [
+      "BIG_WIN_DONEBigwin",
+      "BIG_WIN_DONEMegawin",
+      "BIG_WIN_DONEJustForTheWin",
+      "BIG_WIN_DONEEpicwin"
+    ],
+    "sound": "bigWinEnd",
+    "volume": 1,
+    "stopList": [
+      "bigMegaLoop",
+      "justForEpicLoop",
+      "preBigWin"
+    ],
+    "duck": {
+      "mainAmbience": {
+        "value": 0.1,
+        "attack": 0.01,
+        "duration": 0.1,
+        "release": 4.5
+      },
+      "freespinAmbience": {
+        "value": 0.1,
+        "attack": 0.01,
+        "duration": 0.1,
+        "release": 4.5
+      },
+      "freespinAmbience1": {
+        "value": 0.1,
+        "attack": 0.01,
+        "duration": 0.1,
+        "release": 4.5
+      },
+      "freespinAmbience2": {
+        "value": 0.1,
+        "attack": 0.01,
+        "duration": 0.1,
+        "release": 4.5
+      },
+      "freespinAmbience3": {
+        "value": 0.1,
+        "attack": 0.01,
+        "duration": 0.1,
+        "release": 4.5
+      },
+      "freespinAmbience4": {
+        "value": 0.1,
+        "attack": 0.01,
+        "duration": 0.1,
+        "release": 4.5
+      },
+      "freespinAmbience5": {
+        "value": 0.1,
+        "attack": 0.01,
+        "duration": 0.1,
+        "release": 4.5
+      }
+    },
+    "type": "sfx"
+  },
+  "freespinAttention1": {
+    "triggerEvent": [
+      "freespinAttention1"
+    ],
+    "sound": "freespinAttention1",
+    "allowOnlyOneUntilTime": 0.1,
+    "volume": 0.5,
+    "type": "sfx"
+  },
+  "freespinAttention2": {
+    "triggerEvent": [
+      "freespinAttention2"
+    ],
+    "sound": "freespinAttention2",
+    "volume": 0.5,
+    "type": "sfx",
+    "duck": {
+      "freespinAttention1": {
+        "value": 0.3,
+        "attack": 0.1
+      }
+    }
+  },
+  "freespinAttention3": {
+    "triggerEvent": [
+      "freespinAttention3"
+    ],
+    "sound": "freespinAttention3",
+    "volume": 0.5,
+    "type": "sfx",
+    "duck": {
+      "freespinAttention2": {
+        "value": 0.3,
+        "attack": 0.1
+      }
+    }
+  },
+  "moneySymAttention1": {
+    "triggerEvent": [
+      "moneySymAttention1"
+    ],
+    "sound": "moneySymAttention1",
+    "allowOnlyOneUntilTime": 0.1,
+    "volume": 0.65,
+    "type": "sfx"
+  },
+  "moneySymAttention2": {
+    "triggerEvent": [
+      "moneySymAttention2"
+    ],
+    "sound": "moneySymAttention2",
+    "volume": 0.7,
+    "allowOnlyOneUntilTime": 0.1,
+    "type": "sfx",
+    "duck": {
+      "moneySymAttention1": {
+        "value": 0.3,
+        "attack": 0.1
+      }
+    }
+  },
+  "moneySymAttention3": {
+    "triggerEvent": [
+      "moneySymAttention3"
+    ],
+    "sound": "moneySymAttention3",
+    "volume": 0.75,
+    "allowOnlyOneUntilTime": 0.1,
+    "type": "sfx",
+    "duck": {
+      "moneySymAttention2": {
+        "value": 0.3,
+        "attack": 0.1
+      }
+    }
+  },
+  "goldenLureAttention": {
+    "triggerEvent": [
+      "goldenLureAttention"
+    ],
+    "sound": "goldenLureAttention",
+    "allowOnlyOneUntilTime": 0.1,
+    "volume": 0.6,
+    "type": "sfx"
+  },
+  "freespinGemDetach": {
+    "triggerEvent": [
+      "freespinProgressUpdateStart"
+    ],
+    "sound": "freeSpinGemDetach",
+    "volume": 0.55,
+    "type": "sfx"
+  },
+  "freespinScatterWin": {
+    "triggerEvent": [
+      "freespinScatterWin"
+    ],
+    "stopEvent": [
+      "mainAmbience"
+    ],
+    "sound": "freespinScatterWin",
+    "volume": 0.95,
+    "type": "sfx",
+    "duck": {
+      "mainAmbience": {
+        "value": 0.01,
+        "attack": 0.1,
+        "duration": 5
+      }
+    }
+  },
+  "newLevelPopup": {
+    "triggerEvent": [
+      "newLevelPopup"
+    ],
+    "sound": "newLevelPopup",
+    "volume": 0.9,
+    "type": "sfx",
+    "duck": {
+      "freespinAmbience1": {
+        "value": 0.01,
+        "attack": 0.7,
+        "duration": 1.5,
+        "release": 2
+      },
+      "freespinAmbience2": {
+        "value": 0.01,
+        "attack": 1,
+        "duration": 1.5,
+        "release": 2
+      },
+      "freespinAmbience3": {
+        "value": 0.01,
+        "attack": 1,
+        "duration": 1.5,
+        "release": 2
+      },
+      "freespinAmbience4": {
+        "value": 0.01,
+        "attack": 1,
+        "duration": 1.5,
+        "release": 2
+      },
+      "freespinAmbience5": {
+        "value": 0.01,
+        "attack": 1,
+        "duration": 1.5,
+        "release": 2
+      }
+    }
+  },
+  "freespinCounter": {
+    "triggerEvent": [
+      "FREESPIN_COUNTDOWN"
+    ],
+    "sound": "freespinCounter",
+    "volume": 0.3,
+    "type": "sfx"
+  },
+  "freespinReset": {
+    "triggerEvent": [
+      "freespinReset"
+    ],
+    "sound": "freespinReset",
+    "volume": 0.5,
+    "type": "sfx"
+  },
+  "freespinProgressUpdate": {
+    "triggerEvent": [
+      "freespinProgressUpdate"
+    ],
+    "sound": "freespinProgressUpdate",
+    "volume": 0.5,
+    "type": "sfx"
+  },
+  "freespinProgressUnlock": {
+    "triggerEvent": [
+      "freespinProgressUnlock"
+    ],
+    "sound": "freespinProgressUnlock",
+    "volume": 0.9,
+    "type": "sfx",
+    "duck": {
+      "freespinAmbience1": {
+        "value": 0.3,
+        "attack": 0.2,
+        "duration": 1,
+        "release": 0.2
+      },
+      "freespinAmbience2": {
+        "value": 0.3,
+        "attack": 0.1,
+        "duration": 1,
+        "release": 0.1
+      },
+      "freespinAmbience3": {
+        "value": 0.3,
+        "attack": 0.1,
+        "duration": 1,
+        "release": 0.1
+      },
+      "freespinAmbience4": {
+        "value": 0.3,
+        "attack": 0.1,
+        "duration": 1,
+        "release": 0.1
+      },
+      "freespinAmbience5": {
+        "value": 0.3,
+        "attack": 0.1,
+        "duration": 1,
+        "release": 0.1
+      }
+    }
+  },
+  "freespinProgressActivation": {
+    "triggerEvent": [
+      "freespinProgressActivation"
+    ],
+    "sound": "freespinProgressActivation",
+    "volume": 0.5,
+    "type": "sfx"
+  },
+  "freespinMultiplierBeam": {
+    "triggerEvent": [
+      "freespinMultiplierBeam"
+    ],
+    "sound": "freespinMultiplierBeam",
+    "volume": 0.6,
+    "type": "sfx"
+  },
+  "collectSymbolAttention": {
+    "triggerEvent": [
+      "collectSymbolAttention"
+    ],
+    "sound": "collectSymbolAttention",
+    "volume": 0.8,
+    "type": "sfx"
+  },
+  "transfer": {
+    "triggerEvent": [
+      "collectSymCollect"
+    ],
+    "sound": "transfer",
+    "volume": 0.7,
+    "delayStart": 0.6,
+    "type": "sfx"
+  },
+  "collectSymCollect": {
+    "triggerEvent": [
+      "collectSymCollect"
+    ],
+    "sound": "collectSymCollect",
+    "volume": 0.5,
+    "type": "sfx"
+  },
+  "collectSymPay": {
+    "triggerEvent": [
+      "collectSymPay"
+    ],
+    "sound": "collectSymPay",
+    "volume": 0.5,
+    "type": "sfx"
+  },
+  "freeSpinExcitemendEnd": {
+    "triggerEvent": [
+      "freeSpinExcitementEnd"
+    ],
+    "sound": "freeSpinExcitemendEnd",
+    "volume": 0.7,
+    "type": "sfx"
+  },
+  "excitement1": {
+    "triggerEvent": [
+      "bigWinExcitementStart1"
+    ],
+    "sound": "excitement1",
+    "stopEvent": [
+      "bigWinExcitementEnd1"
+    ],
+    "volume": 0.9,
+    "fadeOut": 0.7,
+    "duck": {
+      "mainAmbience": {
+        "value": 0.1,
+        "attack": 0.5,
+        "duration": 2.7,
+        "release": 1
+      },
+      "freespinAmbience1": {
+        "value": 0,
+        "attack": 0.5,
+        "duration": 2.7,
+        "release": 1
+      },
+      "freespinAmbience2": {
+        "value": 0,
+        "attack": 0.5,
+        "duration": 2.7,
+        "release": 1
+      },
+      "freespinAmbience3": {
+        "value": 0,
+        "attack": 0.5,
+        "duration": 2.7,
+        "release": 1
+      },
+      "freespinAmbience4": {
+        "value": 0,
+        "attack": 0.5,
+        "duration": 2.7,
+        "release": 1
+      },
+      "freespinAmbience5": {
+        "value": 0,
+        "attack": 0.5,
+        "duration": 2.7,
+        "release": 1
+      },
+      "reelSpin": {
+        "value": 0,
+        "attack": 1.2,
+        "release": 0.2
+      }
+    },
+    "type": "sfx"
+  },
+  "excitement2": {
+    "triggerEvent": [
+      "bigWinExcitementStart2"
+    ],
+    "sound": "excitement2",
+    "stopEvent": [
+      "bigWinExcitementEnd2",
+      "freeSpinScatterWin"
+    ],
+    "volume": 0.9,
+    "fadeOut": 0.5,
+    "duck": {
+      "mainAmbience": {
+        "value": 0.1,
+        "attack": 0.5,
+        "duration": 2.7,
+        "release": 1
+      },
+      "freespinAmbience1": {
+        "value": 0,
+        "attack": 0.5,
+        "duration": 2.7,
+        "release": 1
+      },
+      "freespinAmbience2": {
+        "value": 0,
+        "attack": 0.5,
+        "duration": 2.7,
+        "release": 1
+      },
+      "freespinAmbience3": {
+        "value": 0,
+        "attack": 0.5,
+        "duration": 1.7,
+        "release": 1
+      },
+      "freespinAmbience4": {
+        "value": 0,
+        "attack": 0.5,
+        "duration": 2.7,
+        "release": 1
+      },
+      "freespinAmbience5": {
+        "value": 0,
+        "attack": 0.5,
+        "duration": 2.7,
+        "release": 1
+      },
+      "reelSpin": {
+        "value": 0,
+        "attack": 0.2,
+        "release": 0.2
+      }
+    },
+    "type": "sfx"
+  },
+  "excitement3": {
+    "triggerEvent": [
+      "bigWinExcitementStart3"
+    ],
+    "sound": "excitement3",
+    "stopEvent": [
+      "bigWinExcitementEnd3"
+    ],
+    "volume": 0.9,
+    "fadeOut": 0.5,
+    "duck": {
+      "mainAmbience": {
+        "value": 0.1,
+        "attack": 0.5,
+        "duration": 3,
+        "release": 1
+      },
+      "freespinAmbience1": {
+        "value": 0,
+        "attack": 0.5,
+        "duration": 3,
+        "release": 1
+      },
+      "freespinAmbience2": {
+        "value": 0,
+        "attack": 0.5,
+        "duration": 3,
+        "release": 1
+      },
+      "freespinAmbience3": {
+        "value": 0,
+        "attack": 0.5,
+        "duration": 3,
+        "release": 1
+      },
+      "freespinAmbience4": {
+        "value": 0,
+        "attack": 0.5,
+        "duration": 2,
+        "release": 1
+      },
+      "freespinAmbience5": {
+        "value": 0.1,
+        "attack": 0.5,
+        "duration": 1.5,
+        "release": 1
+      },
+      "reelSpin": {
+        "value": 0,
+        "attack": 0.2,
+        "release": 0.2
+      }
+    },
+    "type": "sfx"
+  },
+  "freeSpinExcitementStart": {
+    "triggerEvent": [
+      "freeSpinExcitementStart"
+    ],
+    "sound": "freeSpinExcitement",
+    "stopEvent": [
+      "freeSpinExcitementEnd"
+    ],
+    "volume": 0.8,
+    "fadeOut": 1,
+    "duck": {
+      "mainAmbience": {
+        "value": 0.1,
+        "attack": 0.5,
+        "duration": 3,
+        "release": 1
+      },
+      "freespinAmbience1": {
+        "value": 0.1,
+        "attack": 0.5,
+        "duration": 3,
+        "release": 1
+      },
+      "freespinAmbience2": {
+        "value": 0.1,
+        "attack": 0.5,
+        "duration": 3,
+        "release": 1
+      },
+      "freespinAmbience3": {
+        "value": 0.1,
+        "attack": 0.5,
+        "duration": 3,
+        "release": 1
+      },
+      "freespinAmbience4": {
+        "value": 0.1,
+        "attack": 0.5,
+        "duration": 3,
+        "release": 1
+      },
+      "freespinAmbience5": {
+        "value": 0.1,
+        "attack": 0.5,
+        "duration": 3,
+        "release": 1
+      },
+      "reelSpin": {
+        "value": 0,
+        "attack": 0.2,
+        "release": 0.2
+      }
+    },
+    "type": "sfx"
+  }
+}

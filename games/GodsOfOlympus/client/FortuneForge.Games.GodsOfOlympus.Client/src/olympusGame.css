@@ -10,7 +10,8 @@
 .olympus-game__tumble-total strong { font-size:clamp(1rem,2.5vw,2rem); }
 .olympus-game__temple { width:100%; max-width:1200px; margin:auto; height:100%; display:grid; grid-template:minmax(0,1fr) auto / minmax(0,1fr); gap:.25rem; min-width:0; min-height:0; }
 .olympus-game__stage { display:grid; place-items:center; min-width:0; min-height:0; }
-.olympus-game__cabinet { width:var(--olympus-board-width,100%); height:var(--olympus-board-height,100%); max-width:100%; max-height:100%; min-width:0; min-height:0; margin:auto; }
+.olympus-game__cabinet { width:var(--olympus-board-width,100%); height:auto; max-width:100%; max-height:100%; min-width:0; min-height:0; margin:auto; }
+.olympus-game__board { box-sizing:border-box; position:relative; width:100%; height:var(--olympus-board-height,100%); padding:calc(var(--olympus-cabinet-height,600px) * .055) 5.5% 8px; min-width:0; min-height:0; }
 .olympus-game .slot-game-frame { width:100%; height:100%; aspect-ratio:auto; }
 .olympus-game .slot-game-frame__visuals { inset:auto; width:100%; height:100%; }
 .olympus-game__cabinet .slot-machine__reels { height:100%; }

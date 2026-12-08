@@ -102,6 +102,14 @@ public sealed record OlympusCouncilRules(int ChargeTarget, int InitialSpins, int
 
 public static class OlympusGodPowers
 {
+    private static readonly (int Count, int CumulativeWeight)[] TidalWildCounts = [(2,70),(3,88),(4,96),(5,99),(6,100)];
+    private static readonly string[] ZeusUpgrades = ["8", "A", "J"];
+
+    internal static string? HadesTarget(IEnumerable<string> symbols) => symbols
+        .Where(symbol => symbol is not ("FREE" or "ACE") && !symbol.StartsWith('X'))
+        .GroupBy(symbol => symbol).OrderByDescending(group => group.Count())
+        .ThenBy(group => group.Key, StringComparer.Ordinal).FirstOrDefault()?.Key;
+
     public static OlympusGodPower? Apply(string[][] reels, OlympusDivineContext context, Func<int, int> next)
     {
         if (!context.IsBonus || context.SpinsPlayed % OlympusDivineState.PowerInterval != 0) return null;
@@ -117,8 +125,7 @@ public static class OlympusGodPowers
         }
         if (context.God == "hades")
         {
-            var target = eligible.GroupBy(p => reels[p.Reel][p.Row]).Where(g => g.Key != "ACE")
-                .OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal).FirstOrDefault()?.Key;
+            var target = HadesTarget(reels.SelectMany(reel => reel));
             if (target is not null)
             {
                 var choices = eligible.Where(p => reels[p.Reel][p.Row] != target).ToList();
@@ -128,13 +135,18 @@ public static class OlympusGodPowers
         }
         else if (context.God == "poseidon")
         {
-            for (var i = 0; i < 2 && eligible.Count > 0; i++)
+            var draw = next(TidalWildCounts[^1].CumulativeWeight);
+            if ((uint)draw >= (uint)TidalWildCounts[^1].CumulativeWeight)
+                throw new InvalidOperationException("Invalid tidal surge draw.");
+            var count = TidalWildCounts.First(value => draw < value.CumulativeWeight).Count;
+            eligible.RemoveAll(position => reels[position.Reel][position.Row] == "ACE");
+            for (var i = 0; i < count && eligible.Count > 0; i++)
             { var index = next(eligible.Count); Replace(eligible[index], "ACE"); eligible.RemoveAt(index); }
         }
         else
         {
             foreach (var position in eligible.Where(p => reels[p.Reel][p.Row] is "2" or "3"))
-                Replace(position, new[] { "8", "A", "J", "ACE" }[next(4)]);
+                Replace(position, ZeusUpgrades[next(ZeusUpgrades.Length)]);
         }
         return new(context.God!, changed, reels.Select(column => (IReadOnlyList<string>)column.ToArray()).ToArray());
     }

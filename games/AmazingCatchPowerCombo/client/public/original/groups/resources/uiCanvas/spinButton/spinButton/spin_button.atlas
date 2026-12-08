@@ -1,0 +1,12 @@
+spin_button.png
+size:541,541
+filter:Linear,Linear
+spin
+bounds:302,345,188,194
+offsets:2,1,196,196
+spin_base
+bounds:2,241,298,298
+spin_icon_autoplay_start
+bounds:2,2,237,237
+spin_icon_autoplay_stop
+bounds:302,231,113,112

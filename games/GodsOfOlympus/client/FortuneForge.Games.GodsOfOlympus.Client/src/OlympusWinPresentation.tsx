@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { usePrefersReducedMotion, type GridPosition } from '@fortuneforge/slot-client-core'
 import { GODS_OF_OLYMPUS_SYMBOLS as symbols } from './symbols'
-import { OlympusReferenceAura } from './OlympusReferenceAura'
+import { OlympusCongratulations } from './OlympusCongratulations'
+import niceArt from './assets/art/reference/nice.png'
+import sensationalArt from './assets/art/reference/sensational.png'
+import superbArt from './assets/art/reference/superb.png'
+import megaArt from './assets/art/reference/mega.png'
 import './olympusWinPresentation.css'
 
 const currency = new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR' })
@@ -49,8 +53,8 @@ export type OlympusCelebration = {
 }
 
 const REFERENCE_WIN_TITLES = {
-  big: { title: 'NICE!' }, mega: { title: 'SENSATIONAL!' },
-  legendary: { title: 'SUPERB!' }, ultimate: { title: 'MEGA!' },
+  big: { title: 'NICE!', art: niceArt }, mega: { title: 'SENSATIONAL!', art: sensationalArt },
+  legendary: { title: 'SUPERB!', art: superbArt }, ultimate: { title: 'MEGA!', art: megaArt },
 } as const
 
 /** Cosmetic tiers only. Awards and wager amounts are already settled by the server. */
@@ -106,11 +110,13 @@ function Celebration({ celebration, onClose, onCountingChange, onTierChange }: C
       if (event.key === 'Escape') { event.preventDefault(); onClose() }
       else if (event.key === 'Tab') { event.preventDefault(); close.current?.focus() }
     }}>
-    <OlympusReferenceAura />
     <div className="olympus-celebration__content">
       <div className="olympus-celebration__frame" aria-hidden="true" />
       <div className="olympus-celebration__layout">
-      <h2 key={liveTier ?? 'bonus'} data-tier={liveTier} id="olympus-celebration-title">{heading?.title ?? celebration.title}</h2>
+      <h2 key={liveTier ?? 'bonus'} data-tier={liveTier} id="olympus-celebration-title">
+        <span className="olympus-game__accessible">{heading?.title ?? celebration.title}</span>
+        {heading ? <img className="olympus-celebration__heading-art" src={heading.art} alt="" /> : <OlympusCongratulations />}
+      </h2>
       {!heading && <p className="olympus-celebration__message">{celebration.text}</p>}
       {hasCounter && <div className="olympus-celebration__counter">
         <OlympusCountUp value={celebration.points !== undefined ? celebration.points * 25 : celebration.spins!}

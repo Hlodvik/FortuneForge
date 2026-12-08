@@ -1,0 +1,15 @@
+.olympus-audio-scrim { position:fixed; inset:0; z-index:1000; display:grid; place-items:center; padding:20px; background:#030817c9; backdrop-filter:blur(3px); }
+.olympus-audio { position:relative; box-sizing:border-box; width:min(100%,390px); padding:30px; border:3px solid #c79b3e; border-radius:9px; background:radial-gradient(ellipse at top,#29496b,#111b35 80%); box-shadow:inset 0 0 0 2px #ffe4a75e,0 15px 60px #0009; color:#ffeab0; }
+.olympus-audio h2 { margin:0 0 28px; font:700 26px/1 'Olympus Dalek',serif; text-align:center; }
+.olympus-audio__close { position:absolute; right:10px; top:8px; width:32px; height:32px; border:0; background:none; color:#ffeab0; font:28px/1 sans-serif; cursor:pointer; }
+.olympus-audio__volume { display:flex; justify-content:space-between; align-items:center; font:700 15px/1 'Olympus Dalek',serif; }
+.olympus-audio__volume output { font:400 21px/1 'Olympus Wild Breath',serif; }
+.olympus-audio input[type=range] { width:100%; margin:18px 0 26px; accent-color:#edc86d; cursor:pointer; }
+.olympus-audio__toggle { position:relative; display:flex; align-items:center; justify-content:space-between; min-height:58px; gap:12px; border-top:1px solid #d4ad5544; font:700 15px/1.2 'Olympus Dalek',serif; cursor:pointer; }
+.olympus-audio__toggle input { position:absolute; right:0; width:48px; height:28px; opacity:0; cursor:pointer; }
+.olympus-audio__toggle i { box-sizing:border-box; width:48px; height:26px; border:1px solid #b79955; border-radius:20px; background:#0d152b; padding:3px; pointer-events:none; }
+.olympus-audio__toggle i::after { content:''; display:block; width:18px; height:18px; border-radius:50%; background:linear-gradient(#fff0b0,#bc8b2f); box-shadow:0 1px 3px #0008; transition:transform .15s; }
+.olympus-audio__toggle input:checked+i { background:#416b76; border-color:#ffe49d; }
+.olympus-audio__toggle input:checked+i::after { transform:translateX(21px); }
+.olympus-audio__toggle input:focus-visible+i { outline:3px solid #fff0b0; outline-offset:3px; }
+@media(prefers-reduced-motion:reduce) { .olympus-audio__toggle i::after { transition:none; } }

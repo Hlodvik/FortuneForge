@@ -26,6 +26,15 @@ keyed by `roundId`, returning the frozen settlement balance. Before settlement,
 the round is saved with its outcome and operation terms. Retries use the saved
 outcome; new operations are blocked until the pending one finishes. Settlement,
 progression and the final reply commit atomically with the local test adapter.
+New replies include optional `wayGroups` describing each regular-symbol way
+award for presentation. These groups partition the existing award, including
+sequential cap allocation; they add no award or random draw. Frozen historical
+operations without that metadata keep their original replies.
+An optional `excitement` hint is a deterministic presentation projection: regular
+paid way groups plus credited way/cash awards of at least 15×, 30× or 60× select
+levels 1, 2 or 3 on the last winning regular-symbol reel. This chosen visual
+policy is not a claim about the reference's undisclosed anticipation odds. It
+draws no randomness and changes no outcome, award, wager or feature state.
 The JSON store serializes transactions, uses an exclusive writer lock, syncs its
 temporary file and renames it atomically. Corrupt or incompatible state is rejected
 instead of being silently discarded. Old operations retain their original reply.

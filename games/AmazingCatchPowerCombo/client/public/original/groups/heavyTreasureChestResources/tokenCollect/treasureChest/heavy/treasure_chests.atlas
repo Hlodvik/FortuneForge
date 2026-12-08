@@ -1,0 +1,176 @@
+treasure_chests.png
+size:1243,1243
+filter:Linear,Linear
+images/+3 spins
+bounds:1146,201,170,47
+offsets:80,48,331,107
+rotate:90
+images/GIANT REELS
+bounds:870,683,222,49
+offsets:55,47,331,107
+images/GOLDEN REEL
+bounds:242,7,187,47
+offsets:72,49,331,107
+images/MULTI-COLLECT
+bounds:716,317,277,53
+offsets:27,45,331,107
+rotate:90
+images/banner blue
+bounds:484,946,339,114
+offsets:2,0,343,129
+images/banner green
+bounds:403,830,339,114
+offsets:2,0,343,129
+images/banner purple
+bounds:403,714,339,114
+offsets:2,0,343,129
+images/blue 1
+bounds:612,342,248,102
+offsets:96,0,440,240
+rotate:90
+images/blue 2
+bounds:867,963,312,120
+offsets:64,0,440,240
+images/blue 3
+bounds:2,453,356,156
+offsets:42,0,440,240
+images/blue 4
+bounds:2,611,381,178
+offsets:29,0,440,240
+images/fish
+bounds:870,734,221,123
+offsets:35,16,291,153
+images/fish_glow
+bounds:1119,833,120,69
+offsets:14,6,146,77
+images/fish_plaque
+bounds:360,366,250,224
+images/fish_plaque_glow
+bounds:863,443,151,136
+offsets:34,33,219,203
+rotate:90
+images/fish_plaque_glow_top
+bounds:700,596,125,112
+offsets:63,56,250,224
+images/flare_small_bw
+bounds:2,972,480,269
+offsets:10,4,500,282
+images/gems_burst/gems_burst_000
+bounds:360,302,110,62
+offsets:65,48,250,150
+images/gems_burst/gems_burst_001
+bounds:1119,904,122,57
+offsets:54,70,250,150
+images/gems_burst/gems_burst_002
+bounds:1034,24,134,53
+offsets:44,82,250,150
+rotate:90
+images/gems_burst/gems_burst_003
+bounds:1094,704,144,55
+offsets:37,84,250,150
+images/gems_burst/gems_burst_004
+bounds:976,7,151,56
+offsets:32,85,250,150
+rotate:90
+images/gems_burst/gems_burst_005
+bounds:1177,373,160,58
+offsets:28,80,250,150
+rotate:90
+images/gems_burst/gems_burst_006
+bounds:1179,535,167,59
+offsets:24,74,250,150
+rotate:90
+images/gems_burst/gems_burst_007
+bounds:1001,429,174,68
+offsets:20,60,250,150
+images/gems_burst/gems_burst_008
+bounds:1066,161,176,78
+offsets:19,41,250,150
+rotate:90
+images/gems_burst/gems_burst_009
+bounds:1007,596,170,85
+offsets:21,22,250,150
+images/gems_burst/gems_burst_010
+bounds:1001,499,173,95
+offsets:18,0,250,150
+images/gems_burst/gems_burst_011
+bounds:1093,761,130,70
+offsets:61,14,250,150
+images/gems_burst/gems_burst_012
+bounds:1089,85,74,59
+offsets:105,11,250,150
+rotate:90
+images/gems_pile_4_glow
+bounds:744,710,234,124
+offsets:29,0,292,184
+rotate:90
+images/green 1
+bounds:870,859,247,102
+offsets:97,0,440,240
+images/green 2
+bounds:385,592,313,120
+offsets:64,0,440,240
+images/green 3
+bounds:867,1085,357,156
+offsets:42,0,440,240
+images/green 4
+bounds:2,791,399,179
+offsets:20,0,440,240
+images/particles_explosion
+bounds:2,44,238,249
+offsets:10,0,250,250
+images/pile_sparks/pile_sparks_000
+bounds:885,136,179,88
+offsets:17,0,220,120
+rotate:90
+images/pile_sparks/pile_sparks_001
+bounds:771,411,183,90
+offsets:15,0,220,120
+rotate:90
+images/pile_sparks/pile_sparks_002
+bounds:600,2,180,88
+offsets:18,0,220,120
+images/pile_sparks/pile_sparks_003
+bounds:793,136,179,90
+offsets:16,0,220,120
+rotate:90
+images/pile_sparks/pile_sparks_004
+bounds:827,596,178,85
+offsets:19,0,220,120
+images/pile_sparks/pile_sparks_005
+bounds:954,339,179,88
+offsets:15,0,220,120
+images/pile_sparks/pile_sparks_006
+bounds:975,160,177,89
+offsets:17,0,220,120
+rotate:90
+images/pile_sparks/pile_sparks_007
+bounds:793,47,181,87
+offsets:15,0,220,120
+images/pile_sparks/pile_sparks_008
+bounds:771,317,181,92
+offsets:17,0,220,120
+images/pile_sparks/pile_sparks_009
+bounds:704,133,182,87
+offsets:14,0,220,120
+rotate:90
+images/purple 1
+bounds:600,92,248,102
+offsets:96,0,440,240
+rotate:90
+images/purple 2
+bounds:477,52,312,121
+offsets:64,0,440,240
+rotate:90
+images/purple 3
+bounds:2,295,356,156
+offsets:42,0,440,240
+images/purple 4
+bounds:484,1062,381,179
+offsets:29,0,440,240
+images/rays_small_bw
+bounds:242,56,233,237
+offsets:9,5,250,250
+images/star
+bounds:1089,27,47,56
+offsets:9,4,63,63

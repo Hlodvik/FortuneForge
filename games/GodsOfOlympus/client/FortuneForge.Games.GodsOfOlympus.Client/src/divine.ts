@@ -27,7 +27,7 @@ export function isDivineState(value: unknown, rules?: OlympusCouncilRules): valu
       (value.fundingRemainderPoints === 0 || value.mathVersion === 'olympus-divine-v7'))
 }
 export const OLYMPUS_PATRONS = [
-  { id: 'zeus', name: 'Zeus', title: 'Lord of the Storm', symbol: 'POWER', description: 'Lightning transforms chalices and emeralds into premium tributes or wilds.' },
-  { id: 'poseidon', name: 'Poseidon', title: 'Master of the Tides', symbol: 'SEAL_ROWS', description: 'A rising tide places two wilds on the board.' },
-  { id: 'hades', name: 'Hades', title: 'Keeper of the Underworld', symbol: 'PAW', description: 'Six tributes become the most common symbol on the board.' },
+  { id: 'zeus', name: 'Zeus', title: 'Lord of Olympus', symbol: 'POWER', description: 'Zeus turns gold hoards and emeralds into high-paying symbols.' },
+  { id: 'poseidon', name: 'Poseidon', title: 'Lord of the Sea', symbol: 'SEAL_ROWS', description: 'Poseidon sends a wave of wilds across the board. Wilds fill in missing matches.' },
+  { id: 'hades', name: 'Hades', title: 'Lord of the Underworld', symbol: 'PAW', description: 'Hades spreads the most common symbol across the board and makes it pay more.' },
 ] as const

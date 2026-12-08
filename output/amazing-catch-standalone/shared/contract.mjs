@@ -45,11 +45,19 @@ export function validateSession(value) {
   assert(object(value) && value.contractVersion === CONTRACT_VERSION && value.gameId === GAME_ID, 'contract');
   assert(typeof value.accountId === 'string' && value.accountId.length > 0, 'account');
   assert(integer(value.balanceCents) && integer(value.sequence), 'session balances');
+  if (value.lastWinCents !== undefined) assert(integer(value.lastWinCents), 'last win');
   assert(value.currency === 'USD', 'currency');
   validateBoard(value.board);
   validateFeature(value.feature);
   assert(Array.isArray(value.bets) && value.bets.length > 0
     && value.bets.every(bet => BETS.includes(bet)), 'bets');
+  if (value.paytable !== undefined) {
+    assert(object(value.paytable), 'paytable');
+    for (const symbol of REGULAR_SYMBOLS) for (const length of [3, 4, 5])
+      assert(typeof value.paytable[symbol]?.[length] === 'number'
+        && Number.isFinite(value.paytable[symbol][length]) && value.paytable[symbol][length] >= 0
+        && value.paytable[symbol][length] <= 5000, 'paytable award');
+  }
   return value;
 }
 
@@ -63,6 +71,47 @@ export function validateRound(value, operationId, previousSequence) {
   assert(typeof value.roundId === 'string' && value.roundId.length > 0, 'round identity');
   assert(Array.isArray(value.winningCells) && value.winningCells.every(cell => Array.isArray(cell)
     && cell.length === 2 && integer(cell[0]) && cell[0] < REELS && integer(cell[1]) && cell[1] < ROWS), 'winning cells');
+  if (value.wayGroups !== undefined) {
+    assert(Array.isArray(value.wayGroups) && value.wayGroups.length <= REGULAR_SYMBOLS.length, 'way groups');
+    const symbols = new Set();
+    let groupedCents = 0;
+    for (const group of value.wayGroups) {
+      assert(object(group) && REGULAR_SYMBOLS.includes(group.symbol) && !symbols.has(group.symbol), 'way group symbol');
+      symbols.add(group.symbol);
+      assert(integer(group.columns, 3) && group.columns <= REELS && integer(group.ways, 1) && group.ways <= 243
+        && integer(group.winCents, 1), 'way group award');
+      assert(Array.isArray(group.cells) && group.cells.length >= group.columns
+        && group.cells.length <= ROWS * group.columns, 'way group cells');
+      const occupied = new Set();
+      const counts = Array(group.columns).fill(0);
+      for (const cell of group.cells) {
+        assert(Array.isArray(cell) && cell.length === 2 && integer(cell[0]) && cell[0] < group.columns
+          && integer(cell[1]) && cell[1] < ROWS, 'way group position');
+        const key = `${cell[0]}:${cell[1]}`;
+        assert(!occupied.has(key) && value.board[cell[0]][cell[1]].symbol === group.symbol, 'way group match');
+        occupied.add(key); counts[cell[0]]++;
+      }
+      assert(counts.every(count => count > 0) && counts.reduce((product, count) => product * count, 1) === group.ways,
+        'way group count');
+      groupedCents += group.winCents;
+    }
+    assert(groupedCents === value.waysWinCents, 'way group total');
+  }
+  if (value.excitement !== undefined && value.excitement !== null) {
+    const hint = value.excitement;
+    assert(object(hint) && hint.type === 'big-win' && integer(hint.level, 1) && hint.level <= 3
+      && integer(hint.reel, 2) && hint.reel < REELS, 'presentation hint');
+    const winning = new Set(value.winningCells.map(([column, row]) => `${column}:${row}`));
+    const positions = new Set();
+    assert(Array.isArray(hint.positions) && hint.positions.length > 0 && hint.positions.length <= ROWS, 'presentation positions');
+    for (const position of hint.positions) {
+      assert(Array.isArray(position) && position.length === 2 && position[0] === hint.reel
+        && integer(position[1]) && position[1] < ROWS, 'presentation position');
+      const key = `${position[0]}:${position[1]}`;
+      assert(!positions.has(key) && winning.has(key), 'presentation winning position');
+      positions.add(key);
+    }
+  }
   assert(value.wheel === null || object(value.wheel) && Object.hasOwn(WHEEL_PRIZES, value.wheel.prize)
     && value.wheel.multiplier === WHEEL_PRIZES[value.wheel.prize], 'wheel prize');
   assert(value.winCents === value.waysWinCents + value.cashWinCents + value.wheelWinCents, 'award total');

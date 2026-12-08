@@ -13,10 +13,10 @@ const results: SlotSoundSet['events']['results'] = {
 }
 
 export const GODS_OF_OLYMPUS_SOUNDS: SlotSoundSet = {
-  id: 'gods-of-olympus-audio-v5',
+  id: 'gods-of-olympus-audio-v6',
   cues: {
-    ambience: { ...effect('secret-sanctum-v1.ogg', 0.168, true), gaplessLoop: true },
-    'special-ambience': { ...effect('secret-sanctum-v1.ogg', 0.168, true), gaplessLoop: true },
+    ambience: { ...effect('gates-idle-music.ogg', 0.168, true), gaplessLoop: true },
+    'special-ambience': { ...effect('gates-free-spins-music.ogg', 0.168, true), gaplessLoop: true },
     'button-click': effect('gates-button-click.ogg', 0.65),
     'bet-step': effect('gates-bet-step.ogg', 0.65),
     'lever-pull': effect('gates-spin-launch.ogg', 0.65),
@@ -39,7 +39,7 @@ export const GODS_OF_OLYMPUS_SOUNDS: SlotSoundSet = {
     'tumble-drop': effect('gates-reel-land.ogg', 0.65),
     'tumble-drop-2': effect('gates-tumble-drop-2.ogg', 0.65),
     'tumble-drop-3': effect('gates-tumble-drop-3.ogg', 0.65),
-    'scatter-land': effect('gates-scatter-land.ogg', 0.7),
+    'scatter-land': result('gates-scatter-land.ogg', 0.7),
     'bonus-retrigger': result('gates-bonus-entry.ogg', 0.75),
     'big-win': result('gates-big-win.ogg', 0.75),
     'mega-win': result('gates-mega-win.ogg', 0.75),

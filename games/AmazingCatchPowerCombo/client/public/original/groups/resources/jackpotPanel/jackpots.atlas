@@ -1,0 +1,55 @@
+jackpots.png
+size:673,1030
+filter:Linear,Linear
+images/fish
+bounds:503,412,616,120
+offsets:2,1,620,121
+rotate:90
+images/jackpot area reflections
+bounds:2,2,1026,109
+rotate:90
+images/jackpot major text
+bounds:625,818,210,46
+offsets:0,1,210,47
+rotate:90
+images/jackpot mega text
+bounds:226,78,260,73
+images/jackpot mini text
+bounds:113,12,109,40
+images/jackpot minor text
+bounds:488,56,154,40
+offsets:0,1,154,41
+images/jackpot_landscape_right_2
+bounds:113,412,388,616
+offsets:386,28,776,673
+images/jackpot_portrait_right2
+bounds:113,153,528,257
+offsets:630,40,1274,337
+images/lanscape_major
+bounds:488,98,159,53
+offsets:18,68,194,168
+images/lanscape_mega
+bounds:226,19,185,57
+offsets:5,110,194,168
+images/lanscape_mini
+bounds:625,699,117,42
+offsets:39,1,194,168
+rotate:90
+images/lanscape_minor
+bounds:413,6,135,48
+offsets:30,32,194,168
+images/portrait_major
+bounds:550,11,118,43
+offsets:100,3,319,84
+images/portrait_mini
+bounds:625,506,94,39
+offsets:200,7,319,84
+rotate:90
+images/portrait_minor
+bounds:625,602,95,39
+offsets:24,7,319,84
+rotate:90
+images/star
+bounds:113,54,97,111
+offsets:15,7,125,125
+rotate:90

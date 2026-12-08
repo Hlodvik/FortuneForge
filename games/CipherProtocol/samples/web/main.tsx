@@ -20,10 +20,10 @@ async function openLocalGame() {
   root.render(<CipherProtocolGame
     account={{ userId: accountId, balances: { slotsCredits: 0 } }}
     authenticatedFetch={authenticatedFetch}
-    renderShell={({ children }) => <>
+    renderShell={({ children }) => <div style={{ height: '100dvh', display: 'grid', gridTemplateRows: 'auto minmax(0, 1fr)', overflow: 'hidden' }}>
       <header style={{ background: '#0b1824', color: '#dce9ee', padding: '7px 16px', font: '13px system-ui', borderBottom: '1px solid #2e4551' }}>Local test funds · Isolated account</header>
       {children}
-    </>}
+    </div>}
   />)
 }
 

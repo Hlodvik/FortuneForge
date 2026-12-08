@@ -1,0 +1,110 @@
+{
+  "generator": "Built-in image_gen",
+  "purpose": "Olympus reel symbol replacements. Artwork only; existing symbol IDs, math and payouts preserved.",
+  "assets": [
+    {
+      "name": "ruby-diamond-v1",
+      "prompt": "Create ONE isolated premium slot-game symbol, transparent background with real alpha. Cohesive polished 2D game illustration, clear bold silhouette, large clean facet planes or sculpted details, rich saturated colors, soft painted bevels, crisp edges and highlights from upper left. Readable at 64px. Match the reference image ONLY for the level of polished game illustration, NOT its circular medallion, framing, metal setting or shape. No badge, backing disc, pedestal, text, numbers, cast floor shadow, scattered particles, decorative glow, or background. Center the whole icon, occupy about 84% of the square canvas, keep clear space around all edges. A red RUBY gemstone with the classic cartoon diamond silhouette: wide horizontal crown with short sloping shoulders, a horizontal girdle and a strong single pointed lower pavilion. Show the broad top facets and triangular lower facets in a slight three-quarter side view. Saturated crimson and cherry-red planes with a few pale reflections. It is a loose cut gemstone: absolutely NO gold or metal outline, rim, socket or setting.",
+      "file": "ruby-diamond-v1.png",
+      "generatedFile": "exec-fe454a1d-ad6a-47d1-a3eb-57e557c0aa5e.png"
+    },
+    {
+      "name": "sapphire-pear-v1",
+      "prompt": "Create ONE isolated premium slot-game symbol, transparent background with real alpha. Cohesive polished 2D game illustration, clear bold silhouette, large clean facet planes or sculpted details, rich saturated colors, soft painted bevels, crisp edges and highlights from upper left. Readable at 64px. Match the reference image ONLY for the level of polished game illustration, NOT its circular medallion, framing, metal setting or shape. No badge, backing disc, pedestal, text, numbers, cast floor shadow, scattered particles, decorative glow, or background. Center the whole icon, occupy about 84% of the square canvas, keep clear space around all edges. A sapphire blue loose gemstone in a PEAR / TEARDROP cut, pointed tip at the TOP, broad softly rounded bottom, viewed almost face-on with a little dimensional depth. Large azure/cobalt facets, a few icy cyan highlights and deeper navy facets. The asymmetrical top-bottom pear silhouette is essential. Absolutely NO gold or metal outline, rim, socket or setting. Not the classic wide-top pointed-bottom diamond silhouette.",
+      "file": "sapphire-pear-v1.png",
+      "generatedFile": "exec-396283a8-1841-4973-954f-a1f793b5057a.png"
+    },
+    {
+      "name": "amethyst-marquise-v1",
+      "prompt": "Create ONE isolated premium slot-game symbol, transparent background with real alpha. Cohesive polished 2D game illustration, clear bold silhouette, large clean facet planes or sculpted details, rich saturated colors, soft painted bevels, crisp edges and highlights from upper left. Readable at 64px. Match the reference image ONLY for the level of polished game illustration, NOT its circular medallion, framing, metal setting or shape. No badge, backing disc, pedestal, text, numbers, cast floor shadow, scattered particles, decorative glow, or background. Center the whole icon, occupy about 84% of the square canvas, keep clear space around all edges. A purple amethyst loose gemstone with a tall elegant MARQUISE / NAVETTE cut: pointed at BOTH top and bottom, convex curved sides, length roughly 1.6 times width. Almost face-on, generous bold violet, orchid and deep plum facets, restrained pale lavender highlights. Absolutely NO gold or metal outline, rim, socket or setting. Not a wide-top cartoon diamond silhouette.",
+      "file": "amethyst-marquise-v1.png",
+      "generatedFile": "exec-64872f5c-90a5-4caf-a9a2-f29568fd371f.png"
+    },
+    {
+      "name": "citrine-hexagon-v1",
+      "prompt": "Create ONE isolated premium slot-game symbol, transparent background with real alpha. Cohesive polished 2D game illustration, clear bold silhouette, large clean facet planes or sculpted details, rich saturated colors, soft painted bevels, crisp edges and highlights from upper left. Readable at 64px. Match the reference image ONLY for the level of polished game illustration, NOT its circular medallion, framing, metal setting or shape. No badge, backing disc, pedestal, text, numbers, cast floor shadow, scattered particles, decorative glow, or background. Center the whole icon, occupy about 84% of the square canvas, keep clear space around all edges. A rich orange citrine loose gemstone with a chunky symmetric HEXAGON cut, six distinct straight outer edges and broad honey-orange facet planes around a bright central table. Almost face-on, slight dimensional depth, amber shadows and warm pale yellow highlights. Absolutely NO gold or metal outline, rim, socket or setting. Not round, not teardrop, not the classic diamond silhouette.",
+      "file": "citrine-hexagon-v1.png",
+      "generatedFile": "exec-2038d30a-0675-45ce-82c5-b9df619aca72.png"
+    },
+    {
+      "name": "emerald-oblong-v1",
+      "prompt": "Create ONE isolated premium slot-game symbol, transparent background with real alpha. Cohesive polished 2D game illustration, clear bold silhouette, large clean facet planes or sculpted details, rich saturated colors, soft painted bevels, crisp edges and highlights from upper left. Readable at 64px. Match the reference image ONLY for the level of polished game illustration, NOT its circular medallion, framing, metal setting or shape. No badge, backing disc, pedestal, text, numbers, cast floor shadow, scattered particles, decorative glow, or background. Center the whole icon, occupy about 84% of the square canvas, keep clear space around all edges. A saturated green emerald loose gemstone with a horizontal rectangular EMERALD STEP CUT and clipped corners. Broad clean rectangular central table, clear stepped facet bands, deep forest-green edge facets and luminous emerald highlights. Slight three-quarter face-on angle. Absolutely NO gold or metal outline, rim, socket or setting. Not the classic diamond silhouette.",
+      "file": "emerald-oblong-v1.png",
+      "generatedFile": "exec-5b5143f5-447e-437b-95f9-8555562eab65.png"
+    },
+    {
+      "name": "hermes-sandals-v1",
+      "prompt": "Create ONE isolated premium slot-game symbol, transparent background with real alpha. Cohesive polished 2D game illustration, clear bold silhouette, large clean facet planes or sculpted details, rich saturated colors, soft painted bevels, crisp edges and highlights from upper left. Readable at 64px. Match the reference image ONLY for the level of polished game illustration, NOT its circular medallion, framing, metal setting or shape. No badge, backing disc, pedestal, text, numbers, cast floor shadow, scattered particles, decorative glow, or background. Center the whole icon, occupy about 84% of the square canvas, keep clear space around all edges. A PAIR of Hermes' winged ancient Greek sandals, overlapping gently in three-quarter view, both sandals complete in frame. Warm russet leather soles and simple elegant crossing straps, small sculpted ivory-gold wings attached at the ankle straps, curved individual broad feather shapes with clear separation. Antique gold clasps and fine Greek meander detail. A recognizable premium Greek myth slot symbol. No feet, no person, no shin armor, no shoes with closed toes, no medallion, no background.",
+      "file": "hermes-sandals-v1.png",
+      "generatedFile": "exec-1b96a62b-ee09-433c-b3a9-083d0374d175.png"
+    },
+    {
+      "name": "greek-signet-v1",
+      "prompt": "Create ONE isolated premium slot-game symbol, transparent background with real alpha. Cohesive polished 2D game illustration, clear bold silhouette, large clean facet planes or sculpted details, rich saturated colors, soft painted bevels, crisp edges and highlights from upper left. Readable at 64px. Match the reference image ONLY for the level of polished game illustration, NOT its circular medallion, framing, metal setting or shape. No badge, backing disc, pedestal, text, numbers, cast floor shadow, scattered particles, decorative glow, or background. Center the whole icon, occupy about 84% of the square canvas, keep clear space around all edges. One ancient Greek GOLD SIGNET RING in clear three-quarter view. Thick circular polished gold band with deeply engraved Greek key / meander pattern along its shoulders, a broad oval gold face with a simple raised owl of Athena emblem and tiny laurel sprigs engraved into it. All details are sculpted gold relief: NO gemstones, no red jewel. Warm burnished gold, stylized painted game art with clear simplified relief shapes and depth, NOT a photorealistic jewelry photograph. No medallion backing or extra circle behind the ring.",
+      "file": "greek-signet-v1.png",
+      "generatedFile": "exec-632ebe5a-15f6-4188-9db2-790a08c83015.png"
+    },
+    {
+      "name": "crossed-gladii-v1",
+      "prompt": "Create ONE isolated premium slot-game symbol: TWO CROSSED GLADIUS SWORDS forming a clean symmetrical X, full blades, crossguards and handles entirely visible. Short broad silvery iron double-edged blades with a strong central ridge, triangular pointed tips, warm bronze guards and pommels, dark oxblood-red leather grips, small restrained Greek meander engraving on the guards. Blade tips point upward and outward, handles point down. Cohesive polished 2D game illustration for a Greek-myth casino slot: sculpted game-art shading, bold readable silhouette, crisp edges and broad painted metallic highlights from upper left, restrained surface detail, not photorealistic, not flat vector. Transparent background with real alpha. Centered, entire icon fills about 84% of square canvas, clear margin on every edge. No person, hand, blood, shield, circular backing, pedestal, frame, text, numbers, particles, ground shadow or scene.",
+      "file": "crossed-gladii-v1.png",
+      "generatedFile": "exec-b561d992-e75d-49b9-b8d4-6c587eb34dfc.png"
+    },
+    {
+      "name": "ruby-diamond-v3",
+      "file": "ruby-diamond-v3.png",
+      "generator": "Built-in image_gen",
+      "status": "Approved by user; active ruby symbol",
+      "prompt": "Create one ruby gemstone symbol for a high-quality Greek mythology slot game. DIAMOND SHAPED: a strong symmetrical four-point lozenge / rhombus silhouette, pointed at top and bottom, broad left and right corners, slightly taller than wide. Almost front-facing with a little bevel depth. A large central diamond-shaped red table and a well-designed arrangement of broad, crisp facets around it. Rich ruby crimson, deep wine-red shaded facets and small rosy highlights; retain saturated red rather than a pale pink or white gem. Polished hand-painted game illustration with dimensional beveled edges and confident shapes, readable at small reel size. Elegant and substantial, neither a photographic jewel nor a flat vector pictogram. This is a LOOSE GEM: no gold rim, no socket or setting, no metal, no backing disc. One isolated centered ruby, about 82% of square canvas height, fully visible with margins. Genuine transparent background. No text, framing, scene, extra gems, sparkles, glow, floor, cast shadow or watermark.",
+      "generatedFile": "exec-92a78cab-4d35-4d04-be80-2e2ab5016894.png"
+    },
+    {
+      "name": "sapphire-classic-v1",
+      "file": "sapphire-classic-v1.png",
+      "generator": "Built-in image_gen",
+      "status": "Approved by user; active sapphire symbol",
+      "prompt": "Create ONE blue sapphire symbol for the same premium slot game as the supplied ruby. Reference role: the ruby is a reference ONLY for painted surface quality, dimensional facet rendering, rich color and highlight restraint; do NOT copy its lozenge outline. Required BLUE GEM SHAPE is the CLASSIC CUT-DIAMOND JEWEL ICON, like the diamond jewel emoji: a broad FLAT HORIZONTAL TOP, short slanted shoulders that widen outward to the left/right corners of a horizontal girdle, then a deep TRIANGULAR LOWER HALF converging to ONE POINT at bottom center. The top is flat, never a pointed top. Five outer corners: top left, top right, wide right shoulder, bottom point, wide left shoulder. Front / slightly elevated view, bilateral symmetry, about 1.15 times wider than tall. Clearly divided crown facets above the girdle and large triangular pavilion facets below it. Rich sapphire and cobalt blues, deep navy shaded facets, small icy cyan highlights. Polished hand-painted game illustration with crisp readable planes and beveled dimension, not photorealistic jewelry, not flat vector. A LOOSE GEM with no metal, no gold rim, no socket, no setting, no backing. One centered complete icon occupying about 84% of square canvas width, clear margin on every edge. Genuine transparent background. No extra jewels, text, glow, sparkles, pedestal, floor, cast shadow or scene.",
+      "generatedFile": "exec-f481bc53-1818-4080-a0f1-f61df23eb478.png"
+    },
+    {
+      "name": "amethyst-trillion-v1",
+      "file": "amethyst-trillion-v1.png",
+      "generator": "Built-in image_gen",
+      "status": "Approved by user; active amethyst symbol",
+      "prompt": "Create ONE purple amethyst gem symbol for the same premium slot game as the supplied approved blue sapphire. Reference image role: preserve the hand-painted dimensional facet finish, rich saturated color, crisp polished edges and broad restrained highlights. CHANGE BOTH COLOR AND OUTER CUT. The amethyst has a TRILLION CUT: a broad triangular silhouette, one corner pointing UP and a broad gently bowed horizontal base below, with three subtly clipped / softened corner tips. Almost equilateral, slightly wider than tall, substantial rather than thin. Do NOT use the blue reference's classic diamond crown-and-point outline; do NOT use a lozenge, marquise, oval or teardrop. Nearly face-on view with slight bevel depth. A large central triangular violet table surrounded by carefully arranged broad triangular facets; luminous royal purple body, deep plum shaded planes, restrained pale lavender highlights. Same premium painted game-sprite finish as the blue reference, not photorealistic jewelry and not flat vector. LOOSE UNSOCKETED GEM, no gold or metal rim, no setting, no backing disc. One complete centered icon with generous clear margins, about 82% of square canvas width. Genuine transparent background. No text, numbers, glows, extra gems, sparkle particles, floor, cast shadow, frame or scene.",
+      "generatedFile": "exec-7ee470c3-f915-4879-b9a5-1c38509fc57d.png"
+    },
+    {
+      "name": "emerald-pear-v1",
+      "file": "emerald-pear-v1.png",
+      "generator": "Built-in image_gen",
+      "status": "Approved by user; active reel symbol",
+      "prompt": "Create ONE complete isolated symbol for a premium Greek mythology slot game, matching the approved reference's dimensional hand-painted finish, crisp polished facets or sculpted relief, rich colors, restrained highlights and readable silhouette. Reference is for surface rendering and quality, NOT its triangular shape. Nearly front-facing with slight three-quarter depth. All edges fully visible with comfortable margins, centered, about 82% of square canvas. Genuine transparent background. No text, numbers, watermark, background scene, pedestal, backing disc, frame, halo, glow, ground or cast shadow. A saturated emerald GREEN loose gemstone in a PEAR CUT. One point at the TOP, rounded full lower half and softly curved sides, slightly taller than wide. Large central pear-shaped table, broad carefully designed faceted planes around it, forest-green shaded planes and restrained mint-green highlights. Distinctly pear-shaped, not rectangular or triangular. Rich polished game-art color, not lime yellow. No metal rim, no gold, no socket or setting.",
+      "generatedFile": "exec-85e56bc6-438c-432a-9eb3-4af3387bc0cc.png"
+    },
+    {
+      "name": "crystal-round-v1",
+      "file": "crystal-round-v1.png",
+      "generator": "Built-in image_gen",
+      "status": "Approved by user; active reel symbol",
+      "prompt": "Create ONE complete isolated symbol for a premium Greek mythology slot game, matching the approved reference's dimensional hand-painted finish, crisp polished facets or sculpted relief, rich colors, restrained highlights and readable silhouette. Reference is for surface rendering and quality, NOT its triangular shape. Nearly front-facing with slight three-quarter depth. All edges fully visible with comfortable margins, centered, about 82% of square canvas. Genuine transparent background. No text, numbers, watermark, background scene, pedestal, backing disc, frame, halo, glow, ground or cast shadow. An ICE-WHITE / CLEAR brilliant-cut gemstone with a ROUND outline, seen nearly face-on with enough beveled depth to read as a jewel. Bright pearl-white and faint silver-lavender facet planes, a few cool slate-gray shaded facets for definition, tiny restrained pale champagne highlights. It should read as WHITE rather than blue, yellow or orange. A broad octagonal table inside a nearly circular outline with a clean arrangement of large triangular facets, a premium painted game sprite rather than photorealistic transparent glass. NOT a ball, pearl, coin or metal medallion. No metal rim, no gold, no socket or setting.",
+      "generatedFile": "exec-70db7848-d0ce-4988-922c-441355c9eaca.png"
+    },
+    {
+      "name": "drachma-hoard-v1",
+      "file": "drachma-hoard-v1.png",
+      "generator": "Built-in image_gen",
+      "status": "Active replacement for crossed swords, requested as a riches-themed Greek symbol",
+      "prompt": "Create ONE complete isolated symbol for a premium Greek mythology slot game, matching the approved reference's dimensional hand-painted finish, crisp polished facets or sculpted relief, rich colors, restrained highlights and readable silhouette. Reference is for surface rendering and quality, NOT its triangular shape. Nearly front-facing with slight three-quarter depth. All edges fully visible with comfortable margins, centered, about 82% of square canvas. Genuine transparent background. No text, numbers, watermark, background scene, pedestal, backing disc, frame, halo, glow, ground or cast shadow. A compact hoard of ANCIENT GREEK GOLD DRACHMA COINS, unmistakably a riches symbol: three short stepped stacks of thick golden coins, with two loose coins leaning against the stacks. One prominent tilted face-on coin bears a bold sculpted owl relief with small laurel sprigs, another shows a simple laurel wreath; a few subtle Greek key details along the rims. Warm lustrous gold and deep bronze shadows with broad painted highlights. Coin designs are raised relief and ornamental marks, NO readable writing or currency numerals. Clean substantial compact silhouette, shapes legible on a slot reel at 64px. No sack, chest, weapon, human figure, gemstone, backing medallion or floor.",
+      "generatedFile": "exec-5d6c1914-5056-46cd-bbd9-33b275477579.png"
+    },
+    {
+      "name": "drachma-hoard-v3",
+      "file": "drachma-hoard-v3.png",
+      "generator": "Built-in image_gen",
+      "status": "Active; temple front and wreath reverse replace the repeated owl motif",
+      "prompt": "Edit the supplied Greek gold coin hoard sprite. Change ONLY the large front-left leaning coin's owl relief: remove the owl completely and replace it with a clearly readable raised gold relief of a CLASSICAL GREEK TEMPLE, triangular pediment roof, four sturdy columns, horizontal entablature and a short stepped base. A simple bold sculpted coin emblem, readable at slot-reel size. No lettering. The front temple design must be DIFFERENT from the laurel-wreath REVERSE shown on the other coins. Keep the other coins' wreath designs exactly as they are. Preserve the large front coin's Greek-key rim, its size, tilt, position, gold material and lighting. Preserve all three stacks, every other coin, the complete composition, painterly game-art finish, warm gold color, bronze shadows and clear margins. No owls or other birds anywhere, no added wreath on the front coin, no human figures or faces, no text or numerals. Preserve genuine transparent background.",
+      "generatedFile": "exec-bd09e8b7-daac-4206-87a5-fe28d2d913dd.png"
+    }
+  ]
+}

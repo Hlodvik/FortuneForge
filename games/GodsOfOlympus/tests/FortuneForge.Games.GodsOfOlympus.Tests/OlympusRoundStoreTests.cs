@@ -55,10 +55,10 @@ public sealed class OlympusRoundStoreTests
         Assert.Equal(6, tumble.Outcome.InitialReels.Count);
         Assert.All(tumble.Outcome.InitialReels, reel => Assert.Equal(5, reel.Count));
         Assert.Equal(2, tumble.Outcome.Steps.Count);
-        Assert.Equal(12, tumble.Outcome.BaseTotalPoints);
+        Assert.Equal(6, tumble.Outcome.BaseTotalPoints);
         Assert.Equal(2, tumble.Outcome.Multiplier);
-        Assert.Equal(24, tumble.Outcome.TotalPoints);
-        Assert.Contains(1_000_000, tumble.DrawIndexes);
+        Assert.Equal(12, tumble.Outcome.TotalPoints);
+        Assert.Contains(OlympusTestDraws.ForSymbol(OlympusQualifiedMath.For(null), "X2"), tumble.DrawIndexes);
         Assert.True(round.Before.Matches(round.Progress.After with { NativeStateJson = round.Before.NativeStateJson }));
         Assert.Equal(1, OlympusDivineState.Parse(round.Progress.After.NativeStateJson).Charge);
         Assert.Equal(7, round.Progress.After.Pity);
@@ -67,7 +67,7 @@ public sealed class OlympusRoundStoreTests
         Assert.Equal(43, result.Features.EnergyBalance);
         Assert.Equal(9, result.Features.SpecialPointsBalance);
         Assert.Equal(150, result.ChargedWagerCents);
-        Assert.Equal(600, wallet.Last!.PayoutCents);
+        Assert.Equal(300, wallet.Last!.PayoutCents);
         Assert.Equal(tumble.SpinId.ToString("N"), wallet.Last.OperationId);
         Assert.Equal(1, wallet.Approvals);
         Assert.Equal(2, wallet.Calls);
@@ -124,6 +124,39 @@ public sealed class OlympusRoundStoreTests
         Assert.Equal(settled.Features.SealCollections, again.Features.SealCollections);
         Assert.Equal(2, wallet.Approvals);
         Assert.Equal(2, (await database.Collection("slotSpinResults").GetSnapshotAsync()).Count);
+    }
+
+    [OlympusStoreEmulatorFact]
+    public async Task EveryCurrentPatronUsesAuthoritativePowerProgressionAndExactlyOnceSettlement()
+    {
+        foreach (var god in new[] { "zeus", "poseidon", "hades" })
+        {
+            var database = Connect();
+            var wallet = new Wallet { LoseNextReply = true };
+            var before = new ClassicSlotRoundState(0, 0, null, 0, 0, 0,
+                new Dictionary<string, long>(), new Dictionary<string, long>())
+                { NativeStateJson = OlympusDivineState.Serialize(new(0, 0, 8, 12, null, 1, 0, 0)
+                    { MathVersion = OlympusTumbleRules.CouncilEngineVersion }) };
+            await Guard(database).CreateAsync(OlympusRoundStateCodec.Storage.Write(before));
+            var request = new OlympusRoundRequest($"current-{god}-choice", 12, true, God: god);
+            await Assert.ThrowsAsync<GameWalletUnavailableException>(() => Service(database, wallet, new SeededDraws())
+                .SpinAsync(Account, request, true, default));
+            var restored = Service(database, wallet, new NoDraws());
+            Assert.Equal(request, (await restored.ReadStateAsync(Account, default)).PendingOperation);
+            var settled = await restored.SpinAsync(Account, request, false, default);
+            Assert.Equal(god, settled.Features!.Divine.God);
+            Assert.Equal(1, settled.Features.Divine.Played);
+            Assert.Equal(0, settled.ChargedWagerCents);
+            Assert.Equal(0, wallet.Last!.WagerCents);
+            var round = Assert.IsType<OlympusPreparedRound>(settled.Round);
+            var tumble = Assert.IsType<GodsOfOlympusTumbleSpinOutcome>(round.Engine.Tumble);
+            Assert.Equal(god, tumble.Outcome.Divine!.Power!.God);
+            Assert.Equal(tumble.Outcome.TotalPoints * 25, wallet.Last.PayoutCents);
+            var again = await restored.SpinAsync(Account, request, false, default);
+            Assert.Equal(settled.Features.Divine, again.Features!.Divine);
+            Assert.Equal(1, wallet.Approvals);
+            Assert.Single((await database.Collection("slotSpinResults").GetSnapshotAsync()).Documents);
+        }
     }
 
     [OlympusStoreEmulatorFact]
@@ -259,14 +292,13 @@ public sealed class OlympusRoundStoreTests
             original[29] = 10_000;
             return new Draws(original);
         }
-        int[] other = [0, 280000, 420000, 700000, 820000, 900000, 960000];
-        var indexes = Enumerable.Repeat(560000, 8).Concat(Enumerable.Repeat(140000, 7))
+        string[] other = ["2","4","5","7","8","A","J"];
+        var symbols = Enumerable.Repeat("6", 8).Concat(Enumerable.Repeat("3", 7))
             .Concat(Enumerable.Range(0, 15).Select(index => other[index % other.Length]))
-            .Append(140000)
-            .Concat(Enumerable.Range(0, 15).Select(index => other[index % other.Length]))
-            .ToArray();
-        indexes[29] = 1_000_000;
-        return new Draws(indexes);
+            .Append("3").Concat(Enumerable.Range(0, 15).Select(index => other[index % other.Length])).ToArray();
+        symbols[29] = "X2";
+        var model = OlympusQualifiedMath.For(null);
+        return new Draws(symbols.Select(symbol => OlympusTestDraws.ForSymbol(model, symbol)).ToArray());
     }
 
     private static Draws ClassicAwardDraws()

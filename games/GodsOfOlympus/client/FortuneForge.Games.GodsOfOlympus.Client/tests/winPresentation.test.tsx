@@ -2,6 +2,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { beforeEach, afterEach, expect, it, vi } from 'vitest'
 import { OlympusCelebrationDialog, OlympusCountUp, formatOlympusCents, olympusWinCelebration } from '../src/OlympusWinPresentation'
+import { OlympusPowerEffect } from '../src/OlympusPowerEffect'
 
 const motion = vi.hoisted(() => ({ reduced: false }))
 vi.mock('@fortuneforge/slot-client-core', async actual => ({ ...await actual<typeof import('@fortuneforge/slot-client-core')>(), usePrefersReducedMotion: () => motion.reduced }))
@@ -19,6 +20,24 @@ beforeEach(() => {
 afterEach(() => { act(() => root.unmount()); host.remove(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
 const tick = (milliseconds: number) => act(() => { time += milliseconds; const batch = [...frames.values()]; frames.clear(); batch.forEach(callback => callback(time)) })
 const visibleNumber = () => host.querySelector('.olympus-count-up > [aria-hidden]')!.textContent
+
+it.each(['zeus','poseidon','hades'] as const)('presents %s power targets and elemental effects without a god figure', god => {
+  act(() => root.render(<OlympusPowerEffect god={god} positions={[{reel:1,row:2},{reel:4,row:3}]} columns={6} rows={5} instant={false} />))
+  expect(host.querySelector(`[data-god="${god}"]`)).not.toBeNull()
+  expect(host.querySelectorAll('.olympus-power__target')).toHaveLength(2)
+  expect(host.querySelectorAll('.olympus-power__trails path')).toHaveLength(2)
+  expect(host.querySelector('img')).toBeNull()
+})
+
+it('presents the server-awarded bonus with the reference heading and no streak or particle canvas', () => {
+  motion.reduced = true
+  act(() => root.render(<OlympusCelebrationDialog celebration={{ title: 'CONGRATULATIONS!', text: 'YOU HAVE WON', spins: 8 }} onClose={() => {}} />))
+  expect(host.querySelector('.olympus-congratulations')).not.toBeNull()
+  expect(host.querySelector('.olympus-celebration__message')!.textContent).toBe('YOU HAVE WON')
+  expect(visibleNumber()).toBe('8')
+  expect(host.querySelector('.olympus-celebration__counter small')!.textContent).toBe('FREE SPINS')
+  expect(host.querySelector('canvas')).toBeNull()
+})
 
 it('counts up toward the exact settled cents and cancels unfinished frames when unmounted', () => {
   const done = vi.fn()

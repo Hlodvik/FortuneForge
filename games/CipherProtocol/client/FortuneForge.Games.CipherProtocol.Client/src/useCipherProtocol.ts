@@ -36,7 +36,8 @@ export function useCipherProtocol(props: CipherProtocolProps) {
   const [banned, setBanned] = useState<string[]>([])
   const [notice, setNotice] = useState<Notice | null>(null)
   const [helpOpen, setHelpOpen] = useState(false)
-  const [muted, setMuted] = useState(false)
+  const [musicMuted, setMusicMuted] = useState(false)
+  const musicMutedRef = useRef(false)
   const [reducedMotion, setReducedMotion] = useState(false)
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   const [spinQueued, setSpinQueued] = useState(false)
@@ -197,27 +198,33 @@ export function useCipherProtocol(props: CipherProtocolProps) {
   }
   admitRef.current = admitSpin
   const spin = useCallback(async () => { intents.request() }, [intents])
+  const toggleMusicMuted = useCallback(() => {
+    const value = !musicMutedRef.current
+    musicMutedRef.current = value; audio.muteMusic(value); setMusicMuted(value)
+    void audio.unlock(); audio.ui('ui-click')
+  }, [audio])
   useEffect(() => {
     intents.refresh()
     return () => intents.cancelScheduled()
   }, [intents, session, busy, notice, helpOpen, error, status, reducedMotion, spinQueued, props.account?.userId])
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.repeat || e.altKey || e.ctrlKey || e.metaKey || (e.target instanceof Element && e.target.closest('input,select,textarea,[contenteditable]:not([contenteditable="false"]),[role="textbox"]'))) return
+      if (e.code === 'KeyM' || e.key.toLowerCase() === 'm') { e.preventDefault(); toggleMusicMuted(); return }
       if (e.code !== 'Space' || e.repeat || e.altKey || e.ctrlKey || e.metaKey || (e.target instanceof Element && e.target.closest('button,input,select,textarea,a,[role="dialog"]'))) return
       e.preventDefault(); intents.request()
     }
     window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key)
-  }, [])
+  }, [intents, toggleMusicMuted])
   const changeWager = useCallback((amount: number) => { if (!intents.pending && amount !== wager) { setWager(amount); void audio.unlock(); audio.ui('bet-tick') } }, [audio, intents, wager])
   const changeHelp = useCallback((open: boolean) => { if (open !== helpOpen) { if (open) intents.clear(); void audio.unlock(); audio.ui(open ? 'ui-click' : 'ui-close'); setHelpOpen(open) } }, [audio, intents, helpOpen])
   const clearRadioReaction = useCallback(() => setRadioReaction(null), [])
   return {
     session, status, board, gadgets, multipliers, frame, intelStacks, busy, requesting, reelMotion, spinQueued, error, wager, setWager: changeWager, win, bonusRemaining, bonusTotal,
-    banned, notice, helpOpen, setHelpOpen: changeHelp, muted, reducedMotion, outcome, radioReaction, clearRadioReaction, load, spin, continueWin, completeWinCount,
+    banned, notice, helpOpen, setHelpOpen: changeHelp, musicMuted, toggleMusicMuted, reducedMotion, outcome, radioReaction, clearRadioReaction, load, spin, continueWin, completeWinCount,
     pending: api?.pending() ?? null,
     dismissNotice: () => { audio.unlock(); audio.dismissWin(); if (notice?.kind === 'intro') audio.ui('bonus-dismiss'); setNotice(null) },
     finishNoticeCount: () => audio.finishWinCounter(),
-    toggleMuted: () => { audio.unlock(); audio.mute(!muted); if (muted) audio.ui('ui-click'); setMuted(!muted) },
     pause: () => { intents.clear(); setRadioReaction(null); audio.stopPresentation(); setHelpOpen(true) },
   }
 }

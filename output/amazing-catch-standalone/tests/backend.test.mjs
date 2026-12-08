@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { CASH_UNITS, validateRound, validateSession } from '../shared/contract.mjs';
-import { advanceFeature, evaluateBoard, initialBoard, MODEL_PARAMETERS, MODEL_VERSION, resolveSpin } from '../backend/engine.mjs';
+import { advanceFeature, evaluateBoard, initialBoard, MODEL_PARAMETERS, MODEL_VERSION, presentationExcitement, resolveSpin } from '../backend/engine.mjs';
 import { FileStore, MemoryStore } from '../backend/store.mjs';
 import { LocalTestWallet, RoundService } from '../backend/service.mjs';
 import { createApplication } from '../backend/server.mjs';
@@ -27,6 +27,64 @@ test('regular symbols pay all 243 ways once at the longest adjacent length', () 
   const three = filledBoard(3);
   three[3] = filledBoard(4)[0]; three[4] = filledBoard(4)[0];
   assert.equal(evaluateBoard(three, 20).waysWinCents, 20 * 3 * 27);
+});
+
+test('regular way groups describe overlapping ways without duplicating their award or cells', () => {
+  const board = Array.from({ length: 5 }, () => [3, 3, 4].map(symbol => ({ symbol, cashUnits: 0, token: false })));
+  const result = evaluateBoard(board, 20);
+  assert.deepEqual(result.wayGroups.map(({ symbol, columns, ways, winCents }) => ({ symbol, columns, ways, winCents })), [
+    { symbol: 3, columns: 5, ways: 32, winCents: 19200 },
+    { symbol: 4, columns: 5, ways: 1, winCents: 400 },
+  ]);
+  assert.equal(result.waysWinCents, 19600, 'metadata does not add a second award');
+  assert.equal(result.wayGroups.reduce((sum, group) => sum + group.winCents, 0), result.waysWinCents);
+  const marked = [];
+  for (const group of result.wayGroups) {
+    assert.equal(new Set(group.cells.map(cell => cell.join(':'))).size, group.cells.length);
+    assert.equal(group.cells.length, group.symbol === 3 ? 10 : 5, 'matching cells are not expanded into duplicated ways');
+    for (const [column, row] of group.cells) {
+      assert.ok(column >= 0 && column < group.columns && row >= 0 && row < 3);
+      assert.equal(board[column][row].symbol, group.symbol);
+      marked.push(`${column}:${row}`);
+    }
+  }
+  assert.equal(new Set(marked).size, 15);
+  assert.deepEqual(new Set(marked), new Set(result.winningCells.map(cell => cell.join(':'))));
+});
+
+test('way groups allocate only the capped way award and omit later zero-credit groups', () => {
+  const groupedRng = () => {
+    let next = 0;
+    return () => [0, 0, 6][next++ % 3];
+  };
+  const partial = resolveSpin(feature({ totalWinCents: 80500 }), 20, groupedRng());
+  assert.equal(partial.winCents, 19500);
+  assert.deepEqual(partial.wayGroups.map(group => [group.symbol, group.winCents]), [[3, 19200], [4, 300]]);
+  assert.equal(partial.wayGroups.reduce((sum, group) => sum + group.winCents, 0), partial.waysWinCents);
+  const trimmed = resolveSpin(feature({ totalWinCents: 99900 }), 20, groupedRng());
+  assert.equal(trimmed.winCents, 100);
+  assert.deepEqual(trimmed.wayGroups.map(group => [group.symbol, group.ways, group.winCents]), [[3, 32, 100]]);
+  assert.equal(trimmed.wayGroups.reduce((sum, group) => sum + group.winCents, 0), trimmed.waysWinCents);
+  assert.equal(trimmed.featureEvents.capped, true);
+});
+
+test('excitement is a pure credited-award projection without additional draws or changed awards', () => {
+  let draws = 0;
+  const round = resolveSpin(null, 20, maximum => { draws++; return quietRng(maximum); });
+  assert.equal(draws, 16, 'fifteen ordinary cells and the existing token chance are the only draws');
+  assert.equal(round.winCents, 19440);
+  assert.equal(round.waysWinCents, 19440);
+  assert.equal(round.cashWinCents, 0);
+  assert.equal(round.debitCents, 20);
+  assert.equal(round.wheel, null);
+  assert.deepEqual(round.excitement, { type: 'big-win', reel: 4, level: 3, positions: [[4, 0], [4, 1], [4, 2]] });
+  const base = { wayGroups: [{ columns: 4 }], winningCells: [[0, 0], [3, 0], [3, 2]],
+    wagerCents: 20, waysWinCents: 300, cashWinCents: 0 };
+  for (const [award, level] of [[300, 1], [600, 2], [1200, 3]])
+    assert.deepEqual(presentationExcitement({ ...base, waysWinCents: award }),
+      { type: 'big-win', reel: 3, level, positions: [[3, 0], [3, 2]] });
+  assert.equal(presentationExcitement({ ...base, waysWinCents: 299 }), undefined);
+  assert.equal(presentationExcitement({ ...base, wayGroups: [], cashWinCents: 100000 }), undefined);
 });
 
 test('cash ways sum each fish once rather than multiplying overlapping ways', () => {
@@ -151,6 +209,41 @@ test('prepared outcome survives settlement interruption, restart and lost succes
   assert.deepEqual(await restarted.operation('test-account', request().operationId), settled, 'a lost HTTP reply is recoverable by operation ID');
   assert.deepEqual(await restarted.spin('test-account', request()), settled);
   assert.equal(Object.keys(JSON.parse(await readFile(path, 'utf8')).walletReceipts).length, 1);
+});
+
+test('ordinary reload restores the settled board, sequence, balance and last win from disk', async t => {
+  const path = await temporary(t);
+  const first = new RoundService({ store: new FileStore(path), randomInt: quietRng });
+  const round = await first.spin('test-account', request());
+  assert.ok(round.winCents > 0, 'the deterministic paid test round has a visible win');
+  const restarted = new RoundService({ store: new FileStore(path), wallet: new LocalTestWallet(1) });
+  const restored = await restarted.session('test-account');
+  assert.equal(restored.sequence, round.sequence);
+  assert.equal(restored.balanceCents, round.balanceCents);
+  assert.deepEqual(restored.board, round.board);
+  assert.equal(restored.lastWinCents, round.winCents);
+  assert.deepEqual(await restarted.operation('test-account', request().operationId), round);
+});
+
+test('historical replies without optional way groups replay unchanged without another draw or settlement', async () => {
+  const store = new MemoryStore();
+  const current = new RoundService({ store, randomInt: quietRng });
+  const round = await current.spin('test-account', request());
+  assert.ok(round.wayGroups.length > 0);
+  const historical = structuredClone(round);
+  delete historical.wayGroups;
+  delete historical.excitement;
+  await store.transaction(document => {
+    const operation = document.operations[`test-account:${request().operationId}`];
+    operation.reply = historical;
+    delete operation.outcome.wayGroups;
+    delete operation.outcome.excitement;
+  });
+  const restarted = new RoundService({ store, randomInt: () => { throw new Error('Historical replay cannot choose a new outcome.'); } });
+  assert.deepEqual(await restarted.spin('test-account', request()), historical);
+  assert.deepEqual(await restarted.operation('test-account', request().operationId), historical);
+  validateRound(historical, request().operationId, 0);
+  assert.equal(Object.keys(store.document.walletReceipts).length, 1);
 });
 
 test('pending rounds block replacement operations; illegal wagers never create an operation', async () => {

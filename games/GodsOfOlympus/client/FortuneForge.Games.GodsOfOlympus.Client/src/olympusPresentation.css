@@ -1,3 +1,5 @@
+@import './olympusPatronCard.css';
+
 .olympus-game__cabinet {
   position: relative;
   isolation: isolate;

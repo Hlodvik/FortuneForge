@@ -1,0 +1,552 @@
+{
+  "imageDimensions": {
+    "blueGem": {
+      "width": 60,
+      "height": 60
+    },
+    "blueParticle": {
+      "width": 125,
+      "height": 125
+    },
+    "purpleGem": {
+      "width": 60,
+      "height": 60
+    },
+    "purpleParticle": {
+      "width": 125,
+      "height": 125
+    },
+    "redGem": {
+      "width": 60,
+      "height": 60
+    },
+    "redParticle": {
+      "width": 125,
+      "height": 125
+    },
+    "spinTrail": {
+      "width": 160,
+      "height": 1120
+    },
+    "countupBigWin": {
+      "width": 2190,
+      "height": 220
+    },
+    "dotAndCommaBigWin": {
+      "width": 212,
+      "height": 156
+    },
+    "gem_particles": {
+      "width": 480,
+      "height": 480
+    },
+    "uiButtonIconBaseTexture": {
+      "width": 179,
+      "height": 178
+    },
+    "uiButtonIconBaseToggledTexture": {
+      "width": 179,
+      "height": 178
+    },
+    "uiButtonIconAutoPlayTexture": {
+      "width": 150,
+      "height": 150
+    },
+    "uiButtonIconAutoPlayToggledTexture": {
+      "width": 179,
+      "height": 178
+    },
+    "uiButtonIconBetTexture": {
+      "width": 150,
+      "height": 150
+    },
+    "uiButtonIconBetToggledTexture": {
+      "width": 179,
+      "height": 178
+    },
+    "uiButtonIconQuickSpinTexture": {
+      "width": 150,
+      "height": 150
+    },
+    "uiButtonIconQuickSpinToggledTexture": {
+      "width": 179,
+      "height": 178
+    },
+    "uiButtonIconSubFeaturesTexture": {
+      "width": 150,
+      "height": 150
+    },
+    "uiButtonIconSubFeaturesBaseTexture": {
+      "width": 150,
+      "height": 150
+    },
+    "uiMenuBarIconBaseTexture": {
+      "width": 68,
+      "height": 68
+    },
+    "uiMenuBarIconBaseToggledTexture": {
+      "width": 68,
+      "height": 68
+    },
+    "uiMenuBarIconOpenTexture": {
+      "width": 68,
+      "height": 68
+    },
+    "uiMenuBarIconCloseTexture": {
+      "width": 68,
+      "height": 68
+    },
+    "uiMenuBarIconSoundTexture": {
+      "width": 130,
+      "height": 130
+    },
+    "uiMenuBarIconSoundToggledTexture": {
+      "width": 130,
+      "height": 130
+    },
+    "uiMenuBarIconBankingTexture": {
+      "width": 68,
+      "height": 68
+    },
+    "uiMenuBarIconLobbyTexture": {
+      "width": 68,
+      "height": 68
+    },
+    "uiMenuBarIconAutoPlayTexture": {
+      "width": 68,
+      "height": 68
+    },
+    "uiMenuBarIconAutoPlayToggledTexture": {
+      "width": 68,
+      "height": 68
+    },
+    "uiMenuBarIconBetTexture": {
+      "width": 68,
+      "height": 68
+    },
+    "uiMenuBarIconBetToggledTexture": {
+      "width": 68,
+      "height": 68
+    },
+    "uiMenuBarIconPaytableTexture": {
+      "width": 68,
+      "height": 68
+    },
+    "uiMenuBarIconPaytableToggledTexture": {
+      "width": 68,
+      "height": 68
+    },
+    "uiMenuBarIconSettingsTexture": {
+      "width": 68,
+      "height": 68
+    },
+    "uiMenuBarIconSettingsToggledTexture": {
+      "width": 68,
+      "height": 68
+    },
+    "uiMenuButtonBaseTexture": {
+      "width": 400,
+      "height": 124
+    },
+    "uiMenuButtonBaseToggledTexture": {
+      "width": 400,
+      "height": 124
+    },
+    "uiFreeGamesCounterIconTexture": {
+      "width": 60,
+      "height": 60
+    },
+    "maingameBackground": {
+      "width": 1600,
+      "height": 1600
+    },
+    "tile": {
+      "width": 100,
+      "height": 100
+    },
+    "freespinTile": {
+      "width": 100,
+      "height": 100
+    },
+    "dotandcomma": {
+      "width": 212,
+      "height": 156
+    },
+    "countups": {
+      "width": 1300,
+      "height": 220
+    },
+    "countupsSmall": {
+      "width": 570,
+      "height": 84
+    },
+    "dotandcommaSmall": {
+      "width": 80,
+      "height": 59
+    },
+    "jackpotCountup": {
+      "width": 570,
+      "height": 84
+    },
+    "jackpotDot": {
+      "width": 80,
+      "height": 59
+    },
+    "countupGlow": {
+      "width": 300,
+      "height": 196
+    },
+    "mediumWinParticle": {
+      "width": 125,
+      "height": 125
+    },
+    "largeWinParticle": {
+      "width": 125,
+      "height": 125
+    },
+    "preBigWin": {
+      "width": 180,
+      "height": 180
+    },
+    "sideGlow": {
+      "width": 200,
+      "height": 50
+    },
+    "coins": {
+      "width": 480,
+      "height": 480
+    },
+    "mini": {
+      "width": 160,
+      "height": 160
+    },
+    "minor": {
+      "width": 160,
+      "height": 160
+    },
+    "major": {
+      "width": 160,
+      "height": 160
+    },
+    "mega": {
+      "width": 160,
+      "height": 160
+    },
+    "freeGamesLogo": {
+      "width": 500,
+      "height": 160
+    },
+    "UI_freeGameButton": {
+      "width": 454,
+      "height": 76
+    },
+    "UI_discardIcon": {
+      "width": 52,
+      "height": 58
+    },
+    "UI_keypadButtonBaseUnActive": {
+      "width": 77,
+      "height": 77
+    },
+    "UI_keypadButtonBaseActive": {
+      "width": 77,
+      "height": 77
+    },
+    "spin_button": {
+      "width": 541,
+      "height": 541
+    },
+    "spin_tracer": {
+      "width": 103,
+      "height": 202
+    },
+    "feature_splash": {
+      "width": 888,
+      "height": 888
+    },
+    "maingame_bg": {
+      "width": 1763,
+      "height": 659
+    },
+    "reel_area": {
+      "width": 643,
+      "height": 272
+    },
+    "frame": {
+      "width": 1222,
+      "height": 1222
+    },
+    "initial_win": {
+      "width": 412,
+      "height": 412
+    },
+    "wild": {
+      "width": 161,
+      "height": 161
+    },
+    "collect": {
+      "width": 537,
+      "height": 537
+    },
+    "money": {
+      "width": 729,
+      "height": 729
+    },
+    "tokens": {
+      "width": 1223,
+      "height": 1223
+    },
+    "treasure_chests_stub": {
+      "width": 453,
+      "height": 255
+    },
+    "jackpots": {
+      "width": 673,
+      "height": 1030
+    },
+    "treasure_chests": {
+      "width": 1243,
+      "height": 1243
+    },
+    "sym_01": {
+      "width": 160,
+      "height": 160
+    },
+    "sym_02": {
+      "width": 160,
+      "height": 160
+    },
+    "sym_03": {
+      "width": 160,
+      "height": 160
+    },
+    "sym_04": {
+      "width": 160,
+      "height": 160
+    },
+    "sym_05": {
+      "width": 160,
+      "height": 160
+    },
+    "sym_06": {
+      "width": 160,
+      "height": 160
+    },
+    "sym_07": {
+      "width": 160,
+      "height": 160
+    },
+    "sym_08": {
+      "width": 160,
+      "height": 160
+    },
+    "sym_09": {
+      "width": 160,
+      "height": 160
+    },
+    "sym_10": {
+      "width": 160,
+      "height": 160
+    },
+    "sym_11": {
+      "width": 160,
+      "height": 160
+    },
+    "sym_12": {
+      "width": 160,
+      "height": 160
+    },
+    "sym_20": {
+      "width": 160,
+      "height": 160
+    },
+    "sym_21": {
+      "width": 160,
+      "height": 160
+    },
+    "sym_22": {
+      "width": 160,
+      "height": 160
+    },
+    "sym_30": {
+      "width": 159,
+      "height": 160
+    },
+    "sym_30_jackpot": {
+      "width": 159,
+      "height": 160
+    },
+    "winbox": {
+      "width": 507,
+      "height": 507
+    },
+    "logo_us": {
+      "width": 494,
+      "height": 162
+    },
+    "logo_zh": {
+      "width": 372,
+      "height": 164
+    },
+    "logo_ko": {
+      "width": 372,
+      "height": 163
+    },
+    "modals": {
+      "width": 678,
+      "height": 678
+    },
+    "bigwin": {
+      "width": 2048,
+      "height": 2048
+    },
+    "fsBackground": {
+      "width": 1600,
+      "height": 1600
+    },
+    "introCashReel": {
+      "width": 1295,
+      "height": 332
+    },
+    "introGiantReels": {
+      "width": 1295,
+      "height": 332
+    },
+    "introMultiCollect": {
+      "width": 1295,
+      "height": 331
+    },
+    "introCashReelStacked": {
+      "width": 922,
+      "height": 437
+    },
+    "introGiantReelsStacked": {
+      "width": 922,
+      "height": 436
+    },
+    "introMultiCollectStacked": {
+      "width": 922,
+      "height": 437
+    },
+    "fs_bg": {
+      "width": 2002,
+      "height": 1021
+    },
+    "fs_intro": {
+      "width": 1754,
+      "height": 1016
+    },
+    "golden_reel_onboarding": {
+      "width": 492,
+      "height": 492
+    },
+    "multiple_collects_onboarding": {
+      "width": 558,
+      "height": 558
+    },
+    "fs_retrigger": {
+      "width": 889,
+      "height": 889
+    },
+    "winHighlightBox": {
+      "width": 180,
+      "height": 180
+    },
+    "bw_excitement_back": {
+      "width": 220,
+      "height": 220
+    },
+    "bw_excitement_front": {
+      "width": 564,
+      "height": 564
+    },
+    "free_spins_win": {
+      "width": 458,
+      "height": 255
+    },
+    "wildPaytable": {
+      "width": 160,
+      "height": 160
+    },
+    "sym2": {
+      "width": 160,
+      "height": 160
+    },
+    "sym3": {
+      "width": 160,
+      "height": 160
+    },
+    "sym4": {
+      "width": 160,
+      "height": 160
+    },
+    "sym5": {
+      "width": 160,
+      "height": 160
+    },
+    "sym6": {
+      "width": 160,
+      "height": 160
+    },
+    "sym7": {
+      "width": 160,
+      "height": 160
+    },
+    "sym8": {
+      "width": 160,
+      "height": 160
+    },
+    "sym9": {
+      "width": 160,
+      "height": 160
+    },
+    "sym10": {
+      "width": 160,
+      "height": 160
+    },
+    "sym11": {
+      "width": 160,
+      "height": 160
+    },
+    "sym12": {
+      "width": 160,
+      "height": 160
+    },
+    "sym20": {
+      "width": 160,
+      "height": 160
+    },
+    "sym21": {
+      "width": 160,
+      "height": 160
+    },
+    "sym22": {
+      "width": 160,
+      "height": 160
+    },
+    "sym30": {
+      "width": 159,
+      "height": 160
+    },
+    "giantReel": {
+      "width": 392,
+      "height": 304
+    },
+    "multiCollect": {
+      "width": 392,
+      "height": 304
+    },
+    "cashReel": {
+      "width": 392,
+      "height": 304
+    },
+    "paytebleWays": {
+      "width": 937,
+      "height": 323
+    },
+    "moneyCollectParticle": {
+      "width": 125,
+      "height": 125
+    }
+  }
+}

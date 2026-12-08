@@ -1,0 +1,37 @@
+{
+  "name": "amazing-catch-power-combo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Independent Power Combo game package using captured original media and an authoritative game server",
+  "engines": { "node": ">=22.12.0" },
+  "files": ["dist", "client", "server", "shared", "dev", "tools", "tests", "reference", "docs", "README.md"],
+  "exports": {
+    "./client": "./client/src/entry.mjs",
+    "./client-bundle": "./dist/client/power-combo.mjs",
+    "./server-bundle": "./dist/server/power-combo.mjs",
+    "./server": "./server/index.mjs",
+    "./contract": "./shared/contract.mjs"
+  },
+  "scripts": {
+    "dev": "node dev/local-host.mjs",
+    "start": "node dev/local-host.mjs --release",
+    "build": "node tools/build.mjs",
+    "test": "node --test",
+    "test:browser": "node tests/browser-flow.mjs",
+    "verify:assets": "node tools/verify-original-media.mjs",
+    "import:assets": "node tools/import-original-media.mjs"
+  },
+  "dependencies": {
+    "@esotericsoftware/spine-pixi-v7": "4.2.120",
+    "@pixi-spine/base": "4.0.6",
+    "@pixi-spine/runtime-4.1": "4.0.6",
+    "pixi-spine": "4.0.6",
+    "pixi.js": "7.4.3"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.65.1",
+    "vite": "7.3.8"
+  }
+}

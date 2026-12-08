@@ -5,6 +5,7 @@ import { CABINET_TIMING, eventPresentationPlan } from './effects/eventPresentati
 import { EFFECT_ATLASES } from './effects/atlasRegistry.js'
 import { FrameSprite } from './effects/FrameSprite.js'
 import gadgetAtlas from './assets/gadgets.png?no-inline'
+import maskedDecoy from './assets/gadgets/decoy-masked-v2.png?no-inline'
 import './GadgetBay.css'
 
 export function GadgetBay({ gadget, reel, frame, reducedMotion }: { gadget: Gadget; reel: number; frame: Frame | null; reducedMotion: boolean }) {
@@ -37,10 +38,13 @@ export function GadgetBay({ gadget, reel, frame, reducedMotion }: { gadget: Gadg
   useLayoutEffect(() => () => { animations.current.forEach(animation => animation.cancel()) }, [])
   const actorPlaying = !reducedMotion && active && event?.type === 'wilds-added' && event.gadget === 'DRONE' && event.positions.length > 0 && !!EFFECT_ATLASES['drone-actor']
   const index = gadget.kind ? GADGETS.indexOf(gadget.kind) : -1
+  const artwork = gadget.kind === 'DECOY'
+    ? { backgroundImage: `url("${maskedDecoy}")`, backgroundSize: 'contain', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' }
+    : { backgroundImage: `url("${gadgetAtlas}")`, backgroundPosition: `${index % 2 * 100}% ${Math.floor(index / 2) / 2 * 100}%` }
   return <div ref={element} className={`cp-bay${gadget.elite ? ' cp-bay--elite' : ''}${active ? ' cp-bay--active' : ''}${closing ? ' cp-bay--closing' : ''}`}
     data-kind={gadget.kind} data-charge={charge} aria-label={`Reel ${reel + 1}, ${gadget.kind ?? 'unrevealed gadget'}, charge ${charge} of 3${gadget.elite ? ', Elite' : ''}`}
     style={{ '--cp-door-duration': `${closing ? CABINET_TIMING.doorCloseMs : CABINET_TIMING.doorOpenMs}ms`, '--cp-elite-sweep': `${CABINET_TIMING.eliteSweepMs}ms`, '--cp-elite-heat': `${CABINET_TIMING.eliteHeatMs}ms` } as CSSProperties}>
-    {gadget.kind && !actorPlaying && <span className={`cp-gadget-art cp-gadget-art--${gadget.kind.toLowerCase()}`} aria-hidden="true" style={{ backgroundImage: `url("${gadgetAtlas}")`, backgroundPosition: `${index % 2 * 100}% ${Math.floor(index / 2) / 2 * 100}%` }}>
+    {gadget.kind && !actorPlaying && <span className={`cp-gadget-art cp-gadget-art--${gadget.kind.toLowerCase()}`} aria-hidden="true" style={artwork}>
       {gadget.kind === 'EMP' && !active && !reducedMotion && <FrameSprite effect="emp-sparks-idle" />}
     </span>}
     <div className="cp-shutter" style={{ '--charge': charge } as CSSProperties} aria-hidden="true">{[0, 1, 2].map(panel => <span className="cp-door-panel" key={panel}><i /><i /></span>)}</div>

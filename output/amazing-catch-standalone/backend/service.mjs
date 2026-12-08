@@ -15,7 +15,7 @@ export class LocalTestWallet {
     this.initialBalanceCents = initialBalanceCents;
   }
   createAccount(accountId) {
-    return { accountId, balanceCents: this.initialBalanceCents, sequence: 0, board: initialBoard(), feature: null,
+    return { accountId, balanceCents: this.initialBalanceCents, sequence: 0, lastWinCents: 0, board: initialBoard(), feature: null,
       pendingOperationId: null, modelVersion: MODEL_VERSION };
   }
   balance(document, accountId) { return document.accounts[accountId].balanceCents; }
@@ -54,6 +54,11 @@ export class RoundService {
     if (!Object.hasOwn(document.accounts, accountId)) document.accounts[accountId] = this.wallet.createAccount(accountId);
     const account = document.accounts[accountId];
     if (account.modelVersion !== MODEL_VERSION) failure(503, 'math-version-unavailable', 'This saved game requires its original math version.');
+    if (account.lastWinCents === undefined) {
+      const historical = Object.values(document.operations).find(operation => operation.status === 'settled'
+        && operation.reply?.accountId === accountId && operation.reply.sequence === account.sequence);
+      account.lastWinCents = historical?.reply.winCents ?? 0;
+    }
     validateFeature(account.feature);
     return account;
   }
@@ -61,6 +66,7 @@ export class RoundService {
   #session(account) {
     return validateSession({ contractVersion: CONTRACT_VERSION, gameId: GAME_ID, accountId: account.accountId,
       currency: 'USD', balanceCents: account.balanceCents, sequence: account.sequence, board: account.board,
+      lastWinCents: account.lastWinCents ?? 0,
       feature: account.feature, bets: [...BETS], paytable: PAYTABLE, mathModel: MODEL_VERSION, rtp: null,
       walletMode: 'isolated-local-test-funds', pendingOperationId: account.pendingOperationId });
   }
@@ -127,6 +133,7 @@ export class RoundService {
       const receipt = await this.wallet.settle(document, { accountId, roundId: operation.roundId,
         debitCents: outcome.debitCents, winCents: outcome.winCents });
       account.balanceCents = receipt.balanceCents;
+      account.lastWinCents = outcome.winCents;
       account.board = outcome.board; account.feature = outcome.feature;
       account.sequence += 1; account.pendingOperationId = null;
       const reply = { ...this.#session(account), ...outcome, balanceCents: receipt.balanceCents,

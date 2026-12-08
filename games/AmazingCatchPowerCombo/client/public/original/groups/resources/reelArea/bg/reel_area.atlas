@@ -1,0 +1,9 @@
+reel_area.png
+size:643,272
+filter:Linear,Linear
+images/reel bg reflections
+bounds:2,2,476,106
+offsets:2,211,480,320
+images/reel_bg_mg
+bounds:2,110,160,639
+rotate:90

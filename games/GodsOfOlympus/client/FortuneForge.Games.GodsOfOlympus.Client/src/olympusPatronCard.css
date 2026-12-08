@@ -1,0 +1,94 @@
+.olympus-council__patrons:has(.olympus-patron--illustrated) {
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr));
+}
+.olympus-patron.olympus-patron--illustrated {
+  --patron: #e9c678;
+  position: relative;
+  display: block;
+  isolation: isolate;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 320px;
+  min-width: 0;
+  aspect-ratio: 2 / 3;
+  margin-inline: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: center;
+  box-shadow: 0 8px 22px #0005;
+}
+.olympus-patron--illustrated .olympus-patron__card-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  filter: none;
+}
+.olympus-patron--illustrated .olympus-patron__card-copy {
+  position: absolute;
+  inset: 77% 9% 2.7%;
+  display: grid;
+  align-content: center;
+  gap: .3cqi;
+  text-shadow: 0 2px 3px #030817;
+}
+.olympus-patron--illustrated .olympus-patron__card-copy > small {
+  color: #d7bd85;
+  font: 600 clamp(7px,2.7cqi,9px)/1.4 Arial,sans-serif;
+  letter-spacing: .15em;
+}
+.olympus-patron--illustrated .olympus-patron__card-copy > strong {
+  color: #f5d992;
+  font: 700 clamp(23px,9.8cqi,32px)/1.1 'Olympus Dalek',Georgia,serif;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.olympus-patron--illustrated .olympus-patron__card-copy > span {
+  margin: 0;
+  color: #fff0bf;
+  font: 800 clamp(9.5px,3.8cqi,12px)/1.2 'Olympus Futura',sans-serif;
+  letter-spacing: .025em;
+  text-shadow: 0 2px 0 #281536,0 0 3px #090617;
+  -webkit-text-stroke: .2px #412746;
+  paint-order: stroke fill;
+  text-wrap: pretty;
+}
+.olympus-patron--zeus .olympus-patron__card-copy {
+  text-shadow: none;
+}
+.olympus-patron--zeus .olympus-patron__card-copy > small {
+  color: #775328;
+}
+.olympus-patron--zeus .olympus-patron__card-copy > strong {
+  color: #b4751f;
+  text-shadow: 0 1px 0 #fff7d9,0 -1px 0 #56320e;
+  -webkit-text-stroke: .35px #56320e;
+  paint-order: stroke fill;
+}
+.olympus-patron--zeus .olympus-patron__card-copy > span {
+  color: #573415;
+  text-shadow: 0 1px 0 #fff8e7;
+  -webkit-text-stroke: 0;
+}
+.olympus-patron.olympus-patron--illustrated::after {
+  content: '';
+  position: absolute;
+  inset: 1%;
+  pointer-events: none;
+  border: 1px solid #fff0b5;
+  box-shadow: inset 0 0 15px #f4c55a44,0 0 20px #f4c55a66;
+  opacity: 0;
+  transition: opacity .2s;
+}
+.olympus-patron--illustrated[aria-pressed=true]::after,
+.olympus-patron--illustrated:enabled:hover::after {
+  opacity: 1;
+}
+@media(prefers-reduced-motion:reduce) {
+  .olympus-patron.olympus-patron--illustrated,
+  .olympus-patron.olympus-patron--illustrated::after {
+    transition: none;
+  }
+}

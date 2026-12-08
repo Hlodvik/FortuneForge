@@ -85,7 +85,7 @@ export function cabinetAudioScore(event: PresentationEvent, plan: AudioPresentat
           sound(banner.atMs + banner.countUpMs, 'win-end', undefined, undefined, 'win')
           score.push({ atMs: banner.atMs + banner.countUpMs, tag: 'counter', kind: 'counter-done' })
           if (!banner.manual) {
-            sound(banner.atMs + banner.countUpMs, 'win-music-end', undefined, undefined, 'win')
+            sound(banner.atMs + banner.countUpMs, 'win-music-end', undefined, undefined, 'music-tail')
             score.push({ atMs: banner.atMs + banner.countUpMs, tag: 'win', kind: 'duck', active: false })
           }
         }

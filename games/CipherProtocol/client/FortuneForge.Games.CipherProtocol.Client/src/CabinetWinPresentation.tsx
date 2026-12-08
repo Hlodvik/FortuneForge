@@ -1,12 +1,13 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { formatMoneyCents as money } from './formatMoney.js'
-import { cabinetPoint } from './effects/cabinetGeometry.js'
+import { cabinetPoint, EMPTY_CABINET_GEOMETRY, type CabinetGeometry } from './effects/cabinetGeometry.js'
 import { sampleWinCounter, WAY_LABEL_MS, winPresentationDuration, winTierTitle, type CabinetWinPlan } from './winPresentation.js'
 import { usePresentationClock } from './usePresentationClock.js'
 import './WinPresentation.css'
 
-export function WinPresentation({ win, reducedMotion, countSkipped = false, exiting = false, onCountComplete, onContinue }: {
+export function WinPresentation({ win, geometry = EMPTY_CABINET_GEOMETRY, reducedMotion, countSkipped = false, exiting = false, onCountComplete, onContinue }: {
   win: CabinetWinPlan
+  geometry?: CabinetGeometry
   reducedMotion: boolean
   countSkipped?: boolean
   exiting?: boolean
@@ -25,14 +26,15 @@ export function WinPresentation({ win, reducedMotion, countSkipped = false, exit
   const fading = exiting || !!win.banner && !win.banner.manual && elapsed >= win.banner.atMs + win.banner.countUpMs + win.banner.holdMs
   return <div className={`cp-win-presentation${reducedMotion ? ' cp-win-presentation--reduced' : ''}`}>
     {!reducedMotion && win.wayGroups.map((group, index) => {
-      const points = group.positions.map(cabinetPoint)
-      const point = points.length ? { x: points.reduce((sum, p) => sum + p.x, 0) / points.length, y: points.reduce((sum, p) => sum + p.y, 0) / points.length } : { x: 250, y: 310 }
+      const points = group.positions.map(position => cabinetPoint(position, geometry))
+      const window = geometry.reelWindow
+      const point = points.length ? { x: points.reduce((sum, p) => sum + p.x, 0) / points.length, y: points.reduce((sum, p) => sum + p.y, 0) / points.length } : { x: window.x + window.width / 2, y: window.y + window.height / 2 }
       // Deterministic offsets keep overlapping paid groups readable without cosmetic RNG.
       const offset = (index % 3 - 1) * 7
-      const textWidth = Math.min(380, money(group.amountCents).length * 44 * .62)
-      const x = Math.max(22 + textWidth / 2, Math.min(478 - textWidth / 2, point.x))
-      const y = Math.max(168, Math.min(440, point.y + (index % 3 - 1) * 14))
-      return <div className="cp-way-label" key={index} style={{ left: `${x / 5}%`, top: `${y / 5}%`, '--cp-way-color': group.color, '--cp-way-delay': `${group.atMs}ms`, '--cp-way-life': `${WAY_LABEL_MS}ms`, '--cp-way-offset': `${offset}px` } as CSSProperties}>
+      const textWidth = Math.min(window.width * .8, money(group.amountCents).length * geometry.width * .088 * .62)
+      const x = Math.max(window.x + textWidth / 2, Math.min(window.x + window.width - textWidth / 2, point.x))
+      const y = Math.max(window.y, Math.min(window.y + window.height, point.y + (index % 3 - 1) * geometry.height * .028))
+      return <div className="cp-way-label" key={index} style={{ left: `${x / geometry.width * 100}%`, top: `${y / geometry.height * 100}%`, visibility: geometry.ready ? 'visible' : 'hidden', '--cp-way-color': group.color, '--cp-way-delay': `${group.atMs}ms`, '--cp-way-life': `${WAY_LABEL_MS}ms`, '--cp-way-offset': `${offset}px` } as CSSProperties}>
         <strong>{money(group.amountCents)}</strong>{group.ways !== undefined && <span>{group.ways.toLocaleString('en-US')} {group.ways === 1 ? 'WAY' : 'WAYS'}</span>}
       </div>
     })}

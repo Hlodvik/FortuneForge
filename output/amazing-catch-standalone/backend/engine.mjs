@@ -18,6 +18,7 @@ const REGULAR_WEIGHTS = frozenEntries([[3, 6], [4, 8], [5, 10], [6, 12], [7, 18]
 const chosenCashWeights = [400, 220, 120, 80, 50, 40, 30, 20, 15, 10, 8, 5, 2];
 const CASH_WEIGHTS = frozenEntries(CASH_UNITS.map((unit, index) => [unit, chosenCashWeights[index]]));
 const WHEEL_WEIGHTS = frozenEntries([['BIG', 90000], ['MAJOR', 9000], ['MEGA', 990], ['SUPER', 10]]);
+const EXCITEMENT_TIERS = frozenEntries([[60, 3], [30, 2], [15, 1]]);
 export const MODEL_PARAMETERS = Object.freeze({ regularWeights: REGULAR_WEIGHTS, cashWeights: CASH_WEIGHTS,
   baseCashWeight: 10, baseScatterWeight: 7, featureCashWeight: 15, featureLureWeight: 5,
   featureCollectorWeight: 10, tokenOneIn: 90, wheelOnTokenOneIn: 12, wheelWeights: WHEEL_WEIGHTS,
@@ -57,6 +58,7 @@ export function evaluateBoard(board, wagerCents, multiplier = 1, inFeature = fal
   if (!BETS.includes(wagerCents) || !MULTIPLIERS.includes(multiplier)) throw new Error('Invalid engine terms.');
   const cells = new Map();
   const mark = (column, row) => cells.set(`${column}:${row}`, [column, row]);
+  const wayGroups = [];
   let waysWinCents = 0;
   for (const symbol of REGULAR_SYMBOLS) {
     const matches = [];
@@ -68,7 +70,10 @@ export function evaluateBoard(board, wagerCents, multiplier = 1, inFeature = fal
     if (matches.length < 3) continue;
     const ways = matches.reduce((product, rows) => product * rows.length, 1);
     // Integer tenths avoid floating point money accumulation.
-    waysWinCents += wagerCents * Math.round(PAYTABLE[symbol][matches.length] * 10) * ways * multiplier / 10;
+    const groupWinCents = wagerCents * Math.round(PAYTABLE[symbol][matches.length] * 10) * ways * multiplier / 10;
+    waysWinCents += groupWinCents;
+    wayGroups.push({ symbol, columns: matches.length, ways, winCents: groupWinCents,
+      cells: matches.flatMap((rows, column) => rows.map(row => [column, row])) });
     matches.forEach((rows, column) => rows.forEach(row => mark(column, row)));
   }
   let cashWinCents = 0;
@@ -90,7 +95,7 @@ export function evaluateBoard(board, wagerCents, multiplier = 1, inFeature = fal
     }));
   }
   if (!Number.isSafeInteger(waysWinCents) || !Number.isSafeInteger(cashWinCents)) throw new Error('Invalid monetary result.');
-  return { waysWinCents, cashWinCents, winningCells: [...cells.values()] };
+  return { waysWinCents, cashWinCents, winningCells: [...cells.values()], wayGroups };
 }
 
 /** Four lifetime lures unlock each next tier; unlocked tiers activate after the current tier ends. */
@@ -108,6 +113,15 @@ export function advanceFeature(before, lureCount, winCents, capped) {
   }
   const completed = capped || next.remaining === 0;
   return { feature: completed ? null : next, levelUnlocked, levelActivated, completed, totalWinCents: next.totalWinCents };
+}
+
+/** Chosen presentation policy only; it makes no random draw or monetary decision. */
+export function presentationExcitement({ wayGroups, winningCells, waysWinCents, cashWinCents, wagerCents }) {
+  if (!wayGroups.length) return undefined;
+  const tier = EXCITEMENT_TIERS.find(([threshold]) => waysWinCents + cashWinCents >= wagerCents * threshold);
+  if (!tier) return undefined;
+  const reel = Math.max(...wayGroups.map(group => group.columns)) - 1;
+  return { type: 'big-win', reel, level: tier[1], positions: winningCells.filter(([column]) => column === reel) };
 }
 
 /** Authoritative draw and progression, with injectable randomness for isolated unit tests only. */
@@ -137,6 +151,14 @@ export function resolveSpin(feature, wagerCents, rng = randomInt) {
   const capped = rawWin >= remainingCap;
   const waysWinCents = Math.min(winCents, evaluated.waysWinCents);
   const cashWinCents = Math.min(winCents - waysWinCents, evaluated.cashWinCents);
+  let unallocatedWaysWin = waysWinCents;
+  const wayGroups = evaluated.wayGroups.flatMap(group => {
+    const allocated = Math.min(group.winCents, unallocatedWaysWin);
+    unallocatedWaysWin -= allocated;
+    return allocated > 0 ? [{ ...group, winCents: allocated }] : [];
+  });
+  const excitement = presentationExcitement({ wayGroups, winningCells: evaluated.winningCells,
+    waysWinCents, cashWinCents, wagerCents });
   let nextFeature = null;
   const featureEvents = { entered: false, levelUnlocked: false, levelActivated: false, completed: false,
     capped, totalWinCents: winCents };
@@ -153,5 +175,6 @@ export function resolveSpin(feature, wagerCents, rng = randomInt) {
   }
   return { board, feature: nextFeature, wagerCents, debitCents: inFeature ? 0 : wagerCents, winCents,
     multiplier, waysWinCents, cashWinCents, wheelWinCents: winCents - waysWinCents - cashWinCents,
-    winningCells: evaluated.winningCells, wheel, featureEvents, modelVersion: MODEL_VERSION };
+    winningCells: evaluated.winningCells, wayGroups, ...(excitement ? { excitement } : {}),
+    wheel, featureEvents, modelVersion: MODEL_VERSION };
 }

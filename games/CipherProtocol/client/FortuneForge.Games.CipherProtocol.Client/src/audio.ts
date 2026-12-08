@@ -18,7 +18,7 @@ export type CipherAudioOptions = {
 
 /** Owns cabinet cue timing, mix lifecycle and cancellation for this game. */
 export function createCipherAudio(options: CipherAudioOptions = {}) {
-  let runtime: CipherSoundRuntime | undefined, muted = false, closed = false, generation = 0
+  let runtime: CipherSoundRuntime | undefined, muted = false, musicMuted = false, closed = false, generation = 0
   let mode: 'base' | 'bonus' = 'base', musicWanted = false, activeTier: WinTier | undefined, lastTier: WinTier | undefined
   let counterComplete = false, activeCounter: 'win' | 'outro' | undefined
   let manualWin = false
@@ -41,6 +41,7 @@ export function createCipherAudio(options: CipherAudioOptions = {}) {
       if (!step.active) counterComplete = true
       return
     }
+    if (musicMuted && (step.tag === 'music' || step.cue.sound === 'win-music' || step.cue.sound === 'win-music-end')) return
     if (step.cue.sound.startsWith('tier-')) lastTier = step.cue.sound.slice(5) as WinTier
     return runtime!.play(step.cue)
   }
@@ -50,7 +51,7 @@ export function createCipherAudio(options: CipherAudioOptions = {}) {
     generation++; musicWanted = false; activeTier = undefined; lastTier = undefined; activeCounter = undefined; manualWin = false; musicReleased = true; outroActive = false; winStarted = false; counterComplete = false
     scheduler.cancel(); runtime?.duck(false); runtime?.stopMusic()
   }
-  const startMusic = () => { if (musicWanted && audible()) runtime!.setMode(mode) }
+  const startMusic = () => { if (musicWanted && !musicMuted && audible()) runtime!.setMode(mode) }
   const prepare = () => { if (!muted && !visibility?.hidden) { musicWanted = true; startMusic() } }
   const whenReady = (action: (elapsedMs: number) => void) => {
     if (closed || muted || visibility?.hidden || !runtime) return
@@ -61,7 +62,7 @@ export function createCipherAudio(options: CipherAudioOptions = {}) {
       if (generation === requestGeneration && runtime === requestRuntime && audible()) action(Math.max(0, now() - requestedAt))
     })
   }
-  const soundNow = (sound: CabinetSound, tag: 'win' | 'event' = 'event') => scheduler.schedule([{ atMs: 0, tag, kind: 'sound', cue: { sound } }])
+  const soundNow = (sound: CabinetSound, tag: 'win' | 'event' = 'event') => scheduler.schedule([{ atMs: 0, tag: sound === 'win-music-end' ? 'music-tail' : tag, kind: 'sound', cue: { sound } }])
   const releaseWinMusic = (playEnd: boolean) => {
     if (musicReleased) return
     scheduler.cancel(['music'], 300); musicReleased = true
@@ -91,6 +92,12 @@ export function createCipherAudio(options: CipherAudioOptions = {}) {
     mute(value: boolean) {
       muted = value
       if (value) stopPresentation()
+    },
+    /** Music is independent of event sounds, counters and field-radio speech. */
+    muteMusic(value: boolean) {
+      musicMuted = value
+      if (value) { scheduler.cancel(['music', 'music-tail']); runtime?.stopMusic() }
+      else startMusic()
     },
     setMode(next: 'base' | 'bonus') { mode = next; if (!closed) startMusic() },
     startSpin() {
@@ -126,10 +133,10 @@ export function createCipherAudio(options: CipherAudioOptions = {}) {
       if (!activeCounter || counterComplete) return
       generation++
       if (activeCounter === 'win' && !winStarted) {
-        scheduler.cancel(['counter', 'win', 'music']); musicReleased = true; counterComplete = true
+        scheduler.cancel(['counter', 'win', 'music', 'music-tail']); musicReleased = true; counterComplete = true
         return
       }
-      scheduler.cancel(['counter', 'win'], 200)
+      scheduler.cancel(['counter', 'win', 'music-tail'], 200)
       if (audible()) {
         if (activeCounter === 'win' && activeTier && lastTier !== activeTier) soundNow(`tier-${activeTier}`, 'win')
         soundNow(activeCounter === 'outro' ? 'outro-end' : 'win-end', 'win')

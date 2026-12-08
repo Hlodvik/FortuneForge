@@ -1,0 +1,2780 @@
+{
+  "formatVersion": 1,
+  "originalBuild": "amazingCatchPowerCombo_JFTW_1_2_4_10",
+  "source": {
+    "path": "setting/gameSettings.json",
+    "sha256": "9503f1c12f3b1990d26a98f5ed49f757e3d2d529e5bb6a7703aa843aebd1bef3"
+  },
+  "gameEssentials": {},
+  "reelSetConfig": {
+    "BASIC": {
+      "SPIN": {
+        "spinConfig": {
+          "spinDirection": -1,
+          "totalTime": 2,
+          "symbolsPerSecond": 20,
+          "initTime": 0.2,
+          "initialUpwardSpeed": 0.5,
+          "bounceAmplitude": 0.01,
+          "bounceDamping": 0.99,
+          "symbolHeight": 160
+        },
+        "spinStartSymbolsDelays": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "spinStopSymbolsDelays": [
+          0,
+          4,
+          8,
+          12,
+          16,
+          20
+        ],
+        "spinQuickStopSymbolsDelays": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "excitementConfig": {
+          "extraSymbolsToSpinBy": 60,
+          "extraSymbolsToSpinByAfterExcitement": 0,
+          "accelerationDuration": 1,
+          "decelerationDuration": 2,
+          "finalVelocity": 0.5,
+          "bounceAmplitude": 0.01,
+          "bounceDamping": 0.99
+        },
+        "2SecondsMarket": {
+          "spinConfig": {
+            "spinDirection": -1,
+            "totalTime": 2.15,
+            "symbolsPerSecond": 20,
+            "initTime": 0.2,
+            "initialUpwardSpeed": 0.5,
+            "bounceAmplitude": 0.01,
+            "bounceDamping": 0.99,
+            "symbolHeight": 160
+          },
+          "spinStartSymbolsDelays": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10
+          ],
+          "spinStopSymbolsDelays": [
+            0,
+            5,
+            10,
+            15,
+            20,
+            25
+          ],
+          "spinQuickStopSymbolsDelays": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "excitementConfig": {
+            "extraSymbolsToSpinBy": 60,
+            "extraSymbolsToSpinByAfterExcitement": 0,
+            "accelerationDuration": 1,
+            "decelerationDuration": 2,
+            "finalVelocity": 0.5,
+            "bounceAmplitude": 0.01,
+            "bounceDamping": 0.99
+          }
+        },
+        "3SecondsMarket": {
+          "spinConfig": {
+            "spinDirection": -1,
+            "totalTime": 3.15,
+            "symbolsPerSecond": 20,
+            "initTime": 0.2,
+            "initialUpwardSpeed": 0.5,
+            "bounceAmplitude": 0.01,
+            "bounceDamping": 0.99,
+            "symbolHeight": 160
+          },
+          "spinStartSymbolsDelays": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10
+          ],
+          "spinStopSymbolsDelays": [
+            0,
+            7,
+            14,
+            21,
+            28,
+            35
+          ],
+          "spinQuickStopSymbolsDelays": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "excitementConfig": {
+            "extraSymbolsToSpinBy": 60,
+            "extraSymbolsToSpinByAfterExcitement": 0,
+            "accelerationDuration": 1,
+            "decelerationDuration": 2,
+            "finalVelocity": 0.5,
+            "bounceAmplitude": 0.01,
+            "bounceDamping": 0.99
+          }
+        },
+        "5SecondsMarket": {
+          "spinConfig": {
+            "spinDirection": -1,
+            "totalTime": 5.15,
+            "symbolsPerSecond": 20,
+            "initTime": 0.2,
+            "initialUpwardSpeed": 0.5,
+            "bounceAmplitude": 0.01,
+            "bounceDamping": 0.99,
+            "symbolHeight": 160
+          },
+          "spinStartSymbolsDelays": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10
+          ],
+          "spinStopSymbolsDelays": [
+            0,
+            20,
+            40,
+            60,
+            80,
+            100
+          ],
+          "spinQuickStopSymbolsDelays": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "excitementConfig": {
+            "extraSymbolsToSpinBy": 60,
+            "extraSymbolsToSpinByAfterExcitement": 0,
+            "accelerationDuration": 1,
+            "decelerationDuration": 2,
+            "finalVelocity": 0.5,
+            "bounceAmplitude": 0.01,
+            "bounceDamping": 0.99
+          }
+        }
+      },
+      "QUICK_SPIN": {
+        "spinConfig": {
+          "spinDirection": -1,
+          "totalTime": 0.6,
+          "symbolsPerSecond": 20,
+          "initTime": 0.1,
+          "initialUpwardSpeed": 1,
+          "bounceAmplitude": 0.01,
+          "bounceDamping": 0.99,
+          "symbolHeight": 160
+        },
+        "spinStartSymbolsDelays": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "spinStopSymbolsDelays": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "spinQuickStopSymbolsDelays": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "excitementConfig": {
+          "extraSymbolsToSpinBy": 60,
+          "extraSymbolsToSpinByAfterExcitement": 0,
+          "accelerationDuration": 1,
+          "decelerationDuration": 2,
+          "finalVelocity": 0.5,
+          "bounceAmplitude": 0.01,
+          "bounceDamping": 0.99
+        },
+        "2SecondsMarket": {
+          "spinConfig": {
+            "spinDirection": -1,
+            "totalTime": 0.6,
+            "symbolsPerSecond": 20,
+            "initTime": 0.1,
+            "initialUpwardSpeed": 1,
+            "bounceAmplitude": 0.01,
+            "bounceDamping": 0.99,
+            "symbolHeight": 160
+          },
+          "spinStartSymbolsDelays": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "spinStopSymbolsDelays": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "spinQuickStopSymbolsDelays": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "excitementConfig": {
+            "extraSymbolsToSpinBy": 60,
+            "extraSymbolsToSpinByAfterExcitement": 0,
+            "accelerationDuration": 1,
+            "decelerationDuration": 2,
+            "finalVelocity": 0.5,
+            "bounceAmplitude": 0.01,
+            "bounceDamping": 0.99
+          }
+        },
+        "3SecondsMarket": {
+          "spinConfig": {
+            "spinDirection": -1,
+            "totalTime": 0.6,
+            "symbolsPerSecond": 20,
+            "initTime": 0.1,
+            "initialUpwardSpeed": 1,
+            "bounceAmplitude": 0.01,
+            "bounceDamping": 0.99,
+            "symbolHeight": 160
+          },
+          "spinStartSymbolsDelays": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "spinStopSymbolsDelays": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "spinQuickStopSymbolsDelays": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "excitementConfig": {
+            "extraSymbolsToSpinBy": 60,
+            "extraSymbolsToSpinByAfterExcitement": 0,
+            "accelerationDuration": 1,
+            "decelerationDuration": 2,
+            "finalVelocity": 0.5,
+            "bounceAmplitude": 0.01,
+            "bounceDamping": 0.99
+          }
+        },
+        "5SecondsMarket": {
+          "spinConfig": {
+            "spinDirection": -1,
+            "totalTime": 0.6,
+            "symbolsPerSecond": 20,
+            "initTime": 0.1,
+            "initialUpwardSpeed": 1,
+            "bounceAmplitude": 0.01,
+            "bounceDamping": 0.99,
+            "symbolHeight": 160
+          },
+          "spinStartSymbolsDelays": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "spinStopSymbolsDelays": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "spinQuickStopSymbolsDelays": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "excitementConfig": {
+            "extraSymbolsToSpinBy": 60,
+            "extraSymbolsToSpinByAfterExcitement": 0,
+            "accelerationDuration": 1,
+            "decelerationDuration": 2,
+            "finalVelocity": 0.5,
+            "bounceAmplitude": 0.01,
+            "bounceDamping": 0.99
+          }
+        }
+      }
+    },
+    "FREESPIN": {
+      "SPIN": {
+        "spinConfig": {
+          "spinDirection": -1,
+          "totalTime": 3,
+          "symbolsPerSecond": 20,
+          "initTime": 0.2,
+          "initialUpwardSpeed": 0.5,
+          "bounceAmplitude": 0.01,
+          "bounceDamping": 0.99,
+          "symbolHeight": 160
+        },
+        "spinStartSymbolsDelays": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "spinStopSymbolsDelays": [
+          0,
+          4,
+          8,
+          12,
+          16,
+          20
+        ],
+        "spinQuickStopSymbolsDelays": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "excitementConfig": {
+          "extraSymbolsToSpinBy": 60,
+          "extraSymbolsToSpinByAfterExcitement": 0,
+          "accelerationDuration": 1,
+          "decelerationDuration": 2,
+          "finalVelocity": 0.5,
+          "bounceAmplitude": 0.01,
+          "bounceDamping": 0.99
+        },
+        "2SecondsMarket": {
+          "spinConfig": {
+            "spinDirection": -1,
+            "totalTime": 3.15,
+            "symbolsPerSecond": 20,
+            "initTime": 0.2,
+            "initialUpwardSpeed": 0.5,
+            "bounceAmplitude": 0.01,
+            "bounceDamping": 0.99,
+            "symbolHeight": 160
+          },
+          "spinStartSymbolsDelays": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10
+          ],
+          "spinStopSymbolsDelays": [
+            0,
+            4,
+            8,
+            12,
+            16,
+            20
+          ],
+          "spinQuickStopSymbolsDelays": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "excitementConfig": {
+            "extraSymbolsToSpinBy": 60,
+            "extraSymbolsToSpinByAfterExcitement": 0,
+            "accelerationDuration": 1,
+            "decelerationDuration": 2,
+            "finalVelocity": 0.5,
+            "bounceAmplitude": 0.01,
+            "bounceDamping": 0.99
+          }
+        },
+        "3SecondsMarket": {
+          "spinConfig": {
+            "spinDirection": -1,
+            "totalTime": 3.15,
+            "symbolsPerSecond": 20,
+            "initTime": 0.2,
+            "initialUpwardSpeed": 0.5,
+            "bounceAmplitude": 0.01,
+            "bounceDamping": 0.99,
+            "symbolHeight": 160
+          },
+          "spinStartSymbolsDelays": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10
+          ],
+          "spinStopSymbolsDelays": [
+            0,
+            4,
+            8,
+            12,
+            16,
+            20
+          ],
+          "spinQuickStopSymbolsDelays": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "excitementConfig": {
+            "extraSymbolsToSpinBy": 60,
+            "extraSymbolsToSpinByAfterExcitement": 0,
+            "accelerationDuration": 1,
+            "decelerationDuration": 2,
+            "finalVelocity": 0.5,
+            "bounceAmplitude": 0.01,
+            "bounceDamping": 0.99
+          }
+        },
+        "5SecondsMarket": {
+          "spinConfig": {
+            "spinDirection": -1,
+            "totalTime": 5.15,
+            "symbolsPerSecond": 20,
+            "initTime": 0.2,
+            "initialUpwardSpeed": 0.5,
+            "bounceAmplitude": 0.01,
+            "bounceDamping": 0.99,
+            "symbolHeight": 160
+          },
+          "spinStartSymbolsDelays": [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10
+          ],
+          "spinStopSymbolsDelays": [
+            0,
+            20,
+            40,
+            60,
+            80,
+            100
+          ],
+          "spinQuickStopSymbolsDelays": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "excitementConfig": {
+            "extraSymbolsToSpinBy": 60,
+            "extraSymbolsToSpinByAfterExcitement": 0,
+            "accelerationDuration": 1,
+            "decelerationDuration": 2,
+            "finalVelocity": 0.5,
+            "bounceAmplitude": 0.01,
+            "bounceDamping": 0.99
+          }
+        }
+      },
+      "QUICK_SPIN": {
+        "spinConfig": {
+          "spinDirection": -1,
+          "totalTime": 0.6,
+          "symbolsPerSecond": 20,
+          "initTime": 0.1,
+          "initialUpwardSpeed": 1,
+          "bounceAmplitude": 0.01,
+          "bounceDamping": 0.99,
+          "symbolHeight": 160
+        },
+        "spinStartSymbolsDelays": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "spinStopSymbolsDelays": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "spinQuickStopSymbolsDelays": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "excitementConfig": {
+          "extraSymbolsToSpinBy": 60,
+          "extraSymbolsToSpinByAfterExcitement": 0,
+          "accelerationDuration": 1,
+          "decelerationDuration": 2,
+          "finalVelocity": 0.5,
+          "bounceAmplitude": 0.01,
+          "bounceDamping": 0.99
+        },
+        "2SecondsMarket": {
+          "spinConfig": {
+            "spinDirection": -1,
+            "totalTime": 3,
+            "symbolsPerSecond": 20,
+            "initTime": 0.2,
+            "initialUpwardSpeed": 0.5,
+            "bounceAmplitude": 0.01,
+            "bounceDamping": 0.99,
+            "symbolHeight": 160
+          },
+          "spinStartSymbolsDelays": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "spinStopSymbolsDelays": [
+            0,
+            4,
+            8,
+            12,
+            16,
+            20
+          ],
+          "spinQuickStopSymbolsDelays": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "excitementConfig": {
+            "extraSymbolsToSpinBy": 60,
+            "extraSymbolsToSpinByAfterExcitement": 0,
+            "accelerationDuration": 1,
+            "decelerationDuration": 2,
+            "finalVelocity": 0.5,
+            "bounceAmplitude": 0.01,
+            "bounceDamping": 0.99
+          }
+        },
+        "3SecondsMarket": {
+          "spinConfig": {
+            "spinDirection": -1,
+            "totalTime": 3,
+            "symbolsPerSecond": 20,
+            "initTime": 0.2,
+            "initialUpwardSpeed": 0.5,
+            "bounceAmplitude": 0.01,
+            "bounceDamping": 0.99,
+            "symbolHeight": 160
+          },
+          "spinStartSymbolsDelays": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "spinStopSymbolsDelays": [
+            0,
+            4,
+            8,
+            12,
+            16,
+            20
+          ],
+          "spinQuickStopSymbolsDelays": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "excitementConfig": {
+            "extraSymbolsToSpinBy": 60,
+            "extraSymbolsToSpinByAfterExcitement": 0,
+            "accelerationDuration": 1,
+            "decelerationDuration": 2,
+            "finalVelocity": 0.5,
+            "bounceAmplitude": 0.01,
+            "bounceDamping": 0.99
+          }
+        },
+        "5SecondsMarket": {
+          "spinConfig": {
+            "spinDirection": -1,
+            "totalTime": 3,
+            "symbolsPerSecond": 20,
+            "initTime": 0.2,
+            "initialUpwardSpeed": 0.5,
+            "bounceAmplitude": 0.01,
+            "bounceDamping": 0.99,
+            "symbolHeight": 160
+          },
+          "spinStartSymbolsDelays": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "spinStopSymbolsDelays": [
+            0,
+            4,
+            8,
+            12,
+            16,
+            20
+          ],
+          "spinQuickStopSymbolsDelays": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "excitementConfig": {
+            "extraSymbolsToSpinBy": 60,
+            "extraSymbolsToSpinByAfterExcitement": 0,
+            "accelerationDuration": 1,
+            "decelerationDuration": 2,
+            "finalVelocity": 0.5,
+            "bounceAmplitude": 0.01,
+            "bounceDamping": 0.99
+          }
+        }
+      }
+    }
+  },
+  "runtimeSettings": {
+    "schemaVersion": "2.1",
+    "gameName": "amazingCatchPowerCombo",
+    "gameProvider": "mgs",
+    "gameTitle": "Amazing Catch Power Combo",
+    "engineName": "titanJFTW",
+    "gameType": "slot",
+    "supportedResolutions": [
+      "960x640x2",
+      "1024x768",
+      "1136x640x2"
+    ],
+    "supportedLanguages": [
+      "bg",
+      "cs",
+      "da",
+      "de",
+      "el",
+      "en",
+      "en-us",
+      "es",
+      "es-ar",
+      "fi",
+      "fr",
+      "hr",
+      "hu",
+      "id",
+      "it",
+      "ja",
+      "ko",
+      "lt",
+      "lv",
+      "nl",
+      "no",
+      "pl",
+      "pt",
+      "pt-br",
+      "ro",
+      "ru",
+      "sk",
+      "sl",
+      "sv",
+      "th",
+      "tr",
+      "vi",
+      "zh",
+      "zh-cn"
+    ],
+    "manifests": [],
+    "launch": {
+      "polyfills": [
+        "Object.entries",
+        "Object.values"
+      ],
+      "stylesheets": [
+        "css/ui.css"
+      ],
+      "scripts": [
+        "GameAssets.min.js",
+        "js/init.js",
+        "js/commons.js"
+      ],
+      "html": [
+        "%gameName%.html"
+      ],
+      "startMethod": "startGame",
+      "readyMethod": "initGame"
+    },
+    "preloader": [
+      {
+        "type": "game",
+        "landscapeImagePath": "images/game_logo_landscape.jpg",
+        "portraitImagePath": "images/game_logo_portrait.jpg"
+      },
+      {
+        "type": "studio",
+        "landscapeImagePath": "images/studio_logo.png"
+      }
+    ],
+    "filtermap": "AdvancedSlotsFilter"
+  },
+  "bigWinSettings": {
+    "countUpSpeed": 6,
+    "scaleCountUpByStage": true,
+    "slopeSettings": {
+      "enabled": true,
+      "tmax": 6,
+      "slowdownFactor": 0.5,
+      "slopeLevel": "JustForTheWin"
+    }
+  },
+  "standardWinLevels": {
+    "Micro": {
+      "fadeInTime": 100,
+      "skipFadeOutTime": 120,
+      "displayTime": 600,
+      "skipDisplayTime": 0,
+      "ratioMin": 0,
+      "ratioMax": 1.01,
+      "time": 10,
+      "fromScale": 0.3,
+      "toScale": 0.5
+    },
+    "Small": {
+      "fadeInTime": 100,
+      "skipFadeOutTime": 220,
+      "displayTime": 1000,
+      "skipDisplayTime": 0,
+      "ratioMin": 1.01,
+      "fromScale": 0.1,
+      "toScale": 0.5,
+      "ratioMax": 2.99,
+      "time": 400
+    },
+    "Medium": {
+      "fadeInTime": 100,
+      "skipFadeOutTime": 320,
+      "displayTime": 2000,
+      "skipDisplayTime": 0,
+      "ratioMin": 2.99,
+      "ratioMax": 7.99,
+      "fromScale": 0.3,
+      "toScale": 0.8,
+      "time": 800
+    },
+    "Large": {
+      "fadeInTime": 100,
+      "skipFadeOutTime": 420,
+      "displayTime": 2500,
+      "skipDisplayTime": 0,
+      "ratioMin": 7.99,
+      "ratioMax": 14.99,
+      "fromScale": 0.5,
+      "toScale": 1,
+      "time": 1000
+    },
+    "Pre_multiplier_big": {
+      "fadeInTime": 100,
+      "skipFadeOutTime": 420,
+      "displayTime": 2500,
+      "skipDisplayTime": 0,
+      "ratioMin": 15,
+      "ratioMax": 100000,
+      "fromScale": 0.75,
+      "toScale": 1,
+      "time": 1000
+    }
+  },
+  "spineInventory": {
+    "uiSpinButton": {
+      "group": "resources",
+      "version": "4.1.19",
+      "animations": [
+        {
+          "name": "idle",
+          "duration": 5.7,
+          "authoredTimelineEndSeconds": 5.7
+        },
+        {
+          "name": "idleSpin",
+          "duration": 0,
+          "authoredTimelineEndSeconds": 0
+        },
+        {
+          "name": "pressQuickStop",
+          "duration": 0,
+          "authoredTimelineEndSeconds": 0
+        },
+        {
+          "name": "pressSpin",
+          "duration": 0.2,
+          "authoredTimelineEndSeconds": 0.2
+        },
+        {
+          "name": "pressSpinHold",
+          "duration": 0,
+          "authoredTimelineEndSeconds": 0
+        },
+        {
+          "name": "release",
+          "duration": 0,
+          "authoredTimelineEndSeconds": 0
+        },
+        {
+          "name": "releaseQuickStop",
+          "duration": 0,
+          "authoredTimelineEndSeconds": 0
+        },
+        {
+          "name": "releaseSpin",
+          "duration": 0.5,
+          "authoredTimelineEndSeconds": 0.5
+        }
+      ],
+      "skins": [
+        "default",
+        "autoplay_start",
+        "autoplay_stop",
+        "spin_button"
+      ],
+      "bounds": {
+        "x": -149,
+        "y": -149,
+        "width": 298,
+        "height": 298
+      }
+    },
+    "uiSpinButtonTracer": {
+      "group": "resources",
+      "version": "4.1.19",
+      "animations": [
+        {
+          "name": "moveOut",
+          "duration": 0,
+          "authoredTimelineEndSeconds": 0
+        },
+        {
+          "name": "moveOver",
+          "duration": 0,
+          "authoredTimelineEndSeconds": 0
+        },
+        {
+          "name": "spin",
+          "duration": 3,
+          "authoredTimelineEndSeconds": 3
+        },
+        {
+          "name": "static",
+          "duration": 0,
+          "authoredTimelineEndSeconds": 0
+        }
+      ],
+      "skins": [
+        "default"
+      ],
+      "bounds": {
+        "x": -148.5,
+        "y": -148.5,
+        "width": 297,
+        "height": 297
+      }
+    },
+    "featureSplash": {
+      "group": "resources",
+      "version": "4.2.50-beta",
+      "animations": [
+        {
+          "name": "desktop",
+          "duration": 3.3333,
+          "authoredTimelineEndSeconds": 3.3333
+        },
+        {
+          "name": "iphone_X",
+          "duration": 3.3333,
+          "authoredTimelineEndSeconds": 3.3333
+        }
+      ],
+      "skins": [
+        "default"
+      ],
+      "bounds": {
+        "x": -1600,
+        "y": -1700,
+        "width": 3200,
+        "height": 3200
+      }
+    },
+    "mgBackgroundSpine": {
+      "group": "resources",
+      "version": "4.1.19",
+      "animations": [
+        {
+          "name": "landscape_idle",
+          "duration": 5.3333,
+          "authoredTimelineEndSeconds": 5.3333
+        },
+        {
+          "name": "portrait_idle",
+          "duration": 5.3333,
+          "authoredTimelineEndSeconds": 5.3333
+        }
+      ],
+      "skins": [
+        "default"
+      ],
+      "bounds": {
+        "x": -800,
+        "y": -800,
+        "width": 1600,
+        "height": 1599.86
+      }
+    },
+    "reelAreaBG": {
+      "group": "resources",
+      "version": "4.1.19",
+      "animations": [
+        {
+          "name": "6x4",
+          "duration": 0,
+          "authoredTimelineEndSeconds": 0
+        },
+        {
+          "name": "6x6",
+          "duration": 0,
+          "authoredTimelineEndSeconds": 0
+        },
+        {
+          "name": "extension",
+          "duration": 1.3333,
+          "authoredTimelineEndSeconds": 1.3333
+        }
+      ],
+      "skins": [
+        "default",
+        "golden",
+        "regular"
+      ],
+      "bounds": {
+        "x": -480.8,
+        "y": -320,
+        "width": 961.6,
+        "height": 640
+      }
+    },
+    "reelAreaFrame": {
+      "group": "resources",
+      "version": "4.1.19",
+      "animations": [
+        {
+          "name": "landscape_6x4",
+          "duration": 3,
+          "authoredTimelineEndSeconds": 3
+        },
+        {
+          "name": "landscape_6x6",
+          "duration": 3,
+          "authoredTimelineEndSeconds": 3
+        },
+        {
+          "name": "landscape_extension",
+          "duration": 2,
+          "authoredTimelineEndSeconds": 2
+        },
+        {
+          "name": "portrait_6x4",
+          "duration": 3,
+          "authoredTimelineEndSeconds": 3
+        },
+        {
+          "name": "portrait_6x6",
+          "duration": 3,
+          "authoredTimelineEndSeconds": 3
+        },
+        {
+          "name": "portrait_extension",
+          "duration": 2,
+          "authoredTimelineEndSeconds": 2
+        }
+      ],
+      "skins": [
+        "default",
+        "freespins",
+        "maingame"
+      ],
+      "bounds": {
+        "x": -681,
+        "y": -387,
+        "width": 1362,
+        "height": 964
+      }
+    },
+    "winAnimations": {
+      "group": "resources",
+      "version": "4.1.19",
+      "animations": [
+        {
+          "name": "cycle_win",
+          "duration": 0.6667,
+          "authoredTimelineEndSeconds": 0.6667
+        },
+        {
+          "name": "dimmed",
+          "duration": 0,
+          "authoredTimelineEndSeconds": 0
+        },
+        {
+          "name": "dimmed_land",
+          "duration": 0.2667,
+          "authoredTimelineEndSeconds": 0.2667
+        },
+        {
+          "name": "idle",
+          "duration": 0,
+          "authoredTimelineEndSeconds": 0
+        },
+        {
+          "name": "initial_win",
+          "duration": 1,
+          "authoredTimelineEndSeconds": 1
+        },
+        {
+          "name": "land",
+          "duration": 0.2667,
+          "authoredTimelineEndSeconds": 0.2667
+        },
+        {
+          "name": "micro_win",
+          "duration": 0.6667,
+          "authoredTimelineEndSeconds": 0.6667
+        },
+        {
+          "name": "static",
+          "duration": 0,
+          "authoredTimelineEndSeconds": 0
+        }
+      ],
+      "skins": [
+        "default",
+        "sym_3",
+        "sym_4",
+        "sym_5",
+        "sym_6",
+        "sym_7",
+        "sym_8",
+        "sym_9",
+        "sym_10",
+        "sym_11",
+        "sym_12"
+      ],
+      "bounds": {
+        "x": -80,
+        "y": -80,
+        "width": 160,
+        "height": 160
+      }
+    },
+    "wildSymbol": {
+      "group": "resources",
+      "version": "4.1.19",
+      "animations": [
+        {
+          "name": "cycle_win",
+          "duration": 0.6667,
+          "authoredTimelineEndSeconds": 0.6667
+        },
+        {
+          "name": "dimmed",
+          "duration": 0,
+          "authoredTimelineEndSeconds": 0
+        },
+        {
+          "name": "dimmed_land",
+          "duration": 0.2667,
+          "authoredTimelineEndSeconds": 0.2667
+        },
+        {
+          "name": "idle",
+          "duration": 0,
+          "authoredTimelineEndSeconds": 0
+        },
+        {
+          "name": "initial_win",
+          "duration": 1,
+          "authoredTimelineEndSeconds": 1
+        },
+        {
+          "name": "land",
+          "duration": 0.2667,
+          "authoredTimelineEndSeconds": 0.2667
+        },
+        {
+          "name": "micro_win",
+          "duration": 0.6667,
+          "authoredTimelineEndSeconds": 0.6667
+        },
+        {
+          "name": "static",
+          "duration": 0,
+          "authoredTimelineEndSeconds": 0
+        }
+      ],
+      "skins": [
+        "default"
+      ],
+      "bounds": {
+        "x": -80,
+        "y": -80,
+        "width": 160,
+        "height": 160
+      }
+    },
+    "collectSymbol": {
+      "group": "resources",
+      "version": "4.2.55-beta",
+      "animations": [
+        {
+          "name": "collect_money",
+          "duration": 1.6667,
+          "authoredTimelineEndSeconds": 1.6667
+        },
+        {
+          "name": "collect_money_skipped",
+          "duration": 0.3333,
+          "authoredTimelineEndSeconds": 0.3333
+        },
+        {
+          "name": "cycle_win",
+          "duration": 0.6667,
+          "authoredTimelineEndSeconds": 0.6667
+        },
+        {
+          "name": "dimmed",
+          "duration": 0,
+          "authoredTimelineEndSeconds": 0
+        },
+        {
+          "name": "dimmed_no_text",
+          "duration": 0,
+          "authoredTimelineEndSeconds": 0
+        },
+        {
+          "name": "idle",
+          "duration": 1.7333,
+          "authoredTimelineEndSeconds": 1.7333
+        },
+        {
+          "name": "idle_no_text",
+          "duration": 0,
+          "authoredTimelineEndSeconds": 0
+        },
+        {
+          "name": "initial_win",
+          "duration": 1.0667,
+          "authoredTimelineEndSeconds": 1.0667
+        },
+        {
+          "name": "land",
+          "duration": 0.5333,
+          "authoredTimelineEndSeconds": 0.5333
+        },
+        {
+          "name": "micro_win",
+          "duration": 0.6667,
+          "authoredTimelineEndSeconds": 0.6667
+        },
+        {
+          "name": "pre_collect_money",
+          "duration": 1,
+          "authoredTimelineEndSeconds": 1
+        },
+        {
+          "name": "static",
+          "duration": 0,
+          "authoredTimelineEndSeconds": 0
+        },
+        {
+          "name": "static_no_text",
+          "duration": 0,
+          "authoredTimelineEndSeconds": 0
+        }
+      ],
+      "skins": [
+        "default"
+      ],
+      "bounds": {
+        "x": -150,
+        "y": -150,
+        "width": 300,
+        "height": 300
+      }
+    },
+    "moneySymbol": {
+      "group": "resources",
+      "version": "4.2.55-beta",
+      "animations": [
+        {
+          "name": "dimmed",
+          "duration": 0,
+          "authoredTimelineEndSeconds": 0
+        },
+        {
+          "name": "idle",
+          "duration": 1.3333,
+          "authoredTimelineEndSeconds": 1.3333
+        },
+        {
+          "name": "land",
+          "duration": 0.4333,
+          "authoredTimelineEndSeconds": 0.4333
+        },
+        {
+          "name": "static",
+          "duration": 0,
+          "authoredTimelineEndSeconds": 0
+        },
+        {
+          "name": "win",
+          "duration": 0.3333,
+          "authoredTimelineEndSeconds": 0.3333
+        }
+      ],
+      "skins": [
+        "default",
+        "jackpots",
+        "regular"
+      ],
+      "bounds": {
+        "x": -112.32,
+        "y": -80,
+        "width": 225.32,
+        "height": 193.32
+      }
+    },
+    "tokenSymbol": {
+      "group": "resources",
+      "version": "4.1.19",
+      "animations": [
+        {
+          "name": "dimmed",
+          "duration": 0,
+          "authoredTimelineEndSeconds": 0
+        },
+        {
+          "name": "idle",
+          "duration": 0.5,
+          "authoredTimelineEndSeconds": 0.5
+        },
+        {
+          "name": "land",
+          "duration": 0.3333,
+          "authoredTimelineEndSeconds": 0.3333
+        },
+        {
+          "name": "static",
+          "duration": 0,
+          "authoredTimelineEndSeconds": 0
+        },
+        {
+          "name": "tokens_fly",
+          "duration": 0.0667,
+          "authoredTimelineEndSeconds": 0.0667
+        }
+      ],
+      "skins": [
+        "expandedReels",
+        "goldenReel",
+        "multipleCollects"
+      ],
+      "bounds": {
+        "x": -121,
+        "y": -121,
+        "width": 242,
+        "height": 242
+      }
+    },
+    "treasureChestStub": {
+      "group": "resources",
+      "version": "4.2.50-beta",
+      "animations": [
+        {
+          "name": "back_to_mg",
+          "duration": 1.6667,
+          "authoredTimelineEndSeconds": 1.6667
+        },
+        {
+          "name": "collect_0",
+          "duration": 0.4,
+          "authoredTimelineEndSeconds": 0.4
+        },
+        {
+          "name": "collect_1",
+          "duration": 0.4,
+          "authoredTimelineEndSeconds": 0.4
+        },
+        {
+          "name": "collect_2",
+          "duration": 0.4667,
+          "authoredTimelineEndSeconds": 0.4667
+        },
+        {
+          "name": "collect_3",
+          "duration": 0.4667,
+          "authoredTimelineEndSeconds": 0.4667
+        },
+        {
+          "name": "collect_4",
+          "duration": 0.5333,
+          "authoredTimelineEndSeconds": 0.5333
+        },
+        {
+          "name": "collect_6",
+          "duration": 0.5333,
+          "authoredTimelineEndSeconds": 0.5333
+        },
+        {
+          "name": "fs_retrigger",
+          "duration": 1.1667,
+          "authoredTimelineEndSeconds": 1.1667
+        },
+        {
+          "name": "idle_0",
+          "duration": 3,
+          "authoredTimelineEndSeconds": 3
+        },
+        {
+          "name": "idle_1",
+          "duration": 3,
+          "authoredTimelineEndSeconds": 3
+        },
+        {
+          "name": "idle_2",
+          "duration": 3,
+          "authoredTimelineEndSeconds": 3
+        },
+        {
+          "name": "idle_3",
+          "duration": 3,
+          "authoredTimelineEndSeconds": 3
+        },
+        {
+          "name": "idle_4",
+          "duration": 3,
+          "authoredTimelineEndSeconds": 3
+        },
+        {
+          "name": "idle_5",
+          "duration": 0.8667,
+          "authoredTimelineEndSeconds": 0.8667
+        },
+        {
+          "name": "idle_6",
+          "duration": 0.8667,
+          "authoredTimelineEndSeconds": 0.8667
+        },
+        {
+          "name": "lvl_up_to_1",
+          "duration": 1.1667,
+          "authoredTimelineEndSeconds": 1.1667
+        },
+        {
+          "name": "lvl_up_to_2",
+          "duration": 1.1667,
+          "authoredTimelineEndSeconds": 1.1667
+        },
+        {
+          "name": "lvl_up_to_3",
+          "duration": 1.1667,
+          "authoredTimelineEndSeconds": 1.1667
+        },
+        {
+          "name": "lvl_up_to_4",
+          "duration": 1.1667,
+          "authoredTimelineEndSeconds": 1.1667
+        },
+        {
+          "name": "lvl_up_to_5",
+          "duration": 1.1333,
+          "authoredTimelineEndSeconds": 1.1333
+        },
+        {
+          "name": "lvl_up_to_6",
+          "duration": 1.6,
+          "authoredTimelineEndSeconds": 1.6
+        }
+      ],
+      "skins": [
+        "default",
+        "01_reels_extension",
+        "02_multiple_collects",
+        "03_golden_reel"
+      ],
+      "bounds": {
+        "x": -661.5,
+        "y": -823,
+        "width": 1323,
+        "height": 982.8
+      }
+    },
+    "jackpotPanel": {
+      "group": "resources",
+      "version": "4.2.52-beta",
+      "animations": [
+        {
+          "name": "landscape_idle",
+          "duration": 6.6667,
+          "authoredTimelineEndSeconds": 6.6667
+        },
+        {
+          "name": "landscape_major_attention",
+          "duration": 1.3333,
+          "authoredTimelineEndSeconds": 1.3333
+        },
+        {
+          "name": "landscape_major_win",
+          "duration": 2,
+          "authoredTimelineEndSeconds": 2
+        },
+        {
+          "name": "landscape_mega_attention",
+          "duration": 1.3333,
+          "authoredTimelineEndSeconds": 1.3333
+        },
+        {
+          "name": "landscape_mega_win",
+          "duration": 2,
+          "authoredTimelineEndSeconds": 2
+        },
+        {
+          "name": "landscape_mini_attention",
+          "duration": 1.3333,
+          "authoredTimelineEndSeconds": 1.3333
+        },
+        {
+          "name": "landscape_mini_win",
+          "duration": 2,
+          "authoredTimelineEndSeconds": 2
+        },
+        {
+          "name": "landscape_minor_attention",
+          "duration": 1.3333,
+          "authoredTimelineEndSeconds": 1.3333
+        },
+        {
+          "name": "landscape_minor_win",
+          "duration": 2,
+          "authoredTimelineEndSeconds": 2
+        },
+        {
+          "name": "portrait_idle",
+          "duration": 6.6667,
+          "authoredTimelineEndSeconds": 6.6667
+        },
+        {
+          "name": "portrait_major_attention",
+          "duration": 1.3333,
+          "authoredTimelineEndSeconds": 1.3333
+        },
+        {
+          "name": "portrait_major_win",
+          "duration": 2,
+          "authoredTimelineEndSeconds": 2
+        },
+        {
+          "name": "portrait_mega_attention",
+          "duration": 1.3333,
+          "authoredTimelineEndSeconds": 1.3333
+        },
+        {
+          "name": "portrait_mega_win",
+          "duration": 2,
+          "authoredTimelineEndSeconds": 2
+        },
+        {
+          "name": "portrait_mini_attention",
+          "duration": 1.3333,
+          "authoredTimelineEndSeconds": 1.3333
+        },
+        {
+          "name": "portrait_mini_win",
+          "duration": 2,
+          "authoredTimelineEndSeconds": 2
+        },
+        {
+          "name": "portrait_minor_attention",
+          "duration": 1.3333,
+          "authoredTimelineEndSeconds": 1.3333
+        },
+        {
+          "name": "portrait_minor_win",
+          "duration": 2,
+          "authoredTimelineEndSeconds": 2
+        }
+      ],
+      "skins": [
+        "default"
+      ],
+      "bounds": {
+        "x": -642.87,
+        "y": -336.5,
+        "width": 1286.74,
+        "height": 673
+      }
+    },
+    "treasureChest": {
+      "group": "heavyTreasureChestResources",
+      "version": "4.2.55-beta",
+      "animations": [
+        {
+          "name": "back_to_mg",
+          "duration": 1.6667,
+          "authoredTimelineEndSeconds": 1.6667
+        },
+        {
+          "name": "collect_0",
+          "duration": 0.4333,
+          "authoredTimelineEndSeconds": 0.4333
+        },
+        {
+          "name": "collect_1",
+          "duration": 0.4333,
+          "authoredTimelineEndSeconds": 0.4333
+        },
+        {
+          "name": "collect_2",
+          "duration": 0.4667,
+          "authoredTimelineEndSeconds": 0.4667
+        },
+        {
+          "name": "collect_3",
+          "duration": 0.5,
+          "authoredTimelineEndSeconds": 0.5
+        },
+        {
+          "name": "collect_4",
+          "duration": 0.5333,
+          "authoredTimelineEndSeconds": 0.5333
+        },
+        {
+          "name": "collect_6",
+          "duration": 0.5333,
+          "authoredTimelineEndSeconds": 0.5333
+        },
+        {
+          "name": "fs_retrigger",
+          "duration": 1.1667,
+          "authoredTimelineEndSeconds": 1.1667
+        },
+        {
+          "name": "idle_0",
+          "duration": 3,
+          "authoredTimelineEndSeconds": 3
+        },
+        {
+          "name": "idle_1",
+          "duration": 3,
+          "authoredTimelineEndSeconds": 3
+        },
+        {
+          "name": "idle_2",
+          "duration": 2.5,
+          "authoredTimelineEndSeconds": 2.5
+        },
+        {
+          "name": "idle_3",
+          "duration": 2,
+          "authoredTimelineEndSeconds": 2
+        },
+        {
+          "name": "idle_4",
+          "duration": 1.5,
+          "authoredTimelineEndSeconds": 1.5
+        },
+        {
+          "name": "idle_5",
+          "duration": 0.8667,
+          "authoredTimelineEndSeconds": 0.8667
+        },
+        {
+          "name": "idle_6",
+          "duration": 0.8667,
+          "authoredTimelineEndSeconds": 0.8667
+        },
+        {
+          "name": "lvl_up_to_1",
+          "duration": 1.1667,
+          "authoredTimelineEndSeconds": 1.1667
+        },
+        {
+          "name": "lvl_up_to_2",
+          "duration": 1.1667,
+          "authoredTimelineEndSeconds": 1.1667
+        },
+        {
+          "name": "lvl_up_to_3",
+          "duration": 1.1667,
+          "authoredTimelineEndSeconds": 1.1667
+        },
+        {
+          "name": "lvl_up_to_4",
+          "duration": 1.1667,
+          "authoredTimelineEndSeconds": 1.1667
+        },
+        {
+          "name": "lvl_up_to_5",
+          "duration": 1.1667,
+          "authoredTimelineEndSeconds": 1.1667
+        },
+        {
+          "name": "lvl_up_to_6",
+          "duration": 1.6,
+          "authoredTimelineEndSeconds": 1.6
+        }
+      ],
+      "skins": [
+        "default",
+        "01_reels_extension",
+        "02_multiple_collects",
+        "03_golden_reel"
+      ],
+      "bounds": {
+        "x": -225,
+        "y": -151.15,
+        "width": 450,
+        "height": 403.2
+      }
+    },
+    "winbox": {
+      "group": "cycleWinResources",
+      "version": "4.1.19",
+      "animations": [
+        {
+          "name": "winbox_1",
+          "duration": 0.6667,
+          "authoredTimelineEndSeconds": 0.6667
+        },
+        {
+          "name": "winbox_2",
+          "duration": 0.6667,
+          "authoredTimelineEndSeconds": 0.6667
+        }
+      ],
+      "skins": [
+        "default"
+      ],
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": null,
+        "height": null
+      }
+    },
+    "spineModals": {
+      "group": "spineModalResources",
+      "version": "4.2.50-beta",
+      "animations": [
+        {
+          "name": "modals_cycle",
+          "duration": 30,
+          "authoredTimelineEndSeconds": 30
+        }
+      ],
+      "skins": [
+        "default"
+      ],
+      "bounds": {
+        "x": -262.5,
+        "y": -102,
+        "width": 525,
+        "height": 204
+      }
+    },
+    "bigWinSequence": {
+      "group": "bigWinResources",
+      "version": "4.1.19",
+      "animations": [
+        {
+          "name": "01_bigwin_appear",
+          "duration": 0.5333,
+          "authoredTimelineEndSeconds": 0.5333
+        },
+        {
+          "name": "01_bigwin_idle",
+          "duration": 1,
+          "authoredTimelineEndSeconds": 1
+        },
+        {
+          "name": "02_megawin_appear",
+          "duration": 0.5333,
+          "authoredTimelineEndSeconds": 0.5333
+        },
+        {
+          "name": "02_megawin_idle",
+          "duration": 1,
+          "authoredTimelineEndSeconds": 1
+        },
+        {
+          "name": "03_epicwin_appear",
+          "duration": 0.5333,
+          "authoredTimelineEndSeconds": 0.5333
+        },
+        {
+          "name": "03_epicwin_idle",
+          "duration": 1,
+          "authoredTimelineEndSeconds": 1
+        },
+        {
+          "name": "04_jftwin_appear",
+          "duration": 0.5333,
+          "authoredTimelineEndSeconds": 0.5333
+        },
+        {
+          "name": "04_jftwin_idle",
+          "duration": 1,
+          "authoredTimelineEndSeconds": 1
+        }
+      ],
+      "skins": [
+        "default"
+      ],
+      "bounds": {
+        "x": -593.75,
+        "y": 62.5,
+        "width": 1187.5,
+        "height": 475
+      }
+    },
+    "fsBackgroundSpine": {
+      "group": "freeSpinResources",
+      "version": "4.1.19",
+      "animations": [
+        {
+          "name": "landscape_idle",
+          "duration": 5.3333,
+          "authoredTimelineEndSeconds": 5.3333
+        },
+        {
+          "name": "portrait_idle",
+          "duration": 5.3333,
+          "authoredTimelineEndSeconds": 5.3333
+        }
+      ],
+      "skins": [
+        "default"
+      ],
+      "bounds": {
+        "x": -800.05,
+        "y": -800,
+        "width": 1600.16,
+        "height": 1599.86
+      }
+    },
+    "introSpine": {
+      "group": "freeSpinResources",
+      "version": "4.2.52-beta",
+      "animations": [
+        {
+          "name": "appearing",
+          "duration": 0.9,
+          "authoredTimelineEndSeconds": 0.9
+        },
+        {
+          "name": "dissapearing",
+          "duration": 0.6667,
+          "authoredTimelineEndSeconds": 0.6667
+        },
+        {
+          "name": "idle",
+          "duration": 1.3333,
+          "authoredTimelineEndSeconds": 1.3333
+        }
+      ],
+      "skins": [
+        "default"
+      ],
+      "bounds": {
+        "x": -661.5,
+        "y": -679,
+        "width": 1323,
+        "height": 1108
+      }
+    },
+    "goldenReelOnboarding": {
+      "group": "freeSpinResources",
+      "version": "4.1.19",
+      "animations": [
+        {
+          "name": "6x4_reel_1",
+          "duration": 2,
+          "authoredTimelineEndSeconds": 2
+        },
+        {
+          "name": "6x4_reel_2",
+          "duration": 2,
+          "authoredTimelineEndSeconds": 2
+        },
+        {
+          "name": "6x4_reel_3",
+          "duration": 2,
+          "authoredTimelineEndSeconds": 2
+        },
+        {
+          "name": "6x4_reel_4",
+          "duration": 2,
+          "authoredTimelineEndSeconds": 2
+        },
+        {
+          "name": "6x6_reel_1",
+          "duration": 2,
+          "authoredTimelineEndSeconds": 2
+        },
+        {
+          "name": "6x6_reel_2",
+          "duration": 2,
+          "authoredTimelineEndSeconds": 2
+        },
+        {
+          "name": "6x6_reel_3",
+          "duration": 2,
+          "authoredTimelineEndSeconds": 2
+        },
+        {
+          "name": "6x6_reel_4",
+          "duration": 2,
+          "authoredTimelineEndSeconds": 2
+        }
+      ],
+      "skins": [
+        "default"
+      ],
+      "bounds": {
+        "x": -661.5,
+        "y": -427.5,
+        "width": 1323,
+        "height": 1094.7
+      }
+    },
+    "multipleCollectOnboarding": {
+      "group": "freeSpinResources",
+      "version": "4.2.50-beta",
+      "animations": [
+        {
+          "name": "6x4",
+          "duration": 2.0667,
+          "authoredTimelineEndSeconds": 2.0667
+        },
+        {
+          "name": "6x6",
+          "duration": 2.2333,
+          "authoredTimelineEndSeconds": 2.2333
+        }
+      ],
+      "skins": [
+        "default"
+      ],
+      "bounds": {
+        "x": -661.5,
+        "y": -338,
+        "width": 1323,
+        "height": 916
+      }
+    },
+    "fsReTriggerPopup": {
+      "group": "freeSpinResources",
+      "version": "4.1.19",
+      "animations": [
+        {
+          "name": "6x4",
+          "duration": 1.6667,
+          "authoredTimelineEndSeconds": 1.6667
+        },
+        {
+          "name": "6x6",
+          "duration": 1.6667,
+          "authoredTimelineEndSeconds": 1.6667
+        }
+      ],
+      "skins": [
+        "default",
+        "+3"
+      ],
+      "bounds": {
+        "x": -480,
+        "y": -320,
+        "width": 960,
+        "height": 650
+      }
+    },
+    "reelExcitementBack": {
+      "group": "excitementResources",
+      "version": "4.1.19",
+      "animations": [
+        {
+          "name": "bg_excitement_loop_6x4",
+          "duration": 0.4,
+          "authoredTimelineEndSeconds": 0.4
+        },
+        {
+          "name": "bg_excitement_loop_6x6",
+          "duration": 0.4,
+          "authoredTimelineEndSeconds": 0.4
+        }
+      ],
+      "skins": [
+        "default"
+      ],
+      "bounds": {
+        "x": -666,
+        "y": -662.5,
+        "width": 1332,
+        "height": 1325
+      }
+    },
+    "reelExcitementFront": {
+      "group": "excitementResources",
+      "version": "4.1.19",
+      "animations": [
+        {
+          "name": "bg_excitement_loop_6x4",
+          "duration": 0.7667,
+          "authoredTimelineEndSeconds": 0.7667
+        },
+        {
+          "name": "bg_excitement_loop_6x6",
+          "duration": 0.7667,
+          "authoredTimelineEndSeconds": 0.7667
+        }
+      ],
+      "skins": [
+        "default"
+      ],
+      "bounds": {
+        "x": -666,
+        "y": -662.5,
+        "width": 1332,
+        "height": 1325
+      }
+    },
+    "freeSpinWinPopup": {
+      "group": "freeSpinWinResources",
+      "version": "4.1.19",
+      "animations": [
+        {
+          "name": "giant_reels",
+          "duration": 4,
+          "authoredTimelineEndSeconds": 4
+        },
+        {
+          "name": "giant_reels_golden_reel",
+          "duration": 4.3333,
+          "authoredTimelineEndSeconds": 4.3333
+        },
+        {
+          "name": "giant_reels_multi_collect",
+          "duration": 4.3333,
+          "authoredTimelineEndSeconds": 4.3333
+        },
+        {
+          "name": "giant_reels_multi_collect_golden_reel",
+          "duration": 4.6667,
+          "authoredTimelineEndSeconds": 4.6667
+        },
+        {
+          "name": "golden_reel",
+          "duration": 4,
+          "authoredTimelineEndSeconds": 4
+        },
+        {
+          "name": "multi_collect",
+          "duration": 4,
+          "authoredTimelineEndSeconds": 4
+        },
+        {
+          "name": "multi_collect_golden_reel",
+          "duration": 4.3333,
+          "authoredTimelineEndSeconds": 4.3333
+        }
+      ],
+      "skins": [
+        "default"
+      ],
+      "bounds": {
+        "x": -661.5,
+        "y": -338,
+        "width": 1323,
+        "height": 676
+      }
+    }
+  },
+  "bitmapInventory": {
+    "images/UI_freeGameButton": {
+      "group": "resources",
+      "width": 454,
+      "height": 76
+    },
+    "images/UI_discardIcon": {
+      "group": "resources",
+      "width": 52,
+      "height": 58
+    },
+    "images/UI_keypadButtonBaseUnActive": {
+      "group": "resources",
+      "width": 77,
+      "height": 77
+    },
+    "images/UI_keypadButtonBaseActive": {
+      "group": "resources",
+      "width": 77,
+      "height": 77
+    },
+    "images/spin_button": {
+      "group": "resources",
+      "width": 541,
+      "height": 541
+    },
+    "images/spin_tracer": {
+      "group": "resources",
+      "width": 103,
+      "height": 202
+    },
+    "images/feature_splash": {
+      "group": "resources",
+      "width": 888,
+      "height": 888
+    },
+    "images/maingame_bg": {
+      "group": "resources",
+      "width": 1763,
+      "height": 659
+    },
+    "images/reel_area": {
+      "group": "resources",
+      "width": 643,
+      "height": 272
+    },
+    "images/frame": {
+      "group": "resources",
+      "width": 1222,
+      "height": 1222
+    },
+    "images/initial_win": {
+      "group": "resources",
+      "width": 412,
+      "height": 412
+    },
+    "images/wild": {
+      "group": "resources",
+      "width": 161,
+      "height": 161
+    },
+    "images/collect": {
+      "group": "resources",
+      "width": 537,
+      "height": 537
+    },
+    "images/money": {
+      "group": "resources",
+      "width": 729,
+      "height": 729
+    },
+    "images/tokens": {
+      "group": "resources",
+      "width": 1223,
+      "height": 1223
+    },
+    "images/treasure_chests_stub": {
+      "group": "resources",
+      "width": 453,
+      "height": 255
+    },
+    "images/jackpots": {
+      "group": "resources",
+      "width": 673,
+      "height": 1030
+    },
+    "images/treasure_chests": {
+      "group": "heavyTreasureChestResources",
+      "width": 1243,
+      "height": 1243
+    },
+    "images/winbox": {
+      "group": "cycleWinResources",
+      "width": 507,
+      "height": 507
+    },
+    "images/modals": {
+      "group": "spineModalResources",
+      "width": 678,
+      "height": 678
+    },
+    "images/bigwin": {
+      "group": "bigWinResources",
+      "width": 2048,
+      "height": 2048
+    },
+    "images/fs_bg": {
+      "group": "freeSpinResources",
+      "width": 2002,
+      "height": 1021
+    },
+    "images/fs_intro": {
+      "group": "freeSpinResources",
+      "width": 1754,
+      "height": 1016
+    },
+    "images/golden_reel_onboarding": {
+      "group": "freeSpinResources",
+      "width": 492,
+      "height": 492
+    },
+    "images/multiple_collects_onboarding": {
+      "group": "freeSpinResources",
+      "width": 558,
+      "height": 558
+    },
+    "images/fs_retrigger": {
+      "group": "freeSpinResources",
+      "width": 889,
+      "height": 889
+    },
+    "images/bw_excitement_back": {
+      "group": "excitementResources",
+      "width": 220,
+      "height": 220
+    },
+    "images/bw_excitement_front": {
+      "group": "excitementResources",
+      "width": 564,
+      "height": 564
+    },
+    "images/free_spins_win": {
+      "group": "freeSpinWinResources",
+      "width": 458,
+      "height": 255
+    },
+    "images/freeGamesLogo": {
+      "group": "resources",
+      "width": 500,
+      "height": 160
+    },
+    "images/logo_us": {
+      "group": "logoResources",
+      "width": 494,
+      "height": 162
+    },
+    "textures/blueGem": {
+      "group": "resources",
+      "width": 60,
+      "height": 60
+    },
+    "textures/blueParticle": {
+      "group": "resources",
+      "width": 125,
+      "height": 125
+    },
+    "textures/purpleGem": {
+      "group": "resources",
+      "width": 60,
+      "height": 60
+    },
+    "textures/purpleParticle": {
+      "group": "resources",
+      "width": 125,
+      "height": 125
+    },
+    "textures/redGem": {
+      "group": "resources",
+      "width": 60,
+      "height": 60
+    },
+    "textures/redParticle": {
+      "group": "resources",
+      "width": 125,
+      "height": 125
+    },
+    "textures/spinTrail": {
+      "group": "resources",
+      "width": 160,
+      "height": 1120
+    },
+    "textures/countupBigWin": {
+      "group": "resources",
+      "width": 2190,
+      "height": 220
+    },
+    "textures/dotAndCommaBigWin": {
+      "group": "resources",
+      "width": 212,
+      "height": 156
+    },
+    "textures/gem_particles": {
+      "group": "resources",
+      "width": 480,
+      "height": 480
+    },
+    "textures/uiButtonIconBaseTexture": {
+      "group": "resources",
+      "width": 179,
+      "height": 178
+    },
+    "textures/uiButtonIconBaseToggledTexture": {
+      "group": "resources",
+      "width": 179,
+      "height": 178
+    },
+    "textures/uiButtonIconAutoPlayTexture": {
+      "group": "resources",
+      "width": 150,
+      "height": 150
+    },
+    "textures/uiButtonIconAutoPlayToggledTexture": {
+      "group": "resources",
+      "width": 179,
+      "height": 178
+    },
+    "textures/uiButtonIconBetTexture": {
+      "group": "resources",
+      "width": 150,
+      "height": 150
+    },
+    "textures/uiButtonIconBetToggledTexture": {
+      "group": "resources",
+      "width": 179,
+      "height": 178
+    },
+    "textures/uiButtonIconQuickSpinTexture": {
+      "group": "resources",
+      "width": 150,
+      "height": 150
+    },
+    "textures/uiButtonIconQuickSpinToggledTexture": {
+      "group": "resources",
+      "width": 179,
+      "height": 178
+    },
+    "textures/uiButtonIconSubFeaturesTexture": {
+      "group": "resources",
+      "width": 150,
+      "height": 150
+    },
+    "textures/uiButtonIconSubFeaturesBaseTexture": {
+      "group": "resources",
+      "width": 150,
+      "height": 150
+    },
+    "textures/uiMenuBarIconBaseTexture": {
+      "group": "resources",
+      "width": 68,
+      "height": 68
+    },
+    "textures/uiMenuBarIconBaseToggledTexture": {
+      "group": "resources",
+      "width": 68,
+      "height": 68
+    },
+    "textures/uiMenuBarIconOpenTexture": {
+      "group": "resources",
+      "width": 68,
+      "height": 68
+    },
+    "textures/uiMenuBarIconCloseTexture": {
+      "group": "resources",
+      "width": 68,
+      "height": 68
+    },
+    "textures/uiMenuBarIconSoundTexture": {
+      "group": "resources",
+      "width": 130,
+      "height": 130
+    },
+    "textures/uiMenuBarIconSoundToggledTexture": {
+      "group": "resources",
+      "width": 130,
+      "height": 130
+    },
+    "textures/uiMenuBarIconBankingTexture": {
+      "group": "resources",
+      "width": 68,
+      "height": 68
+    },
+    "textures/uiMenuBarIconLobbyTexture": {
+      "group": "resources",
+      "width": 68,
+      "height": 68
+    },
+    "textures/uiMenuBarIconAutoPlayTexture": {
+      "group": "resources",
+      "width": 68,
+      "height": 68
+    },
+    "textures/uiMenuBarIconAutoPlayToggledTexture": {
+      "group": "resources",
+      "width": 68,
+      "height": 68
+    },
+    "textures/uiMenuBarIconBetTexture": {
+      "group": "resources",
+      "width": 68,
+      "height": 68
+    },
+    "textures/uiMenuBarIconBetToggledTexture": {
+      "group": "resources",
+      "width": 68,
+      "height": 68
+    },
+    "textures/uiMenuBarIconPaytableTexture": {
+      "group": "resources",
+      "width": 68,
+      "height": 68
+    },
+    "textures/uiMenuBarIconPaytableToggledTexture": {
+      "group": "resources",
+      "width": 68,
+      "height": 68
+    },
+    "textures/uiMenuBarIconSettingsTexture": {
+      "group": "resources",
+      "width": 68,
+      "height": 68
+    },
+    "textures/uiMenuBarIconSettingsToggledTexture": {
+      "group": "resources",
+      "width": 68,
+      "height": 68
+    },
+    "textures/uiMenuButtonBaseTexture": {
+      "group": "resources",
+      "width": 400,
+      "height": 124
+    },
+    "textures/uiMenuButtonBaseToggledTexture": {
+      "group": "resources",
+      "width": 400,
+      "height": 124
+    },
+    "textures/uiFreeGamesCounterIconTexture": {
+      "group": "resources",
+      "width": 60,
+      "height": 60
+    },
+    "textures/sym_01": {
+      "group": "highQualitySymbolsResources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/sym_02": {
+      "group": "highQualitySymbolsResources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/sym_03": {
+      "group": "highQualitySymbolsResources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/sym_04": {
+      "group": "highQualitySymbolsResources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/sym_05": {
+      "group": "highQualitySymbolsResources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/sym_06": {
+      "group": "highQualitySymbolsResources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/sym_07": {
+      "group": "highQualitySymbolsResources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/sym_08": {
+      "group": "highQualitySymbolsResources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/sym_09": {
+      "group": "highQualitySymbolsResources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/sym_10": {
+      "group": "highQualitySymbolsResources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/sym_11": {
+      "group": "highQualitySymbolsResources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/sym_12": {
+      "group": "highQualitySymbolsResources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/sym_20": {
+      "group": "highQualitySymbolsResources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/sym_21": {
+      "group": "highQualitySymbolsResources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/sym_22": {
+      "group": "highQualitySymbolsResources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/sym_30": {
+      "group": "highQualitySymbolsResources",
+      "width": 159,
+      "height": 160
+    },
+    "textures/sym_30_jackpot": {
+      "group": "highQualitySymbolsResources",
+      "width": 159,
+      "height": 160
+    },
+    "textures/maingameBackground": {
+      "group": "resources",
+      "width": 1600,
+      "height": 1600
+    },
+    "textures/tile": {
+      "group": "resources",
+      "width": 100,
+      "height": 100
+    },
+    "textures/freespinTile": {
+      "group": "resources",
+      "width": 100,
+      "height": 100
+    },
+    "textures/dotandcomma": {
+      "group": "resources",
+      "width": 212,
+      "height": 156
+    },
+    "textures/countups": {
+      "group": "resources",
+      "width": 1300,
+      "height": 220
+    },
+    "textures/countupsSmall": {
+      "group": "resources",
+      "width": 570,
+      "height": 84
+    },
+    "textures/dotandcommaSmall": {
+      "group": "resources",
+      "width": 80,
+      "height": 59
+    },
+    "textures/jackpotCountup": {
+      "group": "resources",
+      "width": 570,
+      "height": 84
+    },
+    "textures/jackpotDot": {
+      "group": "resources",
+      "width": 80,
+      "height": 59
+    },
+    "textures/countupGlow": {
+      "group": "resources",
+      "width": 300,
+      "height": 196
+    },
+    "textures/mediumWinParticle": {
+      "group": "resources",
+      "width": 125,
+      "height": 125
+    },
+    "textures/largeWinParticle": {
+      "group": "resources",
+      "width": 125,
+      "height": 125
+    },
+    "textures/preBigWin": {
+      "group": "resources",
+      "width": 180,
+      "height": 180
+    },
+    "textures/sideGlow": {
+      "group": "resources",
+      "width": 200,
+      "height": 50
+    },
+    "textures/coins": {
+      "group": "resources",
+      "width": 480,
+      "height": 480
+    },
+    "textures/mini": {
+      "group": "resources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/minor": {
+      "group": "resources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/major": {
+      "group": "resources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/mega": {
+      "group": "resources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/fsBackground": {
+      "group": "freeSpinResources",
+      "width": 1600,
+      "height": 1600
+    },
+    "textures/introCashReel": {
+      "group": "freeSpinResources",
+      "width": 1295,
+      "height": 332
+    },
+    "textures/introGiantReels": {
+      "group": "freeSpinResources",
+      "width": 1295,
+      "height": 332
+    },
+    "textures/introMultiCollect": {
+      "group": "freeSpinResources",
+      "width": 1295,
+      "height": 331
+    },
+    "textures/introCashReelStacked": {
+      "group": "freeSpinResources",
+      "width": 922,
+      "height": 437
+    },
+    "textures/introGiantReelsStacked": {
+      "group": "freeSpinResources",
+      "width": 922,
+      "height": 436
+    },
+    "textures/introMultiCollectStacked": {
+      "group": "freeSpinResources",
+      "width": 922,
+      "height": 437
+    },
+    "textures/winHighlightBox": {
+      "group": "winHighlightResources",
+      "width": 180,
+      "height": 180
+    },
+    "textures/wildPaytable": {
+      "group": "paytableResources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/sym2": {
+      "group": "paytableResources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/sym3": {
+      "group": "paytableResources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/sym4": {
+      "group": "paytableResources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/sym5": {
+      "group": "paytableResources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/sym6": {
+      "group": "paytableResources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/sym7": {
+      "group": "paytableResources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/sym8": {
+      "group": "paytableResources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/sym9": {
+      "group": "paytableResources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/sym10": {
+      "group": "paytableResources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/sym11": {
+      "group": "paytableResources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/sym12": {
+      "group": "paytableResources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/sym20": {
+      "group": "paytableResources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/sym21": {
+      "group": "paytableResources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/sym22": {
+      "group": "paytableResources",
+      "width": 160,
+      "height": 160
+    },
+    "textures/sym30": {
+      "group": "paytableResources",
+      "width": 159,
+      "height": 160
+    },
+    "textures/giantReel": {
+      "group": "paytableResources",
+      "width": 392,
+      "height": 304
+    },
+    "textures/multiCollect": {
+      "group": "paytableResources",
+      "width": 392,
+      "height": 304
+    },
+    "textures/cashReel": {
+      "group": "paytableResources",
+      "width": 392,
+      "height": 304
+    },
+    "textures/paytebleWays": {
+      "group": "paytableResources",
+      "width": 937,
+      "height": 323
+    },
+    "textures/moneyCollectParticle": {
+      "group": "moneyCollectResources",
+      "width": 125,
+      "height": 125
+    }
+  }
+}

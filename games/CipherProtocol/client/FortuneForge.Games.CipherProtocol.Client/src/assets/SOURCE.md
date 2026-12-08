@@ -1,5 +1,22 @@
 # Nightwire original artwork
 
+## Balaclava Wild and Decoy, 2026-12-07
+
+The standalone `symbols/wild-masked-v2.png` and
+`gadgets/decoy-masked-v2.png` replace the original unmasked portraits for those
+two subjects. They depict a distinct anonymous spy in a classic loose-knit
+black balaclava, with two separate circular eye openings and thin flat stitching.
+The nose, mouth and chin are fully covered. A short natural neck with small
+fabric folds tucks into plain crew-neck clothing. The Wild keeps its cyan medal and label; the
+Decoy keeps the red hologram, cyan projector and amber accents. Both are
+original transparent PNGs generated with the built-in imagegen tool.
+
+The exact final prompts are retained in
+[`art/characters/masked-spy-v2.json`](../../../../art/characters/masked-spy-v2.json).
+The original atlases remain unchanged for the other symbols and gadgets.
+`SymbolSprite` owns the Wild replacement across all reel and motion glyphs;
+`GadgetBay` selects the Decoy replacement by gadget kind in any garage.
+
 Created with the built-in imagegen tool for this local implementation. The
 defining art reference was the user's selected graphic novel concept, generated
 in this chat. No Agent Rage artwork or video frames are shipped.

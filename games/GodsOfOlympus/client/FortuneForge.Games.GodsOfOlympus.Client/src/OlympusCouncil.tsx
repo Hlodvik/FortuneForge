@@ -3,6 +3,7 @@ import { GODS_OF_OLYMPUS_SYMBOLS as symbols } from './symbols'
 import { OLYMPUS_PATRONS, type OlympusCouncilRules, type OlympusDivineState, type OlympusGod } from './divine'
 import { OlympusOrbIndicator } from './OlympusOrbIndicator'
 import { OLYMPUS_PATRON_ART } from './olympusPatronArt'
+import { OlympusPatronCard } from './OlympusPatronCard'
 
 const money = (points: number) => new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR' }).format(points * .25)
 const art = (symbol: string) => symbols.definitions[symbol]?.image
@@ -20,12 +21,12 @@ export function OlympusProgressSeal({ state, rules, onOpen, disabled }: {
   </button>
 }
 
-export function OlympusCouncilDialog({ open, onClose, children }: {
-  open: boolean; onClose: () => void; children: React.ReactNode
+export function OlympusCouncilDialog({ open, choosing = false, onClose, children }: {
+  open: boolean; choosing?: boolean; onClose: () => void; children: React.ReactNode
 }) {
   const panel = useSlotDialog(open, onClose)
   if (!open) return null
-  return <div className="olympus-council-dialog" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>
+  return <div className={`olympus-council-dialog ${choosing ? 'olympus-council-dialog--choosing' : ''}`} onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>
     <section ref={panel} role="dialog" aria-modal="true" aria-label="Olympian Council" tabIndex={-1}>
       <button type="button" className="olympus-council-dialog__close" aria-label="Close Council" onClick={onClose}>×</button>
       {children}
@@ -47,11 +48,8 @@ export function OlympusCouncil({ state, rules, selected, disabled, onChoose }: {
       </div><strong className="olympus-council__number">{state?.remaining ? `${state.multiplier}×` : rules.initialSpins}<small>{state?.remaining ? 'BONUS POWER' : 'FREE SPINS'}</small></strong>
     </div>
     {choosing && <p className="olympus-council__invitation">Choose your patron, then spin to seal your allegiance. Your patron stays with you throughout this Council.</p>}
-    <div className="olympus-council__patrons">{OLYMPUS_PATRONS.map(patron => <button type="button" key={patron.id}
-      className={`olympus-patron olympus-patron--${patron.id}`} aria-label={`Choose ${patron.name}`} aria-pressed={(state?.god ?? selected) === patron.id}
-      disabled={disabled || !choosing} onClick={() => onChoose(patron.id)}>
-      <img src={OLYMPUS_PATRON_ART[patron.id]} alt="" /><span><small>{patron.title}</small><strong>{patron.name}</strong><span>{patron.description}</span></span>
-    </button>)}</div>
+    <div className="olympus-council__patrons">{OLYMPUS_PATRONS.map(patron => <OlympusPatronCard key={patron.id} patron={patron}
+      selected={(state?.god ?? selected) === patron.id} disabled={disabled || !choosing} onChoose={() => onChoose(patron.id)} />)}</div>
     <p className="olympus-council__promise">{choosing ? `${rules.initialSpins} free spins. Patron powers every ${rules.powerInterval} spins, starting on spin 1. A growing multiplier up to ${rules.multiplierCap}×.`
       : `Four eagle scatters also open the Council. Three scatters during the bonus award five more spins, up to ${rules.maximumSpins} in total.`}
       <br />The Council pays at least {rules.promiseMultiplier}× its locked wager across the whole bonus.</p>
@@ -64,7 +62,7 @@ export function OlympusGuide({ rules }: { rules?: OlympusCouncilRules }) {
     <div className="olympus-guide__hero"><img src={art('FREE')} alt="Golden eagle scatter" />
       <div><p>From mortal tributes to divine power</p><h2>Earn your place<br />among the gods.</h2><p>Win anywhere. Awaken the Council. Choose who rules your bonus.</p></div></div>
     <section className="olympus-guide__tumbles"><div><span className="olympus-guide__chapter">I · THE TRIBUTE</span><h3>Eight anywhere.</h3>
-      <p>Eight matching symbols across the six-column, five-row board pay together. Ten and twelve matches increase the prize. Winning tributes dissolve and new ones fall in, for up to twelve tumbles.</p></div>
+      <p>Eight matching symbols across the six-column, five-row board pay together. Base-game awards start at half your wager before multipliers; Council spins use higher symbol awards. Ten and twelve matches increase the prize. Winning tributes dissolve and new ones fall in, for up to twelve tumbles.</p></div>
       <div className="olympus-guide__mini-grid" aria-label="Eight matching emeralds anywhere on the board">{Array.from({length: 30}, (_, index) => <img key={index}
         className={index % 4 === 0 ? 'is-winning' : ''} src={art(index % 4 === 0 ? '3' : ['2','5','6'][index % 3])} alt="" />)}</div></section>
     <section className="olympus-guide__gate"><div><span className="olympus-guide__chapter">II · THE SUMMONING</span><h3>Two roads to the Council.</h3>

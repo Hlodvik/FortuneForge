@@ -554,6 +554,36 @@ foreach ($pattern in @('!(assets|index.html|release.json)', '!(assets|index.html
 foreach ($unsafe in @('assets/[literal].js', 'assets/(a|b).js', 'assets/a b.js', '../escape')) {
     Assert-ScopeThrows { New-ReleaseHostingIgnorePatterns -Paths @('index.html', $unsafe) } 'unsupported Firebase literal segment'
 }
+$hostingStressPaths = @('index.html', 'release.json', 'assets/s', 'assets/deep/font.woff2',
+    'assets/AccountPage.js', 'assets/a-game.png', 'assets/ZFont.woff2', 'assets/z-game.png') + @(0..1399 | ForEach-Object {
+    'assets/symbol-{0:D6}-game-catalog-v1-extra-long-verified-artifact-name-{1}.png' -f $_, ('a' * 30)
+})
+$hostingStressPatterns = @(New-ReleaseHostingIgnorePatterns -Paths $hostingStressPaths)
+Assert-ScopeEqual @($hostingStressPatterns | Where-Object Length -gt 60000).Count 0 'large manifests stay within each SDK pattern budget'
+Assert-ScopeEqual ($hostingStressPatterns.Count -gt 6) $true 'large directory complements use disjoint literal-prefix partitions'
+$sdkProbeRoot = Join-Path $scopeRepoRoot ('.tmp/hosting-sdk-probe-' + [guid]::NewGuid().ToString('N'))
+[System.IO.Directory]::CreateDirectory($sdkProbeRoot) | Out-Null
+try {
+    $sdkProbeInput = Join-Path $sdkProbeRoot 'cases.json'
+    $sdkCases = @([pscustomobject]@{ name = 'oversized common prefix and empty suffix'; paths = $hostingStressPaths; patterns = $hostingStressPatterns })
+    $builtDist = Join-Path $scopeRepoRoot 'fortuneforge.client/dist'
+    if (Test-Path -LiteralPath $builtDist) {
+        $builtPaths = @((Get-ChildItem -LiteralPath $builtDist -Recurse -File).FullName | ForEach-Object { $_.Substring($builtDist.Length + 1).Replace('\', '/') })
+        if ($builtPaths.Count -gt 0) { $sdkCases += [pscustomobject]@{ name = 'current production build'; paths = $builtPaths; patterns = @(New-ReleaseHostingIgnorePatterns -Paths $builtPaths) } }
+    }
+    [System.IO.File]::WriteAllText($sdkProbeInput, (ConvertTo-Json -InputObject $sdkCases -Depth 8), [System.Text.UTF8Encoding]::new($false))
+    $npmGlobalRoot = ([string](& npm.cmd root -g)).Trim()
+    if ($LASTEXITCODE -ne 0 -or -not $npmGlobalRoot) { throw 'Cannot locate the release-pinned Firebase SDK.' }
+    & node.exe (Join-Path $scopeRepoRoot 'scripts/tests/hosting-ignore-sdk-probe.mjs') $sdkProbeInput (Join-Path $npmGlobalRoot 'firebase-tools')
+    if ($LASTEXITCODE -ne 0) { throw 'Actual Firebase SDK artifact selection differs from the approved manifest.' }
+}
+finally {
+    $verifiedProbeRoot = [System.IO.Path]::GetFullPath($sdkProbeRoot)
+    $expectedProbeParent = [System.IO.Path]::GetFullPath((Join-Path $scopeRepoRoot '.tmp')).TrimEnd('\')
+    if ([System.IO.Path]::GetDirectoryName($verifiedProbeRoot) -ine $expectedProbeParent -or
+        -not [System.IO.Path]::GetFileName($verifiedProbeRoot).StartsWith('hosting-sdk-probe-')) { throw 'Unsafe SDK probe cleanup path.' }
+    Remove-Item -LiteralPath $verifiedProbeRoot -Recurse -Force
+}
 foreach ($name in @('Write-ReleaseRecord', 'New-HostingReleaseContext', 'New-SiteReleaseContext')) {
     $function = $deployAst.Find({ param($Node) $Node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $Node.Name -ceq $name }, $false)
     . ([scriptblock]::Create($function.Extent.Text))

@@ -420,6 +420,7 @@ function New-FirestoreIndexPublicationPlan {
 function Get-ReleaseToolPaths {
     @('scripts/deploy.ps1', 'scripts/ReleaseGuardrails.psm1',
       'scripts/tests/deploy-guardrails.tests.ps1', 'scripts/tests/release-scope.tests.ps1',
+      'scripts/tests/hosting-ignore-sdk-probe.mjs',
       'scripts/verify-release.ps1', 'scripts/verify-game-navbar.mjs',
       'scripts/tests/game-navbar-boundary.test.mjs', 'scripts/verify-ci-emulator-order.mjs',
       'scripts/tests/ci-emulator-order.test.mjs', 'scripts/publish-site-hosting.mjs',
@@ -769,16 +770,64 @@ function New-ReleaseHostingIgnorePatterns {
     $directories = [string[]]@($children.Keys)
     [System.Array]::Sort($directories, [System.StringComparer]::Ordinal)
     $patterns = [System.Collections.Generic.List[string]]::new()
+    function Add-HostingComplementPattern([string]$Pattern) {
+        if ($Pattern.Length -gt 59997) { throw 'Hosting artifact whitelist exceeds the verified SDK pattern limit.' }
+        $patterns.Add($Pattern)
+        $patterns.Add($Pattern + '/**')
+    }
     foreach ($directory in $directories) {
         $names = [string[]]@($children[$directory])
         [System.Array]::Sort($names, [System.StringComparer]::Ordinal)
         $prefix = if ($directory) { $directory + '/' } else { '' }
         # Firebase14.4 uses glob10 with nonegate:true, so Git-style negations
         # cannot form an allowlist. Exclude the exact per-directory complement.
-        $pattern = $prefix + '!(' + ($names -join '|') + ')'
-        if ($pattern.Length -gt 60000) { throw 'Hosting artifact whitelist exceeds the verified SDK pattern limit.' }
-        $patterns.Add($pattern)
-        $patterns.Add($pattern + '/**')
+        $pending = [System.Collections.Generic.Queue[object]]::new()
+        $pending.Enqueue([pscustomobject]@{ Prefix = $prefix; Names = $names })
+        while ($pending.Count -gt 0) {
+            $item = $pending.Dequeue()
+            $nonempty = @($item.Names | Where-Object { $_.Length -gt 0 })
+            $empty = $nonempty.Count -lt $item.Names.Count
+            if ($empty -and $nonempty.Count -eq 0) {
+                Add-HostingComplementPattern ($item.Prefix + '?*')
+                continue
+            }
+            if (-not $empty -and $item.Prefix.Length -gt 0 -and -not $item.Prefix.EndsWith('/')) {
+                Add-HostingComplementPattern $item.Prefix
+            }
+            $pattern = $item.Prefix + '!(' + ($nonempty -join '|') + ')'
+            if (-not $empty -and $pattern.Length -le 59997) {
+                Add-HostingComplementPattern $pattern
+                continue
+            }
+            # Partition the complement by literal leading characters. Splitting
+            # alternatives into independent negative globs would exclude valid
+            # files; these disjoint prefixes preserve the exact allowed set.
+            # glob10 folds case on Windows. Prefix partitions must use the same
+            # equivalence or A... and a... complements would exclude each other.
+            $headComparer = if ([System.Environment]::OSVersion.Platform -eq [System.PlatformID]::Win32NT) {
+                [System.StringComparer]::OrdinalIgnoreCase
+            } else { [System.StringComparer]::Ordinal }
+            $groups = [System.Collections.Generic.Dictionary[string,object]]::new($headComparer)
+            foreach ($name in $nonempty) {
+                $head = $name.Substring(0, 1)
+                if (-not $groups.ContainsKey($head)) { $groups[$head] = [System.Collections.Generic.List[string]]::new() }
+                $groups[$head].Add($name.Substring(1))
+            }
+            $heads = [string[]]@($groups.Keys)
+            [System.Array]::Sort($heads, [System.StringComparer]::Ordinal)
+            # A character class requires a nonempty suffix. Empty alternatives
+            # inside a negated extglob do not preserve this distinction in glob10.
+            $characters = ($heads | Where-Object { $_ -cne '-' }) -join ''
+            if ($heads -ccontains '-') { $characters += '-' }
+            $outside = $item.Prefix + '[!' + $characters + ']*'
+            if ($heads.Count -eq 0) {
+                throw 'Hosting artifact whitelist exceeds the verified SDK pattern limit.'
+            }
+            Add-HostingComplementPattern $outside
+            foreach ($head in $heads) {
+                $pending.Enqueue([pscustomobject]@{ Prefix = $item.Prefix + $head; Names = $groups[$head].ToArray() })
+            }
+        }
     }
     return $patterns.ToArray()
 }

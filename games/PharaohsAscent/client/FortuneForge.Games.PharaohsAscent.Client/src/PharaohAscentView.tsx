@@ -26,7 +26,7 @@ export function PharaohAscentView({ controller: c, paymentAlerts }: { controller
   const balanceClose = useRef<HTMLButtonElement>(null)
   const [activePath, setActivePath] = useState<ActivePaidPath | null>(null)
   const tomb = decodeTombState(c.state?.gameFeatureState)
-  const expeditionVisible = Boolean(tomb?.activeRun || tomb?.lastRun || tomb?.pendingAction || c.pendingGameAction)
+  const expeditionVisible = Boolean(tomb?.activeRun || tomb?.lastRun)
   const settled = c.hasCompletedSpin && !c.isSpinning
   const winningCells = useMemo(() => c.winningPaylines.flatMap(line => line.matches.flatMap(match => match.match.positions)), [c.winningPaylines])
   const highlighted = settled && activePath?.resultKey === c.resultKey ? activePath.positions : winningCells
@@ -34,6 +34,7 @@ export function PharaohAscentView({ controller: c, paymentAlerts }: { controller
   const status = c.spinAvailability === 'checking' ? 'Opening your saved expedition…'
     : c.spinAvailability === 'unavailable' ? 'Reconnect to continue your saved game.'
     : c.isGameFeatureUpdating ? 'The ancient stones are shifting…'
+    : tomb?.pendingAction || c.pendingGameAction ? 'Resume your saved Tomb action to continue.'
     : c.isSpinning ? 'Following the scarabs…'
     : c.state?.freeSpinsRemaining ? `${c.state.freeSpinsRemaining} guardian spins · no additional wager`
     : 'Follow the scarabs. Break the seal. Choose your path.'
@@ -42,37 +43,40 @@ export function PharaohAscentView({ controller: c, paymentAlerts }: { controller
   return <div className="pharaoh-game" style={style} data-game-id={experience.rules.gameId}
     data-expedition-active={expeditionVisible || undefined} data-game-busy={c.isSpinning || c.isGameFeatureUpdating || undefined}>
     <main className="pharaoh-game__stage">
-      <header className="pharaoh-game__brand"><h1 className="pharaoh-game__accessible">Pharaoh’s Ascent</h1>
-        <img src={art.wordmark} width={1280} height={280} alt="" />
-        <p>Where the reels end, the expedition begins.</p>
-      </header>
-      <div className="pharaoh-game__cabinet" data-payline-board aria-label="Five Egyptian reels" aria-busy={c.isSpinning}>
-        <SlotMachine cabinetTheme={cabinet} reelCount={5} renderReel={reelIndex =>
-          <div className={`slot-reel__symbols slot-reel__symbols--${c.reelMotion[reelIndex]}`} style={c.reelStripStyle(reelIndex)}>
-            {c.displayedReels[reelIndex].map((symbol, rowIndex) => {
-              const order = highlighted.findIndex(cell => cell.reel === reelIndex && cell.row === rowIndex)
-              return <SlotSymbol key={rowIndex} symbol={symbol} symbolSet={symbols} reelIndex={reelIndex} rowIndex={rowIndex}
-                animated={shouldUseAnimatedSymbol(c.reducedMotion, c.reelMotion[reelIndex])} highlighted={settled && order >= 0} highlightOrder={order} />
-            })}
-          </div>} />
-        <WinningPaylines appearance={{ classPrefix: 'pharaoh-paylines', variant: 'cabinet', labelOffset: 18, labelMinimumY: 24 }}
-          boardSelector="[data-payline-board]" reelsSelector=".slot-machine__reels" cellSelector=".slot-symbol[data-reel-index][data-row-index]"
-          paylines={c.winningPaylines} resultKey={c.resultKey} visible={settled} reducedMotion={c.reducedMotion}
-          formatWinAmount={points => `+${money(points * experience.rules.pointValueInCents / 100)}`} onActivePathChange={setActivePath} />
-      </div>
-      <div className="pharaoh-game__controls" aria-label="Wager and spin controls">
-        <SidecarSpinControls activeWager={c.activeWager} disabled={c.spinDisabled && !c.isAutoSpinning}
-          freeSpinsRemaining={c.state?.freeSpinsRemaining ?? 0} isAutoSpinning={c.isAutoSpinning} isFreeSpinBadgePopping={false}
-          isSpinning={c.isSpinning} isStopRequested={c.isStopRequested} onAutoSpinChange={c.setIsAutoSpinning}
-          onSelectWager={c.selectWager} onSpin={c.handleSpinButtonClick} pointValueInCents={experience.rules.pointValueInCents}
-          showFreeSpinBadge={Boolean(c.state?.freeSpinsRemaining)} specialRoundLabel="Guardian spin"
-          specialControlsActive={false}
-          wagerLocked={c.isWagerLocked || c.controlsDisabled} wagerIndex={c.wagerIndex} wagerOptions={c.wagerOptions} />
-        <div className="pharaoh-game__readout" aria-live="polite" aria-atomic="true">
-          {c.spinError ? <p className="pharaoh-game__error" role="alert">{c.spinError}
-            {c.spinAvailability === 'unavailable' && <button type="button" onClick={c.retryConnection}>Reconnect</button>}</p>
-            : settled && c.lastWin > 0 ? <output aria-label="Last spin win">A golden discovery <strong>+{money(c.lastWin)}</strong></output>
-              : <p>{status}</p>}
+      <div className="pharaoh-game__playfield">
+        <header className="pharaoh-game__brand"><h1 className="pharaoh-game__accessible">Pharaoh’s Ascent</h1>
+          <img src={art.wordmark} width={1280} height={280} alt="" />
+        </header>
+        <div className="pharaoh-game__cabinet-space">
+          <div className="pharaoh-game__cabinet" data-payline-board aria-label="Five Egyptian reels" aria-busy={c.isSpinning}>
+            <SlotMachine cabinetTheme={cabinet} reelCount={5} renderReel={reelIndex =>
+              <div className={`slot-reel__symbols slot-reel__symbols--${c.reelMotion[reelIndex]}`} style={c.reelStripStyle(reelIndex)}>
+                {c.displayedReels[reelIndex].map((symbol, rowIndex) => {
+                  const order = highlighted.findIndex(cell => cell.reel === reelIndex && cell.row === rowIndex)
+                  return <SlotSymbol key={rowIndex} symbol={symbol} symbolSet={symbols} reelIndex={reelIndex} rowIndex={rowIndex}
+                    animated={shouldUseAnimatedSymbol(c.reducedMotion, c.reelMotion[reelIndex])} highlighted={settled && order >= 0} highlightOrder={order} />
+                })}
+              </div>} />
+            <WinningPaylines appearance={{ classPrefix: 'pharaoh-paylines', variant: 'cabinet', labelOffset: 18, labelMinimumY: 24 }}
+              boardSelector="[data-payline-board]" reelsSelector=".slot-machine__reels" cellSelector=".slot-symbol[data-reel-index][data-row-index]"
+              paylines={c.winningPaylines} resultKey={c.resultKey} visible={settled} reducedMotion={c.reducedMotion}
+              formatWinAmount={points => `+${money(points * experience.rules.pointValueInCents / 100)}`} onActivePathChange={setActivePath} />
+          </div>
+        </div>
+        <div className="pharaoh-game__controls" aria-label="Wager and spin controls">
+          <SidecarSpinControls activeWager={c.activeWager} disabled={c.spinDisabled && !c.isAutoSpinning}
+            freeSpinsRemaining={c.state?.freeSpinsRemaining ?? 0} isAutoSpinning={c.isAutoSpinning} isFreeSpinBadgePopping={false}
+            isSpinning={c.isSpinning} isStopRequested={c.isStopRequested} onAutoSpinChange={c.setIsAutoSpinning}
+            onSelectWager={c.selectWager} onSpin={c.handleSpinButtonClick} pointValueInCents={experience.rules.pointValueInCents}
+            showFreeSpinBadge={Boolean(c.state?.freeSpinsRemaining)} specialRoundLabel="Guardian spin"
+            specialControlsActive={false}
+            wagerLocked={c.isWagerLocked || c.controlsDisabled} wagerIndex={c.wagerIndex} wagerOptions={c.wagerOptions} />
+          <div className="pharaoh-game__readout" aria-live="polite" aria-atomic="true">
+            {c.spinError ? <p className="pharaoh-game__error" role="alert">{c.spinError}
+              {c.spinAvailability === 'unavailable' && <button type="button" onClick={c.retryConnection}>Reconnect</button>}</p>
+              : settled && c.lastWin > 0 ? <output aria-label="Last spin win">A golden discovery <strong>+{money(c.lastWin)}</strong></output>
+                : <p>{status}</p>}
+          </div>
         </div>
       </div>
       <div className="pharaoh-game__features">
@@ -100,7 +104,7 @@ export function PharaohAscentView({ controller: c, paymentAlerts }: { controller
       </div>
     </footer>
     <WinHelpDialog theme="pharaohs-ascent" isOpen={c.isHelpOpen} closeButtonRef={helpClose} onClose={closeHelp}
-      title="A guide to Pharaoh’s Ascent" eyebrow="The Sealed Tomb"><PharaohHelp onClose={closeHelp} /></WinHelpDialog>
+      title="A guide to Pharaoh’s Ascent" eyebrow="The Sealed Tomb"><PharaohHelp onClose={closeHelp} funding={tomb?.funding} /></WinHelpDialog>
     <AudioSettingsDialog theme="pharaohs-ascent" isOpen={c.isSettingsOpen} onClose={() => c.setIsSettingsOpen(false)}
       preferences={c.audio.preferences} onToggleMuted={c.audio.toggleMuted} onToggleResultsOnly={c.audio.toggleResultsOnly} onVolumeChange={c.audio.setVolume} />
     <InsufficientBalanceDialog theme="pharaohs-ascent" isOpen={c.isReloadPromptOpen} closeButtonRef={balanceClose}

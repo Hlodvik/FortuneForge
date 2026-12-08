@@ -53,7 +53,7 @@ internal static class Simulation
                 foreach (var policy in policies)
                 {
                     var trial = TombStrategies.Redeem(funded, policy, prizes[policy], decisions[policy]);
-                    var cents = PharaohsAscentRoundPolicy.ToCents(trial.Result.PayoutPoints, PharaohsAscentEngine.WagerPointValueInCents);
+                    var cents = SealedTombRoundPolicy.ToCents(trial.Result);
                     tomb[policy].Add(trial, cents);
                     blockTomb[policy] = checked(blockTomb[policy] + cents);
                     if (policy == "coins") mainAfter = trial.After;
@@ -82,7 +82,9 @@ internal static class Simulation
         {
             decisionPolicy = policy == "keys" ? "three coin rooms, then three key rooms, then sarcophagus" : policy,
             tomb = tomb[policy],
-            observedTombMeanMultiplier = tomb[policy].FundedWagerPoints == 0 ? (double?)null : tomb[policy].PayoutPoints / (double)tomb[policy].FundedWagerPoints,
+            observedTombMeanMultiplier = tomb[policy].FundedWagerPoints == 0 ? (double?)null :
+                tomb[policy].PayoutCents / (double)PharaohsAscentRoundPolicy.ToCents(tomb[policy].FundedWagerPoints, PharaohsAscentEngine.WagerPointValueInCents),
+            paidSpinsPerExpedition = tomb[policy].Expeditions == 0 ? (double?)null : common.PaidSpins / (double)tomb[policy].Expeditions,
             observedRtp = (common.PaidReelPayoutCents + common.EarnedReelPayoutCents + tomb[policy].PayoutCents) / (double)common.PaidWagerCents,
             paidReelRtp = common.PaidReelPayoutCents / (double)common.PaidWagerCents,
             earnedReelRtp = common.EarnedReelPayoutCents / (double)common.PaidWagerCents,
@@ -96,8 +98,9 @@ internal static class Simulation
             state.SealCounts, state.SealWagerPoints,
             tombFunding = residual.View().Funding,
             residual.SigilWagerPointTotal,
+            residual.PaidFunding,
             unredeemedTickets = residual.Tickets.Count,
-            note = "Partial sigils, collections, energy and pity are carried through every block and left unvalued at the final boundary; no new paid spins were manufactured to complete them.",
+            note = "Partial Tomb charge, collections, energy and pity are carried through every block and left unvalued at the final boundary; no new paid spins were manufactured to complete them.",
         }, new { kind = "continuous nonoverlapping paid-cycle block ratio means", options.BatchSize,
             completedBlocks = blocks.Count(block => block.PaidSpins == options.BatchSize),
             note = "Approximate Student-t interval from long blocks, retaining serial game state; a single smoke block has no meaningful confidence interval." },
@@ -164,7 +167,8 @@ internal static class Simulation
                 blockPaidReturn += cents;
                 var tombBefore = SealedTombState.Parse(state.NativeStateJson);
                 var tombAfter = SealedTombState.Parse(progress.After.NativeStateJson);
-                if (tombAfter.Sigils != tombBefore.Sigils || tombAfter.Tickets.Count > tombBefore.Tickets.Count)
+                if (tombAfter.Sigils != tombBefore.Sigils || tombAfter.PaidFunding?.Charge != tombBefore.PaidFunding?.Charge ||
+                    tombAfter.Tickets.Count > tombBefore.Tickets.Count)
                     common.PaidSigilQualifyingSpins++;
                 if (progress.EnergySettlement.MultiplierApplied)
                 {

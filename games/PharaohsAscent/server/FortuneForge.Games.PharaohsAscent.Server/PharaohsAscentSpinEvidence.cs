@@ -66,7 +66,8 @@ public static partial class PharaohsAscentSpinEvidence
                 JsonSerializer.Serialize(result.GameFeatureState, RoundAuditCapture.Json) !=
                     JsonSerializer.Serialize(PharaohsAscentRoundStateReply.From(source.After,
                         includeTomb: PharaohsAscentEngine.UsesSealedTombFunding(audit.EngineVersion),
-                        includeFundingRequirement: audit.EngineVersion == PharaohsAscentEngine.EngineVersion).GameFeatureState, RoundAuditCapture.Json)))
+                        includeFundingRequirement: PharaohsAscentEngine.UsesFundedReelRules(audit.EngineVersion),
+                        usePaidSpinFunding: audit.EngineVersion == PharaohsAscentEngine.EngineVersion).GameFeatureState, RoundAuditCapture.Json)))
                 throw InvalidEvidence();
             return [];
         }

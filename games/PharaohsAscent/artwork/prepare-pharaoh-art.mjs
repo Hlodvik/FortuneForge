@@ -23,17 +23,22 @@ if (frame) await sharp(frame).resize(1536, 1024, { fit: 'fill' })
   .webp({ quality: 92, alphaQuality: 100 }).toFile(resolve(output, 'cabinet-frame-v1.webp'))
 if (cutaway) await sharp(cutaway).resize(1024, 1024, { fit: 'contain', background: '#00000000' })
   .webp({ quality: 90, alphaQuality: 100 }).toFile(resolve(output, 'tomb-cutaway-v1.webp'))
-if (rooms) {
-  const { width: roomWidth, height: roomHeight } = await sharp(rooms).metadata()
-  const roomNames = ['coin-room', 'relic-room', 'key-room', 'sarcophagus']
+const pyramid = resolve(source, 'pyramid-v1.png')
+if (existsSync(pyramid)) await sharp(pyramid).resize({ width: 1000, withoutEnlargement: true })
+  .webp({ quality: 91, alphaQuality: 100 }).toFile(resolve(output, 'pyramid-v1.webp'))
+async function writeTombTiles(atlasFile, roomNames) {
+  const { width: roomWidth, height: roomHeight } = await sharp(atlasFile).metadata()
   for (let index = 0; index < roomNames.length; index++) {
     const left = Math.round(roomWidth * (index % 2) / 2), top = Math.round(roomHeight * Math.floor(index / 2) / 2)
     const width = Math.round(roomWidth * (index % 2 + 1) / 2) - left
     const height = Math.round(roomHeight * (Math.floor(index / 2) + 1) / 2) - top
-    await sharp(rooms).extract({ left, top, width, height }).resize(384, 384, { fit: 'contain', background: '#00000000' })
+    await sharp(atlasFile).extract({ left, top, width, height }).resize(384, 384, { fit: 'contain', background: '#00000000' })
       .webp({ quality: 90, alphaQuality: 100 }).toFile(resolve(output, `${roomNames[index]}-v1.webp`))
   }
 }
+if (rooms) await writeTombTiles(rooms, ['coin-room', 'relic-room', 'key-room', 'sarcophagus'])
+const closedDoors = resolve(source, 'closed-doors-v1.png')
+if (existsSync(closedDoors)) await writeTombTiles(closedDoors, ['coin-door', 'relic-door', 'key-door'])
 const catalogue = resolve(root, 'fortuneforge.client/src/assets/catalogue/slots/pharaohs-ascent-title-v1.webp')
 await sharp(title).resize(768, 384, { fit: 'cover' }).webp({ quality: 85 }).toFile(catalogue)
 const names = ['ankh', 'eye', 'winged-scarab', 'lotus', 'falcon', 'pharaoh', 'gate', 'sun',

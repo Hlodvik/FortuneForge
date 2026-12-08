@@ -5,8 +5,11 @@ import frame from './assets/art/pharaohs-ascent/cabinet-frame-v1.webp'
 import coinRoom from './assets/art/pharaohs-ascent/coin-room-v1.webp'
 import relicRoom from './assets/art/pharaohs-ascent/relic-room-v1.webp'
 import keyRoom from './assets/art/pharaohs-ascent/key-room-v1.webp'
+import coinDoor from './assets/art/pharaohs-ascent/coin-door-v1.webp'
+import relicDoor from './assets/art/pharaohs-ascent/relic-door-v1.webp'
+import keyDoor from './assets/art/pharaohs-ascent/key-door-v1.webp'
 import sarcophagus from './assets/art/pharaohs-ascent/sarcophagus-v1.webp'
-import tombCutaway from './assets/art/pharaohs-ascent/tomb-cutaway-v1.webp'
+import pyramid from './assets/art/pharaohs-ascent/pyramid-v1.webp'
 import ankh from './assets/art/pharaohs-ascent/ankh-v1.webp'
 import eye from './assets/art/pharaohs-ascent/eye-v1.webp'
 import scarab from './assets/art/pharaohs-ascent/winged-scarab-v1.webp'
@@ -27,7 +30,7 @@ import wadjet from './assets/art/pharaohs-ascent/wadjet-v1.webp'
 
 // Stable package exports preserve paid progress while the catalogue game is replaced.
 export const PHARAOHS_ASCENT_VISUALS = {
-  backdrop, title, wordmark, frame, coinRoom, relicRoom, keyRoom, sarcophagus, tombCutaway,
+  backdrop, title, wordmark, frame, coinRoom, relicRoom, keyRoom, coinDoor, relicDoor, keyDoor, sarcophagus, pyramid,
   ankh, eye, scarab, lotus, falcon, pharaoh, wild, gate, sun, sunfire,
   trail, chest, coin, horus, thoth, anubis, wadjet,
 } as const

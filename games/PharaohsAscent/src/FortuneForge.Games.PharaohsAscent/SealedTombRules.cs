@@ -9,10 +9,18 @@ public static class SealedTombRules
 {
     public const int ContractVersion = 1;
     public const int SigilTarget = 6;
+    public const int PaidChargeTarget = 40;
+    public const int ChargePerPaidSpin = 1;
+    public const int ScarabBonusMinimum = 3;
+    public const int ScarabBonusCharge = 2;
+    public const int AcceleratedRewardPointValueInCents = 6;
     public const int TorchCount = 6;
     public const int KeyRequirement = 3;
     public const long BaseMultiplier = 5;
     private static readonly string[] Relics = ["sun", "moon", "serpent"];
+
+    public static decimal PointValueInCents(SealedTombResult? result) =>
+        result?.RewardPointValueInCents is { } pointValue ? pointValue : PharaohsAscentEngine.WagerPointValueInCents;
 
     public static SealedTombState Accrue(SealedTombState before, Guid spinId, long wagerPoints,
         bool isFreeSpin, int redScarabs, string? engineVersion = null)
@@ -21,11 +29,18 @@ public static class SealedTombRules
         if (before.ActiveRun is not null || before.LastRun is not null)
             throw new SealedTombConflictException("tomb-expedition-active", "Finish The Sealed Tomb and review its treasure before spinning the reels.");
         if (spinId == Guid.Empty) throw new ArgumentException("A funded sigil requires its settled spin identity.");
-        var current = (engineVersion ?? PharaohsAscentEngine.EngineVersion) == PharaohsAscentEngine.EngineVersion;
-        var minimum = current ? before.FundingMinimumScarabs : 2;
-        var after = before with { Revision = checked(before.Revision + 1),
-            MinimumScarabs = current ? minimum : before.MinimumScarabs };
-        if (isFreeSpin || redScarabs < minimum) return after;
+        var version = engineVersion ?? PharaohsAscentEngine.EngineVersion;
+        var accelerated = version == PharaohsAscentEngine.EngineVersion;
+        var after = before with { Revision = checked(before.Revision + 1) };
+        if (accelerated && before.Sigils == 0)
+            return isFreeSpin ? after : AccruePaidCharge(after, spinId, wagerPoints, redScarabs);
+
+        // An old partial batch can finish once at its original funding terms.
+        // Historical spins still require the same scarab count as their admitted rounds.
+        var fundedReels = PharaohsAscentEngine.UsesFundedReelRules(version);
+        var minimum = fundedReels ? before.FundingMinimumScarabs : 2;
+        after = after with { MinimumScarabs = fundedReels ? minimum : before.MinimumScarabs };
+        if (isFreeSpin || !accelerated && redScarabs < minimum) return after;
         PharaohsAscentEngine.ValidateWager(wagerPoints, false);
         var count = before.Sigils + 1;
         var total = checked(before.SigilWagerPointTotal + wagerPoints);
@@ -34,10 +49,27 @@ public static class SealedTombRules
             {
                 Sigils = 0,
                 SigilWagerPointTotal = 0,
-                Tickets = [.. before.Tickets, new($"tomb-{spinId:N}", current && minimum >= 3 ?
+                Tickets = [.. before.Tickets, new($"tomb-{spinId:N}", fundedReels && minimum >= 3 ?
                     total / count : SealedTombState.Average(total, count))],
-                MinimumScarabs = current ? PharaohsAscentMathV3.Current.TombMinimumScarabs : before.MinimumScarabs,
+                MinimumScarabs = fundedReels ? PharaohsAscentMathV3.Current.TombMinimumScarabs : before.MinimumScarabs,
             };
+    }
+
+    private static SealedTombState AccruePaidCharge(SealedTombState state, Guid spinId, long wagerPoints, int redScarabs)
+    {
+        PharaohsAscentEngine.ValidateWager(wagerPoints, false);
+        var charge = (state.PaidFunding?.Charge ?? 0) + ChargePerPaidSpin +
+            (redScarabs >= ScarabBonusMinimum ? ScarabBonusCharge : 0);
+        var paidSpins = (state.PaidFunding?.PaidSpins ?? 0) + 1;
+        var total = checked((state.PaidFunding?.WagerPointTotal ?? 0) + wagerPoints);
+        if (charge < PaidChargeTarget)
+            return state with { PaidFunding = new(charge, paidSpins, total) };
+
+        return state with
+        {
+            PaidFunding = null,
+            Tickets = [.. state.Tickets, new($"tomb-{spinId:N}", total / paidSpins, AcceleratedRewardPointValueInCents)],
+        };
     }
 
     public static SealedTombTransition Act(SealedTombState before, SealedTombAction action, IGameRandomSource random)
@@ -56,7 +88,10 @@ public static class SealedTombRules
                     throw new SealedTombConflictException("tomb-ticket-unavailable", "Earn a Sealed Tomb ticket before entering.");
                 var ticket = before.Tickets[0];
                 after = after with { Tickets = before.Tickets.Skip(1).ToArray(), LastRun = null,
-                    ActiveRun = Offer(new(ticket.Id, ticket.FundedWagerPoints, [], []), random) };
+                    ActiveRun = Offer(new(ticket.Id, ticket.FundedWagerPoints, [], [])
+                    {
+                        RewardPointValueInCents = ticket.RewardPointValueInCents,
+                    }, random) };
                 break;
             case "open-room":
                 var run = before.ActiveRun ?? throw MissingRun();
@@ -106,7 +141,8 @@ public static class SealedTombRules
     {
         var total = checked(run.BankedPoints + finalePoints);
         return (state with { ActiveRun = null, LastRun = new(run.Id, run.FundedWagerPoints, run.Path.Count,
-            run.Keys, run.Relics, run.RelicMultiplier, run.BasePoints, run.RoomPoints, finalePoints, total, reason) }, total);
+            run.Keys, run.Relics, run.RelicMultiplier, run.BasePoints, run.RoomPoints, finalePoints, total, reason,
+            run.RewardPointValueInCents) }, total);
     }
     private static int Next(IGameRandomSource random, int bound)
     {

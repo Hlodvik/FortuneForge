@@ -9,7 +9,8 @@ public sealed class PharaohsAscentEngine
     public const string LegacyEngineVersion = "pharaohs-ascent-classic-v0";
     public const string PreviousEngineVersion = "pharaohs-ascent-engine-v1";
     public const string PreviousTombEngineVersion = "pharaohs-ascent-sealed-tomb-v2";
-    public static string EngineVersion => PharaohsAscentMathV3.Current.EngineVersion;
+    public const string EngineVersion = "pharaohs-ascent-sealed-tomb-v4";
+    public static string FundedReelEngineVersion => PharaohsAscentMathV3.Current.EngineVersion;
     public static SlotProfile Profile { get; } = new(GameId, 3, 6, 24, 7,
         UsesCollections: true, UsesEnergy: true, UsesDirectValueTokens: false,
         PayoutMultiplier: PharaohsAscentMathV3.Current.PayoutMultiplier);
@@ -25,7 +26,7 @@ public sealed class PharaohsAscentEngine
     {
         if (!SupportsEngineVersion(engineVersion))
             throw new ArgumentException("The Pharaoh's Ascent engine version is not supported.", nameof(engineVersion));
-        engine = new(engineVersion == EngineVersion ? Definitions : HistoricalDefinitions,
+        engine = new(UsesFundedReelRules(engineVersion) ? Definitions : HistoricalDefinitions,
             ProfileForVersion(engineVersion), random, engineVersion, new ClassicSlotEngineOptions
         {
             AllowFreeSpinCarryWager = true,
@@ -34,12 +35,14 @@ public sealed class PharaohsAscentEngine
         });
     }
 
-    public static bool SupportsEngineVersion(string? version) => version == EngineVersion ||
+    public static bool SupportsEngineVersion(string? version) => UsesFundedReelRules(version) ||
         version is PreviousTombEngineVersion or PreviousEngineVersion or LegacyEngineVersion;
 
-    public static bool UsesSealedTombFunding(string? version) => version == EngineVersion || version == PreviousTombEngineVersion;
+    public static bool UsesFundedReelRules(string? version) => version == EngineVersion || version == FundedReelEngineVersion;
 
-    public static SlotProfile ProfileForVersion(string version) => version == EngineVersion ? Profile : version switch
+    public static bool UsesSealedTombFunding(string? version) => UsesFundedReelRules(version) || version == PreviousTombEngineVersion;
+
+    public static SlotProfile ProfileForVersion(string version) => UsesFundedReelRules(version) ? Profile : version switch
     {
         PreviousTombEngineVersion or PreviousEngineVersion => HistoricalProfile,
         LegacyEngineVersion => LegacyProfile,

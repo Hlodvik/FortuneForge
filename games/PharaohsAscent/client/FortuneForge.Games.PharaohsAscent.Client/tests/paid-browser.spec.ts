@@ -57,6 +57,7 @@ test('the standalone paid game naturally earns and settles distinct tomb routes 
     current = result
   }
   expect(current.gameFeatureState.tomb.tickets.length).toBeGreaterThanOrEqual(3)
+  expect(paid).toBeLessThanOrEqual(120)
   while (current.freeSpinsRemaining > 0) {
     const result = await post<PharaohSpinResult>(request, '/api/slots/prepared-spins', {
       gameId: 'pharaohs-ascent-v1', wagerPoints: current.freeSpinWagerPoints, useFreeSpin: true, useSpecialBoost: false,
@@ -84,6 +85,7 @@ test('the standalone paid game naturally earns and settles distinct tomb routes 
   await uiAction('Enter the Sealed Tomb')
   const firstRun = current.gameFeatureState.tomb.activeRun!
   expect(firstRun.bankedPoints).toBe(firstRun.fundedWagerPoints * 5)
+  expect(firstRun.rewardPointValueInCents).toBe(6)
   for (let room = 0; room < 3; room++) await uiAction('Open Hidden key')
   expect(current.gameFeatureState.tomb.activeRun!.phase).toBe('finale')
   await page.screenshot({ path: resolve(evidence, 'sarcophagus-ready.png'), fullPage: true })
@@ -93,8 +95,10 @@ test('the standalone paid game naturally earns and settles distinct tomb routes 
   let result = current.gameFeatureState.tomb.lastRun!
   expect(result.reason).toBe('sarcophagus')
   expect(result.payoutPoints).toBeGreaterThanOrEqual(result.fundedWagerPoints * 16)
-  expeditionPayoutCents += result.payoutPoints * 25
-  prizes.push(result.payoutPoints * .25)
+  expect(result.rewardPointValueInCents).toBe(6)
+  const sarcophagusCents = result.payoutPoints * result.rewardPointValueInCents!
+  expeditionPayoutCents += sarcophagusCents
+  prizes.push(sarcophagusCents / 100)
   await page.screenshot({ path: resolve(evidence, 'sarcophagus-paid.png'), fullPage: true })
   await uiAction('Return to the reels')
   await uiAction('Enter the Sealed Tomb')
@@ -111,8 +115,10 @@ test('the standalone paid game naturally earns and settles distinct tomb routes 
   expect(result.reason).toBe('torches')
   expect(result.roomsOpened).toBe(6)
   expect(result.payoutPoints).toBe(result.basePoints + result.roomPoints * result.relicMultiplier)
-  expeditionPayoutCents += result.payoutPoints * 25
-  prizes.push(result.payoutPoints * .25)
+  expect(result.rewardPointValueInCents).toBe(6)
+  const torchCents = result.payoutPoints * result.rewardPointValueInCents!
+  expeditionPayoutCents += torchCents
+  prizes.push(torchCents / 100)
   await uiAction('Return to the reels')
   await page.setViewportSize({ width: 390, height: 844 })
   await page.reload({ waitUntil: 'networkidle' })

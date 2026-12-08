@@ -4,16 +4,24 @@ using System.Text.Json.Serialization;
 namespace FortuneForge.Games.PharaohsAscent;
 
 public sealed record SealedTombAction(string Action, long ExpectedRevision, string? ChoiceId = null);
-public sealed record SealedTombTicket(string Id, long FundedWagerPoints);
+public sealed record SealedTombTicket(string Id, long FundedWagerPoints,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? RewardPointValueInCents = null);
 public sealed record SealedTombChoice(string Id, string Kind, string? Relic);
 public sealed record SealedTombRoom(int Step, string Kind, string? Relic, long AwardPoints);
 public sealed record SealedTombRelics(int Sun, int Moon, int Serpent);
 public sealed record SealedTombFunding(int Sigils, int RequiredSigils, long AverageWagerPoints,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int MinimumScarabs = 0);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int MinimumScarabs = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int ChargePerPaidSpin = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int ScarabBonusCharge = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? RewardPointValueInCents = null);
+
+public sealed record SealedTombPaidFunding(int Charge, int PaidSpins, long WagerPointTotal);
 
 public sealed record SealedTombRun(string Id, long FundedWagerPoints,
     IReadOnlyList<SealedTombChoice> Choices, IReadOnlyList<SealedTombRoom> Path)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? RewardPointValueInCents { get; init; }
     public int TorchesRemaining => SealedTombRules.TorchCount - Path.Count;
     public int Keys => Path.Count(room => room.Kind == "key");
     public SealedTombRelics Relics => new(Path.Count(room => room.Relic == "sun"),
@@ -27,7 +35,8 @@ public sealed record SealedTombRun(string Id, long FundedWagerPoints,
 
 public sealed record SealedTombResult(string Id, long FundedWagerPoints, int RoomsOpened, int Keys,
     SealedTombRelics Relics, int RelicMultiplier, long BasePoints, long RoomPoints, long FinalePoints,
-    long PayoutPoints, string Reason);
+    long PayoutPoints, string Reason,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? RewardPointValueInCents = null);
 
 public sealed record SealedTombView(int ContractVersion, long Revision, SealedTombFunding Funding,
     IReadOnlyList<SealedTombTicket> Tickets, SealedTombRun? ActiveRun, SealedTombResult? LastRun,
@@ -42,6 +51,8 @@ public sealed record SealedTombState(long Revision, int Sigils, long SigilWagerP
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int MinimumScarabs { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public SealedTombPaidFunding? PaidFunding { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PharaohsAscentSunfireFunding? Sunfire { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyDictionary<long, int>? PityByWager { get; init; }
@@ -53,11 +64,25 @@ public sealed record SealedTombState(long Revision, int Sigils, long SigilWagerP
     internal int FundingMinimumScarabs => MinimumScarabs != 0 ? MinimumScarabs :
         Sigils > 0 ? 2 : PharaohsAscentMathV3.Current.TombMinimumScarabs;
 
-    public SealedTombView View(SealedTombAction? pendingAction = null, bool includeFundingRequirement = true) => new(SealedTombRules.ContractVersion,
-        Revision, new(Sigils, SealedTombRules.SigilTarget, Sigils == 0 ? 0 :
-            MinimumScarabs >= 3 ? SigilWagerPointTotal / Sigils : Average(SigilWagerPointTotal, Sigils),
-            includeFundingRequirement ? FundingMinimumScarabs : 0),
-        Tickets, ActiveRun, LastRun, pendingAction);
+    public SealedTombView View(SealedTombAction? pendingAction = null, bool includeFundingRequirement = true,
+        bool usePaidSpinFunding = true) =>
+        new(SealedTombRules.ContractVersion, Revision, FundingView(includeFundingRequirement, usePaidSpinFunding),
+            Tickets, ActiveRun, LastRun, pendingAction);
+
+    private SealedTombFunding FundingView(bool includeFundingRequirement, bool usePaidSpinFunding)
+    {
+        if (usePaidSpinFunding && Sigils == 0)
+            return new(PaidFunding?.Charge ?? 0, SealedTombRules.PaidChargeTarget,
+                PaidFunding is { } funding ? funding.WagerPointTotal / funding.PaidSpins : 0,
+                SealedTombRules.ScarabBonusMinimum, SealedTombRules.ChargePerPaidSpin, SealedTombRules.ScarabBonusCharge,
+                SealedTombRules.AcceleratedRewardPointValueInCents);
+
+        var legacyAverage = Sigils == 0 ? 0 :
+            MinimumScarabs >= 3 ? SigilWagerPointTotal / Sigils : Average(SigilWagerPointTotal, Sigils);
+        return new(Sigils, SealedTombRules.SigilTarget, legacyAverage,
+            !usePaidSpinFunding && includeFundingRequirement ? FundingMinimumScarabs : 0,
+            usePaidSpinFunding ? SealedTombRules.ChargePerPaidSpin : 0);
+    }
 
     public static SealedTombState Parse(string? json)
     {
@@ -89,11 +114,20 @@ public sealed record SealedTombState(long Revision, int Sigils, long SigilWagerP
             state.Tickets.Select(ticket => ticket.Id).Distinct(StringComparer.Ordinal).Count() != state.Tickets.Count ||
             state.ActiveRun is not null && state.LastRun is not null)
             throw Invalid();
+        if (state.PaidFunding is { } funding &&
+            (state.Sigils != 0 || funding.PaidSpins <= 0 || funding.Charge >= SealedTombRules.PaidChargeTarget ||
+                funding.Charge < funding.PaidSpins * (long)SealedTombRules.ChargePerPaidSpin ||
+                funding.Charge > funding.PaidSpins * (long)(SealedTombRules.ChargePerPaidSpin + SealedTombRules.ScarabBonusCharge) ||
+                (funding.Charge - funding.PaidSpins * (long)SealedTombRules.ChargePerPaidSpin) % SealedTombRules.ScarabBonusCharge != 0 ||
+                funding.WagerPointTotal < 2L * funding.PaidSpins ||
+                funding.WagerPointTotal > PharaohsAscentWagering.Current.MaximumWagerPoints * funding.PaidSpins ||
+                funding.WagerPointTotal % 2 != 0))
+            throw Invalid();
         foreach (var ticket in state.Tickets)
-            if (!IsId(ticket.Id) || !IsStake(ticket.FundedWagerPoints)) throw Invalid();
+            if (!IsId(ticket.Id) || !IsFundedStake(ticket.FundedWagerPoints, ticket.RewardPointValueInCents)) throw Invalid();
         if (state.ActiveRun is { } run)
         {
-            if (!IsId(run.Id) || !IsStake(run.FundedWagerPoints) || run.Path is null || run.Choices is null ||
+            if (!IsId(run.Id) || !IsFundedStake(run.FundedWagerPoints, run.RewardPointValueInCents) || run.Path is null || run.Choices is null ||
                 run.Path.Count > SealedTombRules.TorchCount || run.Keys > SealedTombRules.KeyRequirement ||
                 run.Path.Take(Math.Max(0, run.Path.Count - 1)).Count(room => room.Kind == "key") >= SealedTombRules.KeyRequirement ||
                 run.Keys < SealedTombRules.KeyRequirement && run.Path.Count == SealedTombRules.TorchCount ||
@@ -115,7 +149,7 @@ public sealed record SealedTombState(long Revision, int Sigils, long SigilWagerP
         }
         if (state.LastRun is { } result)
         {
-            if (!IsId(result.Id) || !IsStake(result.FundedWagerPoints) || result.RoomsOpened is < 0 or > SealedTombRules.TorchCount ||
+            if (!IsId(result.Id) || !IsFundedStake(result.FundedWagerPoints, result.RewardPointValueInCents) || result.RoomsOpened is < 0 or > SealedTombRules.TorchCount ||
                 result.Keys is < 0 or > SealedTombRules.KeyRequirement || result.RelicMultiplier is < 1 or > 3 ||
                 result.Relics is null || result.Relics.Sun < 0 || result.Relics.Moon < 0 || result.Relics.Serpent < 0 ||
                 result.RelicMultiplier != 1 + Math.Min(result.Relics.Sun, Math.Min(result.Relics.Moon, result.Relics.Serpent)) ||
@@ -137,6 +171,12 @@ public sealed record SealedTombState(long Revision, int Sigils, long SigilWagerP
     private static bool ValidKind(string kind) => kind is "coin" or "relic" or "key";
     private static bool IsId(string? id) => id is { Length: >= 16 and <= 100 } &&
         id.All(character => char.IsAsciiLetterOrDigit(character) || character is '-' or '_');
-    private static bool IsStake(long points) => points is >= 2 and <= 2_000;
+    private static bool IsFundedStake(long points, int? rewardPointValueInCents) => points >= 2 &&
+        (rewardPointValueInCents switch
+        {
+            null => points <= 2_000,
+            SealedTombRules.AcceleratedRewardPointValueInCents => points <= PharaohsAscentWagering.Current.MaximumWagerPoints,
+            _ => false,
+        });
     private static InvalidOperationException Invalid() => new("The Sealed Tomb state is invalid.");
 }

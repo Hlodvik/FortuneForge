@@ -36,6 +36,7 @@
     "GameWallet:Games:pharaohs-ascent-v1:AllowLegacyFreeGames": "true",
     "GameWallet:Games:pharaohs-ascent-v1:AllowAccountBalanceRead": "true",
     "Slots:PharaohsAscentWorkerRoundsEnabled": "true",
+    "GameWorkers:pharaohs-ascent-v1:ForwardPublicRoutes": "true",
     "GameWallet:Games:craps:AllowAccountBalanceRead": "true",
     "GameWallet:Games:craps:LegacySlotLedger": "false",
     "GameWorkers:craps:ForwardPublicRoutes": "true",

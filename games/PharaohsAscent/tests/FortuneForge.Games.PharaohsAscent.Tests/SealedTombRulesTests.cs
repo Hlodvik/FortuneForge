@@ -6,29 +6,98 @@ namespace FortuneForge.Games.PharaohsAscent.Tests;
 public sealed class SealedTombRulesTests
 {
     [Fact]
-    public void SixNormallyChargedScarabSpinsFundOneTicketAtTheirAverageWager()
+    public void HistoricalV3ScarabSpinsFundOneTicketAtTheirAverageWager()
     {
         var state = SealedTombState.Empty;
         foreach (var wager in new long[] { 2, 4, 6, 8, 10, 12 })
-            state = SealedTombRules.Accrue(state, Guid.NewGuid(), wager, false, 3);
+            state = SealedTombRules.Accrue(state, Guid.NewGuid(), wager, false, 3, PharaohsAscentEngine.FundedReelEngineVersion);
         Assert.Equal(0, state.Sigils);
         Assert.Equal(0, state.SigilWagerPointTotal);
         Assert.Equal(7, Assert.Single(state.Tickets).FundedWagerPoints);
         Assert.Equal(6, state.Revision);
-        Assert.Equal(SealedTombState.Serialize(state), SealedTombState.Serialize(SealedTombState.Parse(SealedTombState.Serialize(state))));
-        Assert.Equal(6, state.View().Funding.RequiredSigils);
+        var serialized = SealedTombState.Serialize(state);
+        Assert.Equal(serialized, SealedTombState.Serialize(SealedTombState.Parse(serialized)));
+        Assert.DoesNotContain("paidFunding", serialized);
+        Assert.DoesNotContain("rewardPointValueInCents", serialized);
+        Assert.Equal(6, state.View(usePaidSpinFunding: false).Funding.RequiredSigils);
     }
 
     [Fact]
-    public void FreeSpinsAndSingleScarabsCannotCreateFundedSigils()
+    public void HistoricalV3FreeSpinsAndSingleScarabsCannotCreateFundedSigils()
     {
-        var state = SealedTombRules.Accrue(SealedTombState.Empty, Guid.NewGuid(), 100, true, 5);
-        state = SealedTombRules.Accrue(state, Guid.NewGuid(), 100, false, 1);
+        var version = PharaohsAscentEngine.FundedReelEngineVersion;
+        var state = SealedTombRules.Accrue(SealedTombState.Empty, Guid.NewGuid(), 100, true, 5, version);
+        state = SealedTombRules.Accrue(state, Guid.NewGuid(), 100, false, 1, version);
         Assert.Equal(0, state.Sigils);
         Assert.Empty(state.Tickets);
-        state = SealedTombRules.Accrue(state, Guid.NewGuid(), 100, false, 5);
+        state = SealedTombRules.Accrue(state, Guid.NewGuid(), 100, false, 5, version);
         Assert.Equal(1, state.Sigils);
-        Assert.Equal(100, state.View().Funding.AverageWagerPoints);
+        Assert.Equal(100, state.View(usePaidSpinFunding: false).Funding.AverageWagerPoints);
+    }
+
+    [Fact]
+    public void FortyPaidSpinsUnlockAnExpeditionEvenWithoutRedScarabs()
+    {
+        var state = SealedTombState.Empty;
+        var funding = state.View().Funding;
+        Assert.Equal(40, funding.RequiredSigils);
+        Assert.Equal(1, funding.ChargePerPaidSpin);
+        Assert.Equal(3, funding.MinimumScarabs);
+        Assert.Equal(2, funding.ScarabBonusCharge);
+        for (var paid = 1; paid < 40; paid++)
+        {
+            state = SealedTombRules.Accrue(state, Guid.NewGuid(), 2, false, 0);
+            Assert.Equal(paid, state.View().Funding.Sigils);
+            Assert.Empty(state.Tickets);
+        }
+
+        state = SealedTombRules.Accrue(state, Guid.NewGuid(), 300, true, 5);
+        Assert.Equal(39, state.View().Funding.Sigils);
+        Assert.Empty(state.Tickets);
+        state = SealedTombRules.Accrue(state, Guid.NewGuid(), 2, false, 0);
+        Assert.Equal(0, state.View().Funding.Sigils);
+        var ticket = Assert.Single(state.Tickets);
+        Assert.Equal(2, ticket.FundedWagerPoints);
+        Assert.Equal(6, ticket.RewardPointValueInCents);
+    }
+
+    [Fact]
+    public void ScarabChargeAdvancesTheMeterWithoutMultiplyingThePaidWager()
+    {
+        var state = SealedTombState.Empty;
+        for (var paid = 0; paid < 38; paid++)
+            state = SealedTombRules.Accrue(state, Guid.NewGuid(), 2, false, 2);
+
+        var restored = SealedTombState.Parse(SealedTombState.Serialize(state));
+        Assert.Equal(38, restored.View().Funding.Sigils);
+        var finishingSpin = Guid.NewGuid();
+        var advanced = SealedTombRules.Accrue(restored, finishingSpin, 300, false, 3);
+        var ticket = Assert.Single(advanced.Tickets);
+        Assert.Equal($"tomb-{finishingSpin:N}", ticket.Id);
+        Assert.Equal(9, ticket.FundedWagerPoints);
+        Assert.Equal(0, advanced.View().Funding.Sigils);
+    }
+
+    [Theory]
+    [InlineData(0, 10)]
+    [InlineData(3, 9)]
+    public void SavedPartialSigilsFinishOnPaidSpinsAtTheirOriginalValue(int minimumScarabs, long fundedWager)
+    {
+        var state = SealedTombState.Empty with { Sigils = 5, SigilWagerPointTotal = 50, MinimumScarabs = minimumScarabs };
+        Assert.Equal(6, state.View().Funding.RequiredSigils);
+        Assert.Equal(1, state.View().Funding.ChargePerPaidSpin);
+        state = SealedTombRules.Accrue(state, Guid.NewGuid(), 8, true, 5);
+        Assert.Empty(state.Tickets);
+        Assert.Equal(5, state.Sigils);
+        state = SealedTombRules.Accrue(state, Guid.NewGuid(), 8, false, 0);
+        Assert.Equal(fundedWager, Assert.Single(state.Tickets).FundedWagerPoints);
+        Assert.Equal(40, state.View().Funding.RequiredSigils);
+        state = SealedTombRules.Accrue(state, Guid.NewGuid(), 2, false, 0);
+        Assert.Equal(1, state.View().Funding.Sigils);
+        var opened = Act(state, "enter", new ZeroDraws()).After;
+        var settled = Act(opened, "collect", new NoDraws()).After.LastRun!;
+        Assert.Equal(25, SealedTombRules.PointValueInCents(settled));
+        Assert.Equal(fundedWager * 5, settled.PayoutPoints);
     }
 
     [Fact]

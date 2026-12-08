@@ -165,6 +165,23 @@ describe('standalone Pharaoh controller', () => {
     expect(controller.isGameFeatureUpdating).toBe(false)
   })
 
+  it('displays settled expedition cash in the ticket currency unit and keeps its stake-relative sound cue', async () => {
+    const run = { ...tombRun(), fundedWagerPoints: 2, bankedPoints: 10, rewardPointValueInCents: 6 }
+    const active = slotState(4, { ...tombState(4), activeRun: run })
+    const next = { ...slotState(5, { ...tombState(5), lastRun: {
+      id: run.id, fundedWagerPoints: 2, rewardPointValueInCents: 6, roomsOpened: 0, keys: 0,
+      relics: run.relics, relicMultiplier: 1, basePoints: 10, roomPoints: 0, finalePoints: 0,
+      payoutPoints: 10, reason: 'collect',
+    } }), slotsCreditsBalance: 100.6 }
+    props = { ...props, authenticatedFetch: vi.fn(async (path: RequestInfo | URL) =>
+      jsonReply(String(path).includes('/state?') ? active : next)) }
+    await render()
+    await act(async () => controller.performGameFeatureAction({ action: 'collect', expectedRevision: 4 }))
+    expect(controller.lastWin).toBe(0.6)
+    expect(controller.balance).toBe(100.6)
+    expect(audio.playSequence).toHaveBeenCalledWith(['bonus-complete'])
+  })
+
   it('keeps a lost paid reply recoverable with its original key and amount', async () => {
     const posts: RequestInit[] = []
     let fail = true

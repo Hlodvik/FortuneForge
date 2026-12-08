@@ -9,6 +9,7 @@ import { PharaohAscentPanel } from '../src/PharaohAscentPanel'
 import { decodePharaohFeature, decodePharaohState, type PharaohFeature, type PharaohState } from '../src/pharaoh'
 import { PHARAOHS_ASCENT_SYMBOLS } from '../src/symbols'
 import { PharaohHelp } from '../src/PharaohHelp'
+import { tombChargeFunding, tombState } from './fixtures'
 import { PHARAOH_MATH } from '../src/math'
 
 const savedState = (): PharaohState => ({
@@ -185,9 +186,9 @@ const guardianButton = (name: string) => Array.from(host.querySelectorAll<HTMLBu
 describe('Pharaoh’s Ascent guardian panel', () => {
   it('explains the Sealed Tomb decisions and true reel rules without an obsolete feature name', async () => {
     const close = vi.fn()
-    await act(async () => root.render(<PharaohHelp onClose={close} />))
+    await act(async () => root.render(<PharaohHelp onClose={close} funding={tombState().funding} />))
     expect(host.textContent).toContain('The Sealed Tomb')
-    expect(host.textContent).toContain('Six sigils unlock an expedition')
+    expect(host.textContent).toContain('6 sigils unlock an expedition')
     expect(host.textContent).toContain('3 or more red scarabs anywhere')
     expect(host.textContent).not.toContain('0.856')
     expect(host.textContent).toContain('lower of your current bet and the average bet that filled the meter')
@@ -202,6 +203,14 @@ describe('Pharaoh’s Ascent guardian panel', () => {
     await act(async () => host.querySelector<HTMLButtonElement>('.pharaoh-guide__ending button')!.click())
     expect(close).toHaveBeenCalledOnce()
     expect(fetcher).not.toHaveBeenCalled()
+  })
+
+  it('explains the current charge progress and values expedition prizes against the expedition stake', async () => {
+    await act(async () => root.render(<PharaohHelp onClose={vi.fn()} funding={tombChargeFunding()} />))
+    expect(host.textContent).toContain('Fill the meter to 40 charge')
+    expect(host.textContent).toContain('+1 charge per paid spin. +2 more for 3+ red scarabs anywhere.')
+    expect(host.textContent).toContain('24% of the average paid bet')
+    expect(host.textContent).toContain('5× its stake')
   })
 
   it('lets readers inspect passages, relic sets, scarab connections and all payline shapes without gameplay actions', async () => {

@@ -158,6 +158,15 @@ public sealed class PharaohsAscentScarabTests
         Assert.Equal(5, trail.SymbolCount);
         Assert.Equal(line.Matches[0].Match.Positions, trail.Positions);
 
+        if (version == PharaohsAscentEngine.FundedReelEngineVersion)
+        {
+            var funding = data.GetProperty("result").GetProperty("gameFeatureState").GetProperty("tomb").GetProperty("funding");
+            Assert.Equal(6, funding.GetProperty("requiredSigils").GetInt32());
+            Assert.Equal(1, funding.GetProperty("sigils").GetInt32());
+            Assert.Equal(3, funding.GetProperty("minimumScarabs").GetInt32());
+            Assert.DoesNotContain("paidFunding", progress.After.NativeStateJson);
+        }
+
         var changed = JsonNode.Parse(data.GetRawText())!.AsObject();
         changed["result"]!["spinFeature"]!["scarabTrailPoints"] = feature.ScarabTrailPoints + 1;
         Assert.Single(PharaohsAscentSpinEvidence.InspectNative(report.Round.Audit.Summary, JsonSerializer.SerializeToElement(changed)));
@@ -168,7 +177,7 @@ public sealed class PharaohsAscentScarabTests
 
     public static IEnumerable<object[]> ReplayVersions => new[]
     {
-        PharaohsAscentEngine.EngineVersion, PharaohsAscentEngine.PreviousTombEngineVersion,
+        PharaohsAscentEngine.EngineVersion, PharaohsAscentEngine.FundedReelEngineVersion, PharaohsAscentEngine.PreviousTombEngineVersion,
         PharaohsAscentEngine.PreviousEngineVersion, PharaohsAscentEngine.LegacyEngineVersion,
     }.Select(version => new object[] { version });
 

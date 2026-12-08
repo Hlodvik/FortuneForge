@@ -22,7 +22,7 @@ internal static class SealedTombRoundPolicy
         var progress = Progress(before, evidence);
         var round = new PharaohsAscentPreparedRound(Guid.NewGuid(), account, request, before, null, progress,
             Digest(request.TombAction!, before.NativeStateJson, evidence), 0,
-            PharaohsAscentRoundPolicy.ToCents(outcome.PayoutPoints, PharaohsAscentEngine.WagerPointValueInCents), false,
+            ToCents(evidence.After.LastRun), false,
             started, observation) { TombEvidence = evidence };
         Validate(round);
         return round;
@@ -39,12 +39,15 @@ internal static class SealedTombRoundPolicy
             evidence.GeneratedAtUtc < round.StartedAtUtc ||
             SealedTombState.Serialize(reproduced.After) != SealedTombState.Serialize(evidence.After) ||
             reproduced.PayoutPoints != evidence.PayoutPoints ||
-            round.PayoutCents != PharaohsAscentRoundPolicy.ToCents(evidence.PayoutPoints, PharaohsAscentEngine.WagerPointValueInCents) ||
+            round.PayoutCents != ToCents(reproduced.After.LastRun) ||
             round.OutcomeSha256 != Digest(round.Request.TombAction!, round.Before.NativeStateJson, evidence) ||
             JsonSerializer.Serialize(round.Progress, RoundAuditCapture.Json) != JsonSerializer.Serialize(Progress(round.Before, evidence), RoundAuditCapture.Json))
             throw new InvalidOperationException("The recorded Sealed Tomb action does not reproduce its funded settlement.");
         _ = PharaohsAscentRoundStateCodec.Storage.Write(round.Progress.After);
     }
+
+    internal static long ToCents(SealedTombResult? result) =>
+        PharaohsAscentRoundPolicy.ToCents(result?.PayoutPoints ?? 0, SealedTombRules.PointValueInCents(result));
 
     private static void Terms(PharaohsAscentRoundRequest request, ClassicSlotRoundState before)
     {

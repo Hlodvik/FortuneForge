@@ -80,6 +80,13 @@ for ($index = 0; $index -lt $profiles.Count; $index++) {
         Assert-Same $actualResidual.tombFunding[$name] $expectedResidual.tombFunding[$name] "Tomb funding $name at $stake"
     }
     Assert-Scaled $actualResidual.tombFunding.averageWagerPoints $expectedResidual.tombFunding.averageWagerPoints $stake $referenceStake 'Partial ticket funded average'
+    if ($expectedResidual['paidFunding'] -ne $null) {
+        Assert-Same $actualResidual.paidFunding.charge $expectedResidual.paidFunding.charge "Partial Tomb charge at $stake"
+        Assert-Same $actualResidual.paidFunding.paidSpins $expectedResidual.paidFunding.paidSpins "Partial Tomb paid spins at $stake"
+        Assert-Scaled $actualResidual.paidFunding.wagerPointTotal $expectedResidual.paidFunding.wagerPointTotal $stake $referenceStake 'Partial Tomb wager total'
+    } elseif ($actualResidual['paidFunding'] -ne $null) {
+        throw "Unexpected partial paid Tomb funding at stake $stake."
+    }
 }
 
 [pscustomobject]@{

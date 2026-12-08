@@ -13,7 +13,7 @@ import type { PharaohAscentGameProps, PharaohSlotState, PharaohSpinResult } from
 
 const rules = experience.rules
 const initialReels = () => rules.initialReels.map(reel => [...reel])
-const amount = (points: number) => points * rules.pointValueInCents / 100
+const amount = (points: number, pointValueInCents = rules.pointValueInCents) => points * pointValueInCents / 100
 const errorMessage = (error: unknown, fallback: string) => error instanceof Error ? error.message : fallback
 const defaultWagerIndex = rules.wagerOptions.indexOf(PHARAOH_WAGERING.defaultWagerPoints)
 
@@ -243,9 +243,10 @@ export function usePharaohAscent({ account, authenticatedFetch, onSpinStateChang
         if (!previous.gameFeatureState.tomb.activeRun && next.gameFeatureState.tomb.activeRun) playCue('bonus-entry')
         if (next.gameFeatureState.tomb.lastRun && next.gameFeatureState.tomb.lastRun.id !== previous.gameFeatureState.tomb.lastRun?.id) {
           const prize = next.gameFeatureState.tomb.lastRun
-          setLastWin(amount(prize.payoutPoints))
+          setLastWin(amount(prize.payoutPoints, prize.rewardPointValueInCents))
           playSequence(getPharaohTombResultCues(prize.payoutPoints, prize.fundedWagerPoints))
         }
+        return next
       }
     } catch (error) {
       if (current()) {

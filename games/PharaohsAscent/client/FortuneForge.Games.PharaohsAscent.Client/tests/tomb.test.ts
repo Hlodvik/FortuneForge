@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { decodeTombState, isTombAction } from '../src/tomb'
-import { slotState, tombRun, tombState } from './fixtures'
+import { slotState, tombChargeFunding, tombRun, tombState } from './fixtures'
 
 describe('Sealed Tomb public contract', () => {
   it('accepts complete idle and active server snapshots without constructing choices', () => {
@@ -19,6 +19,19 @@ describe('Sealed Tomb public contract', () => {
     for (const minimumScarabs of [0, -1, 1.5, 31]) {
       expect(decodeTombState({ ...current, tomb: { ...current.tomb,
         funding: { ...current.tomb.funding, minimumScarabs } } })).toBeNull()
+    }
+  })
+
+  it('reads the new funding rules alongside old tickets and checks the supplied reward units', () => {
+    const state = slotState().gameFeatureState
+    const funding = tombChargeFunding(39)
+    const tickets = [{ id: 'legacy', fundedWagerPoints: 2 }, { id: 'charged', fundedWagerPoints: 2, rewardPointValueInCents: 6 }]
+    const charged = { ...state.tomb, funding, tickets }
+    expect(decodeTombState({ ...state, tomb: charged })).toBe(charged)
+    expect(decodeTombState({ ...state, tomb: { ...charged, funding: { ...funding, sigils: 40 } } })).toBeNull()
+    expect(decodeTombState({ ...state, tomb: { ...charged, funding: { ...funding, scarabBonusCharge: undefined } } })).toBeNull()
+    for (const rewardPointValueInCents of [0, -1, 0.5, NaN, null, '6']) {
+      expect(decodeTombState({ ...state, tomb: { ...charged, tickets: [tickets[0], { ...tickets[1], rewardPointValueInCents }] } })).toBeNull()
     }
   })
 

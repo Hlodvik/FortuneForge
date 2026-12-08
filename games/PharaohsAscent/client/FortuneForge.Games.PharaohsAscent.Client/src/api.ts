@@ -1,7 +1,7 @@
 import { createPreparedSlotSpinStore, isPreparedSlotSpin, preparedSlotSpinHeaders, preparedSlotSpinPath, type PreparedSlotSpin } from '@fortuneforge/slot-client-core/preparedSpin'
 import { PHARAOHS_ASCENT_EXPERIENCE_SET as experience } from './manifest'
 import { decodePharaohFeature, decodePharaohState } from './pharaoh'
-import { decodeTombState, isTombAction, type TombAction } from './tomb'
+import { decodeTombState, isTombAction, sameTombAction, type TombAction, type TombState } from './tomb'
 import { PHARAOH_GAME_ID, type PharaohAuthenticatedFetch, type PharaohSlotState, type PharaohSpinResult } from './types'
 
 const record = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -96,6 +96,7 @@ export function createPharaohApi(authenticatedFetch?: PharaohAuthenticatedFetch,
   let preparedSupported = false
   let inFlight: Promise<PharaohSpinResult> | null = null
   let actionFlight: { key: string; result: Promise<PharaohSlotState> } | null = null
+  let observedTomb: Pick<TombState, 'revision' | 'pendingAction'> | null = null
   function transport(): PharaohAuthenticatedFetch {
     if (!authenticatedFetch || !accountId?.trim()) throw new PharaohRequestError('Sign in to play Pharaoh’s Ascent.', 401)
     return authenticatedFetch
@@ -125,14 +126,23 @@ export function createPharaohApi(authenticatedFetch?: PharaohAuthenticatedFetch,
     actions.set(accountId!, saved)
     try { sessionStorage.setItem(actionKey(accountId!), JSON.stringify(saved)) } catch { /* Retain the in-memory operation. */ }
   }
-  function forgetAction() {
+  function forgetAction(operationId: string) {
+    if (savedAction()?.id !== operationId) return
     actions.delete(accountId!)
     try { sessionStorage.removeItem(actionKey(accountId!)) } catch { /* Storage may be disabled. */ }
   }
+  function pendingAction(): TombAction | null {
+    return observedTomb?.pendingAction ?? savedAction()?.action ?? null
+  }
   function observe(state: PharaohSlotState) {
     if (state.pendingOperation) spins.remember(accountId!, state.pendingOperation)
+    const { revision, pendingAction } = state.gameFeatureState.tomb
+    if (observedTomb && revision < observedTomb.revision) return
+    observedTomb = { revision, pendingAction }
     const saved = savedAction()
-    if (saved && state.gameFeatureState.tomb.revision > saved.action.expectedRevision) forgetAction()
+    // The server may have admitted a different action from another tab or device.
+    if (saved && (revision > saved.action.expectedRevision || pendingAction && !sameTombAction(pendingAction, saved.action)))
+      forgetAction(saved.id)
   }
   async function getState(signal?: AbortSignal): Promise<PharaohSlotState> {
     const response = await transport()(`/api/slots/state?gameId=${PHARAOH_GAME_ID}`, {
@@ -179,7 +189,7 @@ export function createPharaohApi(authenticatedFetch?: PharaohAuthenticatedFetch,
   }
   function spin(wagerPoints: number, useFreeSpin: boolean): Promise<PharaohSpinResult> {
     transport()
-    if (savedAction() || actionFlight) throw new PharaohRequestError('Resume the saved expedition action before spinning.', 409)
+    if (pendingAction() || actionFlight) throw new PharaohRequestError('Resume the saved expedition action before spinning.', 409)
     const saved = pending()
     if (saved) return run(saved)
     if (!(useFreeSpin ? fundedWager(wagerPoints) : paidWager(wagerPoints))) throw new PharaohRequestError('Choose an available wager.', 400)
@@ -201,9 +211,11 @@ export function createPharaohApi(authenticatedFetch?: PharaohAuthenticatedFetch,
       if (actionFlight.key === key) return actionFlight.result
       throw new PharaohRequestError('Wait for your expedition action to settle.', 409)
     }
+    const pendingIntent = pendingAction()
+    if (pendingIntent && !sameTombAction(pendingIntent, body)) throw new PharaohRequestError('Resume the saved expedition action first.', 409)
     const saved = savedAction()
-    if (saved && JSON.stringify(actionBody(saved.action)) !== key) throw new PharaohRequestError('Resume the saved expedition action first.', 409)
-    const operation = saved ?? { id: crypto.randomUUID(), action: body }
+    // If only the server knows this action, its existing prepared round supplies the settlement identity.
+    const operation = saved && sameTombAction(saved.action, body) ? saved : { id: crypto.randomUUID(), action: body }
     rememberAction(operation)
     const result = (async () => {
       const response = await fetch('/api/slots/pharaohs-ascent/actions', {
@@ -211,17 +223,17 @@ export function createPharaohApi(authenticatedFetch?: PharaohAuthenticatedFetch,
       })
       const raw = await json(response)
       if (!response.ok) {
-        if (response.status === 400 || response.status === 409 && record(raw) && raw.code !== 'tomb-operation-pending') forgetAction()
+        if (response.status === 400 || response.status === 409 && record(raw) && raw.code !== 'tomb-operation-pending') forgetAction(operation.id)
         throw problem(response, raw)
       }
       const state = decodePharaohSlotState(raw)
       if (!state || state.gameFeatureState.tomb.revision !== intent.expectedRevision + 1) throw malformed()
-      forgetAction()
+      forgetAction(operation.id)
       observe(state)
       return state
     })().finally(() => { actionFlight = null })
     actionFlight = { key, result }
     return result
   }
-  return { getState, spin, resumeSpin, action, pending, pendingAction: () => savedAction()?.action ?? null }
+  return { getState, spin, resumeSpin, action, pending, pendingAction }
 }

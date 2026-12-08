@@ -126,26 +126,73 @@ describe('standalone Pharaoh paid transport', () => {
   it('retains exact expedition actions and refuses new rooms or wagers before recovery', async () => {
     const user = account()
     const active = slotState(4, { ...tombState(4), activeRun: tombRun() })
+    const intent = { action: 'collect', expectedRevision: 4 } as const
+    const serverIntent = { ...intent, choiceId: null }
+    let readState = active
     const calls: RequestInit[] = []
     let fail = true
     const fetch = vi.fn(async (path: RequestInfo | URL, init?: RequestInit) => {
-      if (String(path).includes('/state?')) return jsonReply(active)
+      if (String(path).includes('/state?')) return jsonReply(readState)
       calls.push(init!)
       if (fail) throw new TypeError('Action reply lost')
       return jsonReply(slotState(5))
     })
     const api = createPharaohApi(fetch, user)
     await api.getState()
-    const intent = { action: 'collect', expectedRevision: 4 } as const
     await expect(api.action(intent)).rejects.toThrow('Action reply lost')
     const remounted = createPharaohApi(fetch, user)
     expect(remounted.pendingAction()).toEqual(intent)
     expect(() => remounted.spin(12, false)).toThrow(/saved expedition/)
     expect(() => remounted.action({ action: 'open-room', expectedRevision: 4, choiceId: 'other' })).toThrow(/saved expedition/)
+    readState = slotState(4, { ...active.gameFeatureState.tomb, pendingAction: serverIntent })
+    await remounted.getState()
+    expect(remounted.pendingAction()).toEqual(serverIntent)
     fail = false
-    await remounted.action(intent)
+    await remounted.action(serverIntent)
     expect(calls[1].body).toBe(calls[0].body)
     expect(new Headers(calls[1].headers).get('Idempotency-Key')).toBe(new Headers(calls[0].headers).get('Idempotency-Key'))
+    expect(remounted.pendingAction()).toBeNull()
+  })
+
+  it('resumes a different same-revision action admitted by the server and keeps its retry key', async () => {
+    const user = account()
+    const run = tombRun()
+    const cachedIntent = { action: 'open-room', expectedRevision: 4, choiceId: run.choices[0].id } as const
+    const serverIntent = { action: 'open-room', expectedRevision: 4, choiceId: run.choices[2].id } as const
+    let readState = slotState(4, { ...tombState(4), activeRun: run })
+    const resolved = slotState(5, { ...tombState(5), activeRun: {
+      ...run, keys: 1, torchesRemaining: 5, roomPoints: 12, bankedPoints: 72,
+      path: [{ step: 1, kind: 'key', relic: null, awardPoints: 12 }],
+    } })
+    const posts: RequestInit[] = []
+    const fetch = vi.fn(async (path: RequestInfo | URL, init?: RequestInit) => {
+      if (String(path).includes('/state?')) return jsonReply(readState)
+      posts.push(init!)
+      if (posts.length === 1) return jsonReply({ code: 'tomb-operation-pending', error: 'Retry the pending tomb action.' }, 409)
+      if (posts.length === 2) throw new TypeError('Action reply lost')
+      return jsonReply(resolved)
+    })
+    const api = createPharaohApi(fetch, user)
+    await api.getState()
+    await expect(api.action(cachedIntent)).rejects.toMatchObject({ code: 'tomb-operation-pending' })
+    expect(api.pendingAction()).toEqual(cachedIntent)
+
+    readState = slotState(4, { ...readState.gameFeatureState.tomb, pendingAction: serverIntent })
+    await api.getState()
+    expect(api.pendingAction()).toEqual(serverIntent)
+    expect(() => api.action(cachedIntent)).toThrow(/saved expedition/)
+    expect(() => api.spin(12, false)).toThrow(/saved expedition/)
+    await expect(api.action(serverIntent)).rejects.toThrow('Action reply lost')
+
+    const remounted = createPharaohApi(fetch, user)
+    await remounted.getState()
+    await expect(remounted.action(serverIntent)).resolves.toEqual(resolved)
+    const id = (request: RequestInit) => new Headers(request.headers).get('Idempotency-Key')
+    expect(posts).toHaveLength(3)
+    expect(JSON.parse(String(posts[1].body))).toEqual(serverIntent)
+    expect(id(posts[1])).not.toBe(id(posts[0]))
+    expect(id(posts[2])).toBe(id(posts[1]))
+    expect(posts[2].body).toBe(posts[1].body)
     expect(remounted.pendingAction()).toBeNull()
   })
 })

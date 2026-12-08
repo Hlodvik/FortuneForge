@@ -108,7 +108,7 @@ internal static class PharaohsAscentRoundPolicy
 
     internal static ClassicSlotActiveRoundProgress Advance(ClassicSlotRoundState before, ClassicSlotSpinOutcome outcome, bool spendsLegacy)
     {
-        var current = outcome.Audit.EngineVersion == PharaohsAscentEngine.EngineVersion;
+        var current = PharaohsAscentEngine.UsesFundedReelRules(outcome.Audit.EngineVersion);
         var savedTomb = SealedTombState.Parse(before.NativeStateJson);
         var sunfire = current ? PharaohsAscentSunfire.Settle(before.Energy, outcome.EnergyAwarded,
             outcome.WagerPoints, outcome.Payout, savedTomb.Sunfire) : null;
@@ -150,17 +150,17 @@ internal static class PharaohsAscentRoundPolicy
     }
 
     internal static int PityBeforeSpin(ClassicSlotRoundState state, long wagerPoints, string? engineVersion = null) =>
-        (engineVersion ?? PharaohsAscentEngine.EngineVersion) == PharaohsAscentEngine.EngineVersion
+        PharaohsAscentEngine.UsesFundedReelRules(engineVersion ?? PharaohsAscentEngine.EngineVersion)
             ? PharaohsAscentPity.BeforeSpin(SealedTombState.Parse(state.NativeStateJson), wagerPoints, state.Pity)
             : state.Pity;
 
     internal static int BoostPointsAvailable(ClassicSlotRoundState state, long wagerPoints, string? engineVersion = null) =>
-        (engineVersion ?? PharaohsAscentEngine.EngineVersion) == PharaohsAscentEngine.EngineVersion
+        PharaohsAscentEngine.UsesFundedReelRules(engineVersion ?? PharaohsAscentEngine.EngineVersion)
             ? PharaohsAscentBoosts.BeforeSpin(SealedTombState.Parse(state.NativeStateJson), wagerPoints, state.SpecialPoints)
             : state.SpecialPoints;
 
     internal static long EnergyBeforeSpin(ClassicSlotRoundState state, long wagerPoints, string? engineVersion = null) =>
-        (engineVersion ?? PharaohsAscentEngine.EngineVersion) == PharaohsAscentEngine.EngineVersion
+        PharaohsAscentEngine.UsesFundedReelRules(engineVersion ?? PharaohsAscentEngine.EngineVersion)
             ? PharaohsAscentSunfire.AppearanceEnergy(state.Energy, wagerPoints, SealedTombState.Parse(state.NativeStateJson).Sunfire)
             : state.Energy;
 

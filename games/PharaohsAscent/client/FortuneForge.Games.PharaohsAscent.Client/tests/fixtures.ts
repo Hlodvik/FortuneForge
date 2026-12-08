@@ -1,8 +1,12 @@
 import type { PharaohSlotState, PharaohSpinResult } from '../src/types'
-import type { TombRun, TombState } from '../src/tomb'
+import type { TombFunding, TombRun, TombState } from '../src/tomb'
 import { PHARAOH_MATH } from '../src/math'
 
 export const ticketId = 'tomb-test-ticket-0001'
+export function tombChargeFunding(sigils = 0): TombFunding {
+  return { sigils, requiredSigils: 40, averageWagerPoints: sigils === 0 ? 0 : 2,
+    minimumScarabs: 3, chargePerPaidSpin: 1, scarabBonusCharge: 2, rewardPointValueInCents: 6 }
+}
 export function tombState(revision = 0): TombState {
   return { contractVersion: 1, revision, funding: { sigils: 0, requiredSigils: 6, averageWagerPoints: 0,
     minimumScarabs: PHARAOH_MATH.tombMinimumScarabs },

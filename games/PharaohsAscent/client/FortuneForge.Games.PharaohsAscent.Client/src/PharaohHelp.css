@@ -136,6 +136,8 @@
 .pharaoh-guide__sigils > span { position: relative; width: 13%; }
 .pharaoh-guide__sigils img { width: 100%; filter: drop-shadow(0 0 .6rem #b9882b28); }
 .pharaoh-guide__sigils small { color: #ad986b; font-size: .6rem; }
+.pharaoh-guide__charge { display: grid; gap: .45rem; width: min(75%, 15rem); margin: .8rem auto 0; color: #f2d394; }
+.pharaoh-guide__charge progress { width: 100%; height: .45rem; accent-color: #d9b968; }
 .pharaoh-guide__entrance-art figcaption { margin-top: .7rem; color: #bcae83; font-size: .75rem; }
 
 .pharaoh-guide__guarantee { display: grid; grid-template-columns: 8rem 1fr; align-items: center; gap: 1.75rem; padding: 2.4rem 0; border-block: 1px solid #d6b56a3d; background: radial-gradient(ellipse at 40% 50%, #9c70151a, transparent 70%); }

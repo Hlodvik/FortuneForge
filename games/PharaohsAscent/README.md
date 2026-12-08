@@ -6,11 +6,13 @@ The client owns `PharaohAscentGame`, `PharaohAscentView`, its controller, valida
 
 ## The Sealed Tomb
 
-Three or more red scarabs on a normally charged spin earn one funded sigil. Six sigils form an expedition ticket at their average wager. Existing earned reel spins finish before a ticket can be used.
+Each paid spin adds one Tomb charge. Landing three or more red scarabs adds two more. At 40 charge, the player earns an expedition ticket with a stake equal to 24% of the average paid bet, calculated from whole wager points. Each paid wager contributes once, even on a scarab spin. Earned spins add no charge and finish before a ticket can be used. An existing partial sigil batch finishes at one sigil per paid spin, with its original wager averaging and reward rate. Saved tickets and expeditions honor their original stake.
 
 An expedition begins with six torches and a secured reward of 5× its funded stake. Every chamber adds a reward. Players choose coins, a visible relic, or a key. Complete Sun/Moon/Serpent sets multiply all room prizes, including earlier rooms. Three keys unlock an additional sarcophagus award. The player can collect while exploring; the last torch settles automatically. Entry and sarcophagus prizes remain separate from relic multipliers.
 
-The production server owns choices, random outcomes, funds, saved state and settlement. Expedition actions share the same paid operation store and account lock as reel spins. Retries preserve operation identity and settle once. The calibrated optimal-play RTP measured 93.91% over one million paid spins.
+The production server owns choices, random outcomes, funds, saved state and settlement. Expedition actions share the same paid operation store and account lock as reel spins. Retries preserve operation identity and settle once. New spins use the v4 funding cadence with the v3 reel math. Historical rounds replay under their admitted rules.
+
+In a one-million paid-spin simulation at R3, v4 averaged 37.25 paid spins per expedition and returned 94.07% with optimal room choices (95% confidence interval: 93.84%–94.29%).
 
 ## Local review
 

@@ -27,7 +27,7 @@ public sealed record PharaohsAscentRoundStateReply(int FreeSpinsRemaining, long?
         { LastRun: not null } or { PendingAction: not null };
 
     internal static PharaohsAscentRoundStateReply From(ClassicSlotRoundState state, PharaohsAscentRoundRequest? pending = null,
-        long? balanceCents = null, bool includeTomb = true, bool includeFundingRequirement = true)
+        long? balanceCents = null, bool includeTomb = true, bool includeFundingRequirement = true, bool usePaidSpinFunding = true)
     {
         var required = PharaohsAscentEngine.Profile.CollectionTarget;
         var collections = ClassicSlotCollections.TrackIds.Select(track =>
@@ -42,7 +42,7 @@ public sealed record PharaohsAscentRoundStateReply(int FreeSpinsRemaining, long?
             state.Energy, collections, pending?.TombAction is null ? pending : null, balanceCents / 100m)
         {
             GameFeatureState = new(collections, remaining, state.Carry?.Mode, state.Carry?.WagerPoints, state.Energy,
-                includeTomb ? SealedTombState.Parse(state.NativeStateJson).View(pending?.TombAction, includeFundingRequirement) : null),
+                includeTomb ? SealedTombState.Parse(state.NativeStateJson).View(pending?.TombAction, includeFundingRequirement, usePaidSpinFunding) : null),
         };
     }
 }

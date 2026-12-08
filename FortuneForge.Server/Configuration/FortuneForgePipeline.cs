@@ -11,6 +11,8 @@ using FortuneForge.Games.CrookedRoad;
 using FortuneForge.Games.CrookedRoad.Server;
 using FortuneForge.Games.CipherProtocol.Server;
 using FortuneForge.Games.Hosting;
+using FortuneForge.Games.PharaohsAscent;
+using FortuneForge.Games.PharaohsAscent.Server;
 using FortuneForge.Games.Mines.Server;
 using FortuneForge.Games.FreeSolitaire.Server;
 using FortuneForge.Server.Activity;
@@ -96,6 +98,10 @@ public static class FortuneForgePipeline
         app.MapPost(CrookedRoadPaidRouteContract.ActionPath, SlotFeatureWorkerUnavailableAsync)
             .WithMetadata(new GameWorkerPublicRoute(CrookedRoadRules.GameId, CrookedRoadPaidRouteContract.ActionPath,
                 CrookedRoadPaidRouteContract.AuditGameId))
+            .RequireRateLimiting(RateLimitPolicies.SlotSpins);
+        app.MapPost(PharaohsAscentPaidRouteContract.ActionPath, SlotFeatureWorkerUnavailableAsync)
+            .WithMetadata(new GameWorkerPublicRoute(PharaohsAscentEngine.GameId, PharaohsAscentPaidRouteContract.ActionPath,
+                PharaohsAscentPaidRouteContract.AuditGameId))
             .RequireRateLimiting(RateLimitPolicies.SlotSpins);
         app.MapDragonTiger(async (context, cancellationToken) =>
         {

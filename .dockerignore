@@ -13,6 +13,8 @@
 **/obj/
 **/*.user
 **/*.suo
+**/.local/
+**/test-results/
 
 # Only the guarded, verified shared package materialization enters the image.
 !config/

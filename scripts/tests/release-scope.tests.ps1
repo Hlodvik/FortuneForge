@@ -470,6 +470,9 @@ $stampGuard = 'Assert-ReleaseCheckout -Repository $Checkout -Sha $CandidateSha'
 Assert-ScopeEqual ($scopeDeploySource.LastIndexOf($stampGuard, $scopeDeploySource.IndexOf('Write-ReleaseRecord -Record $marker')) -gt $scopeDeploySource.IndexOf('$marker = [ordered]@{')) $true 'source and ignored build-input guard immediately before Hosting stamp'
 $cloudIgnore = Get-Content -LiteralPath (Join-Path $scopeRepoRoot '.gcloudignore') -Raw
 Assert-ScopeEqual $cloudIgnore.Contains('#!include:.gitignore') $true 'ignored private/local inputs excluded from Cloud Run upload'
+foreach ($privatePattern in @('**/.local/**', '**/test-results/**')) {
+    Assert-ScopeEqual $cloudIgnore.Contains($privatePattern) $true "nested game test data excluded from Cloud Run upload: $privatePattern"
+}
 foreach ($pattern in @('**/.practice/**', '**/.data/**', '**/App_Data/**', '.hypothesis/')) {
     Assert-ScopeEqual $cloudIgnore.Contains($pattern) $true "nested private sample exclusion $pattern"
 }

@@ -32,4 +32,5 @@ tmp
 **/.e2e-artifacts/**
 **/.local/**
 **/test-results/**
+**/__pycache__/**
 

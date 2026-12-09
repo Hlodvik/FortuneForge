@@ -7714,3 +7714,4 @@ Edited: 2026-12-08T20:18:19-06:00 | Computer: Vinnabok | File: games/CrookedRoad
 Edited: 2026-12-08T20:18:19-06:00 | Computer: Vinnabok | File: games/CrookedRoad/client/FortuneForge.Games.CrookedRoad.Client/tests/useCrookedRoad.test.tsx
   Verify confirmed tickets pause automatic paid play until the map is dismissed.
 Edited: 2026-12-08T20:21:15-06:00 | Computer: Vinnabok | File: fortuneforge.client/src/games/slots/slotGameManifest.test.ts | Verify the Arcane guide describes the new consecutive Grimoire trigger.
+Edited: 2026-12-08T20:22:08-06:00 | Computer: Vinnabok | File: config/backend-packages.lock.json | Select the verified Arcane, Cipher, Neon and Pharaoh backends from the combined release source.

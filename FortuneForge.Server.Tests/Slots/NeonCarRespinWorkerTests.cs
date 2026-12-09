@@ -155,11 +155,12 @@ public sealed class NeonCarRespinWorkerTests(MidnightVaultPaidEmulatorFixture em
     private static async Task<(NeonSpinOutcome Original, string RoundId, DocumentReference Guard, DocumentReference Receipt)> SeedAsync(
         FirestoreDb database, bool legacyRoundReceipt = false)
     {
-        var original = new FortuneForge.Games.NeonNights.NeonNightsEngine(new FixtureDefinitions(), new Draws([0, 0, 0, 0, 0]))
+        var original = new FortuneForge.Games.NeonNights.NeonNightsEngine(
+                new FixtureDefinitions(), new Draws([0, 0, 0, 0, 0]), NeonArcadeTests.LegacyFixtureVersion)
             .Spin(100, Player, false, 0, NeonArcadeBonus.PaidCarFeatureMode, 0, true);
         var spinId = original.SpinId.ToString("N");
         var roundId = Guid.NewGuid().ToString("N") + "-historical-car";
-        var car = NeonCarRoundState.Start(roundId, NeonArcadeBonus.PaidCarFeatureMode)
+        var car = NeonCarRoundState.Start(roundId, NeonArcadeBonus.PaidCarFeatureMode, NeonArcadeTests.LegacyFixtureVersion)
             .Advance(original.SpinId, original, null, 0);
         Assert.NotNull(car.AvailableOffer());
         var guardRef = database.Collection(SlotSpinGuard.Collection).Document(SlotSpinGuard.DocumentId(Player, GameId));
@@ -190,11 +191,11 @@ public sealed class NeonCarRespinWorkerTests(MidnightVaultPaidEmulatorFixture em
 
     private sealed class FixtureDefinitions : ISlotDefinitionSource
     {
-        private readonly NeonDefinitionSource definitions = new();
+        private readonly NeonDefinitionSource definitions = new(NeonArcadeTests.LegacyFixtureVersion);
         public GameDefinition? GetGame(string id) => definitions.GetGame(id);
         public SymbolSetDefinition? GetSymbolSet(string id) => definitions.GetSymbolSet(id);
         public PaytableDefinition? GetPaytable(string id) => definitions.GetPaytable(id);
-        public ReelSetDefinition? GetReelSet(string id) => id != NeonArcadeSlotDefinitions.CarReelSetId
+        public ReelSetDefinition? GetReelSet(string id) => id != NeonArcadeSlotDefinitions.PreviousCarReelSetId
             ? definitions.GetReelSet(id) : new()
             {
                 Id = id, SymbolSetId = NeonArcadeSlotDefinitions.CarSymbolSetId,

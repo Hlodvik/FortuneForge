@@ -15,12 +15,16 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
+using HostNeonEngine = FortuneForge.Server.Slots.Games.NeonNights.NeonNightsEngine;
+using NeonDefinitionSource = FortuneForge.Games.NeonNights.NeonDefinitionSource;
 using NeonDiscoDefinitions = FortuneForge.Games.NeonNights.NeonDiscoDefinitions;
 
 namespace FortuneForge.Server.Tests.Slots;
 
 public sealed class NeonArcadeTests
 {
+    internal const string LegacyFixtureVersion = NeonArcadeSlotDefinitions.PreviousRareSpecialsEngineVersion;
+
     [Fact]
     public void NeonOwnsItsRolesWeightsAndCentUnitsWithoutChangingAnotherTheme()
     {
@@ -34,10 +38,13 @@ public sealed class NeonArcadeTests
         Assert.Null(game.Energy);
         Assert.Null(game.SpecialPoints);
         Assert.Null(game.Math.Targets.Rtp);
-        Assert.Equal(0.929m, game.Math.PayoutMultiplier);
+        Assert.Equal(NeonArcadeSlotDefinitions.ReelSetId, game.Math.ReelSetId);
         Assert.Equal(new[] { 3, 5 }, game.Symbols.WildSubstitutionMatchLengths);
         Assert.Equal(25m, provider.GetGame(SlotSpecialRoundProfiles.OceanOdysseyGameId)!.Wagering.PointValueInCents);
-        var strips = provider.GetReelSet(game.Math.ReelSetId)!.Reels;
+        var historical = new NeonDefinitionSource(LegacyFixtureVersion);
+        var legacyGame = historical.GetGame(SlotSpecialRoundProfiles.NeonNightsGameId)!;
+        Assert.Equal(0.929m, legacyGame.Math.PayoutMultiplier);
+        var strips = historical.GetReelSet(legacyGame.Math.ReelSetId)!.Reels;
         Assert.All(strips, strip =>
         {
             Assert.Equal(4096, strip.Count);
@@ -51,7 +58,7 @@ public sealed class NeonArcadeTests
             Assert.DoesNotContain("SEAL_RAND", strip);
         });
         Assert.False(strips[0].SequenceEqual(strips[1]));
-        Assert.Equal(strips[0], provider.GetReelSet(game.Math.ReelSetId)!.Reels[0]);
+        Assert.Equal(strips[0], historical.GetReelSet(legacyGame.Math.ReelSetId)!.Reels[0]);
     }
 
     [Fact]
@@ -86,11 +93,10 @@ public sealed class NeonArcadeTests
     [Fact]
     public void DiscoPlayCascadesPayingSymbolsAndReplaysEveryRefill()
     {
-        var provider = Definitions();
+        var provider = new NeonDefinitionSource(LegacyFixtureVersion);
         var game = provider.GetGame(SlotSpecialRoundProfiles.NeonNightsGameId)!;
         var random = new StopsThenSeededRefills(DiscoWinningStops());
-        var engine = new SpinService(provider, new CryptoReelGenerator(random),
-            new CombinationEvaluator(), new PayoutCalculator(), random);
+        var engine = HistoricalSpinService(provider, random);
 
         var result = engine.Spin(game.Id, 50, "neon-disco-test", false,
             isNeonDiscoPlay: true);
@@ -120,13 +126,12 @@ public sealed class NeonArcadeTests
     [Fact]
     public async Task DiscoDemoCarriesThePaidPlayAndReplaysItsCascadeReceipt()
     {
-        var provider = Definitions();
+        var provider = new NeonDefinitionSource(LegacyFixtureVersion);
         var game = provider.GetGame(SlotSpecialRoundProfiles.NeonNightsGameId)!;
         var strips = provider.GetReelSet(game.Math.ReelSetId)!.Reels;
         var triggerStops = strips.Select((strip, reel) => Start(strip, reel == 0 ? "POWER" : "3"));
         var random = new StopsThenSeededRefills([.. triggerStops, .. DiscoWinningStops()]);
-        var engine = new SpinService(provider, new CryptoReelGenerator(random),
-            new CombinationEvaluator(), new PayoutCalculator(), random);
+        var engine = HistoricalSpinService(provider, random);
         var store = new DemoAudit();
         var controller = new DemoSlotsController(engine, store, NullLogger<DemoSlotsController>.Instance)
         {
@@ -157,13 +162,13 @@ public sealed class NeonArcadeTests
     [Fact]
     public void CommonPropsPayThroughTheEngineAndOneRareSymbolAwardsSpecialPlays()
     {
-        var provider = Definitions();
+        var provider = new NeonDefinitionSource(LegacyFixtureVersion);
         var game = provider.GetGame(SlotSpecialRoundProfiles.NeonNightsGameId)!;
         var strips = provider.GetReelSet(game.Math.ReelSetId)!.Reels;
         var stops = new[] { Start(strips[0], "SEAL_SYNC"), Start(strips[1], "SEAL_SYNC"),
             Start(strips[2], "SEAL_SYNC"), Start(strips[3], "FREE"), Start(strips[4], "6") };
         var random = new Stops(stops);
-        var engine = new SpinService(provider, new CryptoReelGenerator(random), new CombinationEvaluator(), new PayoutCalculator(), random);
+        var engine = HistoricalSpinService(provider, random);
         var result = engine.Spin(game.Id, 50, "neon-local-test", false);
         Assert.Contains(result.Payout.Paylines.SelectMany(line => line.Matches), match => match.Match.SymbolId == "SEAL_SYNC");
         Assert.Equal(7, result.FreeSpinsAwarded);
@@ -209,14 +214,13 @@ public sealed class NeonArcadeTests
     [Fact]
     public void TripleSevensPayTwelveTimesTheWagerWhileEarlierRoundsStillReplayAtThreeTimes()
     {
-        var provider = Definitions();
+        var provider = new NeonDefinitionSource(LegacyFixtureVersion);
         var game = provider.GetGame(SlotSpecialRoundProfiles.NeonNightsGameId)!;
         var strips = provider.GetReelSet(game.Math.ReelSetId)!.Reels;
         var stops = new[] { Start(strips[0], "BANANA"), Start(strips[1], "BANANA"),
             Start(strips[2], "BANANA"), Start(strips[3], "2"), Start(strips[4], "3") };
         var random = new Stops(stops);
-        var engine = new SpinService(provider, new CryptoReelGenerator(random),
-            new CombinationEvaluator(), new PayoutCalculator(), random);
+        var engine = HistoricalSpinService(provider, random);
         const long wagerPoints = 50;
         var result = engine.Spin(game.Id, wagerPoints, "neon-sevens-test", false);
         var sevenLines = result.Payout.Paylines.Where(line => line.PaylineId is >= 801 and < 901).ToArray();
@@ -260,13 +264,13 @@ public sealed class NeonArcadeTests
     [Fact]
     public async Task SpecialPlaysRetriggerOnceAtTheLockedWagerAndContinuePastTheOldDemoLimit()
     {
-        var provider = Definitions();
+        var provider = new NeonDefinitionSource(LegacyFixtureVersion);
         var game = provider.GetGame(SlotSpecialRoundProfiles.NeonNightsGameId)!;
         var strips = provider.GetReelSet(game.Math.ReelSetId)!.Reels;
         var stops = new[] { Start(strips[0], "6"), Start(strips[1], "POWER"),
             Start(strips[2], "3"), Start(strips[3], "SEAL_ROWS"), Start(strips[4], "SEAL_PAW") };
         var random = new Stops([.. stops, .. stops, .. stops, .. stops, .. stops]);
-        var engine = new SpinService(provider, new CryptoReelGenerator(random), new CombinationEvaluator(), new PayoutCalculator(), random);
+        var engine = HistoricalSpinService(provider, random);
         var store = new DemoAudit();
         var controller = new DemoSlotsController(engine, store, NullLogger<DemoSlotsController>.Instance)
         {
@@ -346,6 +350,10 @@ public sealed class NeonArcadeTests
 
     private static int[] DiscoWinningStops() =>
         NeonDiscoDefinitions.CreateReelSet().Reels.Select(strip => Start(strip, "2")).ToArray();
+
+    internal static SpinService HistoricalSpinService(NeonDefinitionSource definitions, IRandomIndexSource random) =>
+        new(Definitions(), new CryptoReelGenerator(random), new CombinationEvaluator(), new PayoutCalculator(),
+            random, new HostNeonEngine(definitions, random, LegacyFixtureVersion));
 
     internal static OptionsSlotsDefinitionProvider Definitions()
     {

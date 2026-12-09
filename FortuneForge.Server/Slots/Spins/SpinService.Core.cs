@@ -34,6 +34,18 @@ public sealed partial class SpinService(
     {
     }
 
+    internal SpinService(
+        ISlotsDefinitionProvider definitions,
+        IReelGenerator reelGenerator,
+        ICombinationEvaluator combinationEvaluator,
+        IPayoutCalculator payoutCalculator,
+        IRandomIndexSource random,
+        NeonNightsEngine neonEngine)
+        : this(definitions, reelGenerator, combinationEvaluator, payoutCalculator, random)
+    {
+        neonNightsEngine = neonEngine;
+    }
+
     public const string AuditEngineVersion = "shared-slots-engine-v1";
     private const int MaximumPityGenerationAttempts = 10_000;
     private const string MonkeyPawSymbolId = "PAW";

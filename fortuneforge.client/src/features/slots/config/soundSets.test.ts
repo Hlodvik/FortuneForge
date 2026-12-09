@@ -169,12 +169,12 @@ describe('catalogue audio provenance and allocation', () => {
       if (game.id !== 'wukong-journey-to-the-west') {
         expect(definedCues(sounds).map(cue => cue.source).join('\n')).not.toMatch(/\/wukong-[^/]+\.wav/)
       }
-      expect(requiredCue(sounds, sounds.events.ambience)).toMatchObject(['wukong-journey-to-the-west', 'pirates-fortune'].includes(game.id) ? {
-          source: expect.stringMatching(/^disabled:opentracks\/[^/]+\.mp3$/),
-          category: 'effect', loop: true, enabled: false,
-        } : {
-          category: 'effect', loop: true, enabled: true,
-        })
+      const ambience = requiredCue(sounds, sounds.events.ambience)
+      const disabledOpenTrack = ['wukong-journey-to-the-west', 'pirates-fortune'].includes(game.id)
+      const disabledHarp = game.id === 'crooked-road'
+      expect(ambience).toMatchObject({ category: 'effect', loop: true, enabled: !disabledOpenTrack && !disabledHarp })
+      if (disabledOpenTrack) expect(ambience.source).toMatch(/^disabled:opentracks\/[^/]+\.mp3$/)
+      if (disabledHarp) expect(ambience.source).toContain('crooked-road-harp-loop-v1.wav')
     }
     for (const sounds of allSoundSets) {
       for (const cue of definedCues(sounds)) {

@@ -3,6 +3,7 @@
 using System.Text.Json.Serialization;
 using ArcaneWandCollection = FortuneForge.Games.ArcaneArchives.ArcaneWandCollection;
 using FortuneForge.Games.JadeDragon;
+using NeonOutcomeBookEvidence = FortuneForge.Games.NeonNights.NeonOutcomeBookEvidence;
 using FortuneForge.Server.Slots.Bonuses;
 using FortuneForge.Server.Accounts.Models;
 
@@ -38,6 +39,9 @@ public sealed record SlotSpinEngineAudit(
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public NeonDiscoCascadeAudit? NeonDiscoCascade { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NeonOutcomeBookEvidence? NeonOutcomeBook { get; init; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public OlympusTumbleEvidence? OlympusTumble { get; init; }

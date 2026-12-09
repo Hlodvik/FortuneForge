@@ -12,6 +12,7 @@ using FortuneForge.Server.Slots.Reels;
 using FortuneForge.Server.Slots.Spins;
 using Google.Cloud.Firestore;
 using Xunit;
+using NeonDefinitionSource = FortuneForge.Games.NeonNights.NeonDefinitionSource;
 
 namespace FortuneForge.Server.Tests.Slots;
 
@@ -104,13 +105,13 @@ public sealed class NeonArcadePaidFirestoreTests(MidnightVaultPaidEmulatorFixtur
         Assert.True(await store.GrantNeonAdminSpecialPlaysAsync(
             playerId, 150, 1m, arcadeRows: true, discoBall: false, cancellationToken: default));
 
-        var strips = NeonArcadeSlotDefinitions.CreateCarReelSet().Reels;
+        var definitions = new NeonDefinitionSource(NeonArcadeTests.LegacyFixtureVersion);
+        var strips = definitions.GetReelSet(NeonArcadeSlotDefinitions.PreviousCarReelSetId)!.Reels;
         var stops = strips.Select((strip, reel) => Enumerable.Range(0, strip.Count).First(stop =>
             Enumerable.Range(0, 7).Any(row => strip[(stop + row) % strip.Count] == "NITRO") ==
             (reel >= 3))).ToArray();
         var draws = new ReelStops(stops);
-        var engine = new SpinService(NeonArcadeTests.Definitions(), new CryptoReelGenerator(draws),
-            new CombinationEvaluator(), new PayoutCalculator(), draws);
+        var engine = NeonArcadeTests.HistoricalSpinService(definitions, draws);
         var admission = await store.BeginSlotSpinAsync(playerId, GameId, 50, 1m,
             useFreeSpin: true, useSpecialBoost: false, specialBoostCost: 0,
             startedAtUtc: DateTime.UtcNow.AddSeconds(-5), cooldown: TimeSpan.Zero,
@@ -329,13 +330,12 @@ public sealed class NeonArcadePaidFirestoreTests(MidnightVaultPaidEmulatorFixtur
 
     private static SpinService ActivatorEngine()
     {
-        var provider = NeonArcadeTests.Definitions();
+        var provider = new NeonDefinitionSource(NeonArcadeTests.LegacyFixtureVersion);
         var game = provider.GetGame(GameId)!;
         var strips = provider.GetReelSet(game.Math.ReelSetId)!.Reels;
         var stops = strips.Select((strip, reel) => strip.IndexOf(reel == 4 ? "6" : "2")).ToArray();
         var draws = new ReelStops(stops);
-        return new SpinService(provider, new CryptoReelGenerator(draws),
-            new CombinationEvaluator(), new PayoutCalculator(), draws);
+        return NeonArcadeTests.HistoricalSpinService(provider, draws);
     }
 
     private sealed class ReelStops(int[] stops) : IRandomIndexSource

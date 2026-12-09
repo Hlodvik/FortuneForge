@@ -1,16 +1,17 @@
 using FortuneForge.Server.Slots.Bonuses;
-using FortuneForge.Server.Slots.Configuration;
 using FortuneForge.Server.Slots.Models;
 using FortuneForge.Server.Slots.Reels;
 using GameEngine = FortuneForge.Games.NeonNights.NeonNightsEngine;
+using SlotDefinitions = FortuneForge.Games.Slots.ISlotDefinitionSource;
 
 namespace FortuneForge.Server.Slots.Games.NeonNights;
 
 // Host compatibility boundary only. All game rules execute in the independent
 // Neon package; this maps its result into the existing wallet/audit envelope.
-internal sealed class NeonNightsEngine(ISlotsDefinitionProvider definitions, IRandomIndexSource random)
+internal sealed class NeonNightsEngine(SlotDefinitions definitions, IRandomIndexSource random,
+    string engineVersion = NeonArcadeSlotDefinitions.EngineVersion)
 {
-    private readonly GameEngine engine = new(definitions, random);
+    private readonly GameEngine engine = new(definitions, random, engineVersion);
 
     internal void ValidateRequest(long wagerPoints, bool usesAwardedPlay) =>
         engine.ValidateRequest(wagerPoints, usesAwardedPlay);
@@ -31,6 +32,9 @@ internal sealed class NeonNightsEngine(ISlotsDefinitionProvider definitions, IRa
                 audit.PityMissesBefore, audit.EnergyBalanceBefore, audit.FreeSpinFeatureMode,
                 audit.GenerationAttempts, audit.RawGeneratedReels, audit.ReelsAfterFreeGameFrequency,
                 audit.NeonArcade!, audit.NeonDiscoCascade)
+            {
+                OutcomeBook = audit.NeonOutcomeBook
+            }
         };
 
     internal SpinResult Spin(long wagerPoints, string playerId, bool specialBoostApplied,
@@ -62,7 +66,8 @@ internal sealed class NeonNightsEngine(ISlotsDefinitionProvider definitions, IRa
                 audit.GenerationAttempts, audit.RawGeneratedReels, audit.ReelsAfterFreeGameFrequency)
             {
                 NeonArcade = audit.NeonArcade,
-                NeonDiscoCascade = audit.NeonDiscoCascade
+                NeonDiscoCascade = audit.NeonDiscoCascade,
+                NeonOutcomeBook = audit.OutcomeBook
             }
         };
     }

@@ -2,16 +2,13 @@ using FortuneForge.Server.Controllers;
 using FortuneForge.Server.RoundAudit;
 using FortuneForge.Server.SecurityAudit;
 using FortuneForge.Server.Slots.Bonuses;
-using FortuneForge.Server.Slots.Configuration;
-using FortuneForge.Server.Slots.Evaluation;
 using FortuneForge.Server.Slots.Models;
-using FortuneForge.Server.Slots.Payouts;
 using FortuneForge.Server.Slots.Reels;
-using FortuneForge.Server.Slots.Spins;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
+using NeonDefinitionSource = FortuneForge.Games.NeonNights.NeonDefinitionSource;
 
 namespace FortuneForge.Server.Tests.Slots;
 
@@ -20,7 +17,7 @@ public sealed class NeonArcadePaidSpecialPlaysTests
     [Fact]
     public async Task CarAwardsSevenPaidLockedWagerSpinsWithThreePayingRows()
     {
-        var provider = NeonArcadeTests.Definitions();
+        var provider = new NeonDefinitionSource(NeonArcadeTests.LegacyFixtureVersion);
         var game = provider.GetGame(SlotSpecialRoundProfiles.NeonNightsGameId)!;
         var strips = provider.GetReelSet(game.Math.ReelSetId)!.Reels;
         var baseStops = Enumerable.Range(0, 4)
@@ -31,8 +28,7 @@ public sealed class NeonArcadePaidSpecialPlaysTests
             .Select(reel => StartFor(strips[reel], "3", 4, 7))
             .ToArray();
         var random = new Stops([.. baseStops, .. bonusStops]);
-        var engine = new SpinService(provider, new CryptoReelGenerator(random),
-            new CombinationEvaluator(), new PayoutCalculator(), random);
+        var engine = NeonArcadeTests.HistoricalSpinService(provider, random);
         var audit = new DemoAudit();
         var controller = new DemoSlotsController(engine, audit, NullLogger<DemoSlotsController>.Instance)
         {

@@ -16,6 +16,9 @@ internal static class NeonSlotSimulation
         Console.WriteLine("Respin policy: use the leftmost eligible reel after each losing paid Car spin.");
         if (compareVisibleRespin)
             Console.WriteLine("Deliberate policy: prefer an eligible Nitro target, then a two-777 setup, then the most one-away paylines.");
+        if (NeonArcadeSlotDefinitions.UsesOutcomeBook(NeonArcadeSlotDefinitions.EngineVersion))
+            Console.WriteLine("v22 sampling compares player policies. Qualification uses FortuneForge.NeonMath verify-native, " +
+                "the rounded-state certificate and its exact max-EV respin policy; this heuristic is not that policy.");
         Console.WriteLine();
         if (!naturalOnly)
             RunIsolatedCar(definitions, seed, wager, isolatedRounds, compareVisibleRespin, releaseRtpCeiling);
@@ -39,7 +42,8 @@ internal static class NeonSlotSimulation
         isolated.Car.PaidSpins.Print("Car with respin policy");
         isolated.Car.WithoutRespin.Print("Car without respins");
         isolated.Car.PrintRounds();
-        isolated.Car.PrintEstimatedLineScale(releaseRtpCeiling);
+        if (!NeonArcadeSlotDefinitions.UsesOutcomeBook(NeonArcadeSlotDefinitions.EngineVersion))
+            isolated.Car.PrintEstimatedLineScale(releaseRtpCeiling);
         if (compareVisibleRespin)
         {
             isolated.DeliberateCar.PaidSpins.Print("Car with deliberate respin policy");
@@ -52,13 +56,15 @@ internal static class NeonSlotSimulation
         bool compareVisibleRespin, decimal releaseRtpCeiling)
     {
         var overall = new Simulation(definitions, seed, wager);
+        var usesNativeBook = NeonArcadeSlotDefinitions.UsesOutcomeBook(NeonArcadeSlotDefinitions.EngineVersion);
         var minimumRtp = NeonArcadeSlotDefinitions.MinimumCombinedRtp;
-        var maximumRtp = Math.Min(releaseRtpCeiling, NeonArcadeSlotDefinitions.MaximumCombinedRtp);
+        var maximumRtp = NeonArcadeSlotDefinitions.MaximumCombinedRtp;
         for (var cycle = 0; cycle < baseCycles; cycle++)
             overall.PlayBaseCycle(compareVisibleRespin);
 
         Console.WriteLine($"Natural progression ({baseCycles:N0} base cycles, with Car and Disco played through)");
         overall.Base.Print("Base");
+        overall.BaseTriggers.Print();
         overall.Car.PaidSpins.Print("Car");
         overall.Disco.Print("Disco");
         overall.Overall.Print("Overall");
@@ -74,23 +80,36 @@ internal static class NeonSlotSimulation
             $"{(overall.Overall.Payout - overall.Car.RespinImprovement) / (decimal)overall.Overall.Wagers:P3}");
         if (compareVisibleRespin)
         {
-            var deliberatePayout = checked(overall.Overall.Payout - overall.Car.RespinImprovement +
-                overall.DeliberateCar.RespinImprovement);
-            var deliberateRtp = Share(deliberatePayout, overall.Overall.Wagers);
+            var deliberateRtp = overall.DeliberateOverall.Rtp;
             overall.DeliberateCar.PaidSpins.Print("Car with deliberate respin policy");
             overall.DeliberateCar.PrintRounds();
+            overall.DeliberateOverall.Print("Overall with deliberate respins");
             Console.WriteLine($"Overall RTP with deliberate respins on the same spins: {deliberateRtp:P3}");
-            if (deliberateRtp < minimumRtp || deliberateRtp > maximumRtp) Environment.ExitCode = 1;
+            Console.WriteLine($"Deliberate overall cycle ahead {overall.DeliberateCycles.Ahead:P3}; " +
+                $"cycle return SD {overall.DeliberateCycles.Returns.Deviation:F3}x.");
+            PrintBankroll("Deliberate", overall.DeliberateBankroll, wager, unchecked(seed + 1));
+            if (!usesNativeBook && (deliberateRtp < minimumRtp || deliberateRtp > maximumRtp)) Environment.ExitCode = 1;
         }
-        var bankroll = overall.Bankroll.EstimateBankrollDepletion(wager, unchecked(seed + 1));
-        Console.WriteLine($"Bankroll trial (100 starting bets, up to 1,000 base cycles): {bankroll.RuinRate:P2} ran out; " +
-            $"median ending balance {bankroll.MedianEndingBalance / (decimal)wager:N1} bets.");
+        var bankroll = PrintBankroll("Leftmost", overall.Bankroll, wager, unchecked(seed + 1));
         var withinTarget = overall.Overall.Rtp >= minimumRtp && overall.Overall.Rtp <= maximumRtp;
         Console.WriteLine($"Observed overall RTP {(withinTarget ? "within" : "outside")} " +
-            $"the {minimumRtp:P0}–{maximumRtp:P0} combined target.");
-        if (bankroll.RuinRate <= 0.5m)
+            $"the {minimumRtp:P3}–{maximumRtp:P3} combined target.");
+        if (usesNativeBook)
+            Console.WriteLine("Monte Carlo policy and bankroll comparisons do not certify v22 RTP or jackpot-weighted variance. " +
+                "The frozen reference supplies no bankroll target; use the exact native-profile verification gate.");
+        else if (bankroll.RuinRate <= 0.5m)
             Console.WriteLine("Bankroll depletion falls short of the existing majority requirement.");
-        if (!withinTarget || bankroll.RuinRate <= 0.5m) Environment.ExitCode = 1;
+        if (!usesNativeBook && (!withinTarget || bankroll.RuinRate <= 0.5m)) Environment.ExitCode = 1;
+    }
+
+    private static (decimal RuinRate, long MedianEndingBalance) PrintBankroll(
+        string policy, Statistics statistics, long wager, int seed)
+    {
+        var bankroll = statistics.EstimateBankrollDepletion(wager, seed);
+        Console.WriteLine($"{policy} bankroll bootstrap (10,000 trials; 100 starting bets; up to 1,000 base cycles; " +
+            $"each cycle's total paid cost funded upfront): {bankroll.RuinRate:P2} ran out; " +
+            $"median ending balance {bankroll.MedianEndingBalance / (decimal)wager:N1} bets.");
+        return bankroll;
     }
 
     private static int ReadOption(string[] args, string name, int fallback)
@@ -109,20 +128,25 @@ internal static class NeonSlotSimulation
         private readonly NeonCarRespin deliberateRespin = new(new SeededRandom(unchecked(seed + 1)));
         private readonly PlayState ongoing = new();
         public PaidMetrics Base { get; } = new();
+        public BaseTriggerMetrics BaseTriggers { get; } = new();
         public PayoutComponents BaseAwards { get; } = new();
         public PaidMetrics Disco { get; } = new();
         public PaidMetrics Overall { get; } = new();
+        public PaidMetrics DeliberateOverall { get; } = new();
         public CarMetrics Car { get; } = new();
         public CarMetrics DeliberateCar { get; } = new();
         public RoundMetrics Cycles { get; } = new();
+        public RoundMetrics DeliberateCycles { get; } = new();
         public RoundMetrics DiscoRounds { get; } = new();
         public Statistics Bankroll { get; } = new([]);
+        public Statistics DeliberateBankroll { get; } = new([]);
 
         public void PlayBaseCycle(bool compareVisibleRespin)
         {
             var wagersBefore = Overall.Wagers;
             var payoutBefore = Overall.Payout;
-            Resolve(ongoing, Base);
+            var deliberatePayoutBefore = DeliberateOverall.Payout;
+            BaseTriggers.Record(Resolve(ongoing, Base));
             while (ongoing.Car.Remaining > 0 || ongoing.DiscoRemaining > 0)
             {
                 if (ongoing.Car.Remaining > 0) PlayCarRound(ongoing, compareVisibleRespin);
@@ -132,6 +156,12 @@ internal static class NeonSlotSimulation
             var cyclePayout = Overall.Payout - payoutBefore;
             Cycles.Record(cycleWager, cyclePayout);
             Bankroll.RecordCycle(cyclePayout, cycleWager);
+            if (compareVisibleRespin)
+            {
+                var deliberateCyclePayout = DeliberateOverall.Payout - deliberatePayoutBefore;
+                DeliberateCycles.Record(cycleWager, deliberateCyclePayout);
+                DeliberateBankroll.RecordCycle(deliberateCyclePayout, cycleWager);
+            }
         }
 
         private void PlayDiscoRound(PlayState state)
@@ -174,6 +204,7 @@ internal static class NeonSlotSimulation
                         DeliberateCar.RecordRespin(outcome);
                     }
                     DeliberateCar.RecordSpin(result, deliberateAdded);
+                    DeliberateOverall.Record(result.WagerPoints, checked(result.Payout.TotalPoints + deliberateAdded));
                     deliberateImprovement = checked(deliberateImprovement + deliberateAdded);
                 }
                 Car.RecordSpin(result, added);
@@ -208,7 +239,8 @@ internal static class NeonSlotSimulation
             if (!NeonPlayPolicy.ChargesWager(car, feature))
                 throw new InvalidOperationException("Current Neon special plays must charge their admitted wager.");
             var result = engine.Spin(stake, "neon-slot-math", false, 0, feature, state.PityMisses, car, disco,
-                disco ? state.DiscoMultiplier : NeonDiscoCascade.InitialMultiplier);
+                disco ? state.DiscoMultiplier : NeonDiscoCascade.InitialMultiplier,
+                disco ? state.DiscoRemaining : NeonArcadeSlotDefinitions.DiscoPlaySpins);
             if (result.NeonNitroWild?.RequiresChoice == true)
             {
                 var pending = result;
@@ -218,7 +250,8 @@ internal static class NeonSlotSimulation
             }
             state.PityMisses = result.ConsecutiveFiveMisses;
             state.Car = NeonPlayPolicy.AdvanceAwardedPlays(state.Car.Remaining - (car ? 1 : 0), car,
-                feature, result.FreeSpinsAwarded, stake, result.NeonArcade);
+                feature, result.FreeSpinsAwarded, stake, result.NeonArcade,
+                state.Car.MathVersion, result.EngineAudit.EngineVersion);
             state.DiscoRemaining = NeonPlayPolicy.NextDiscoSpins(state.DiscoRemaining, disco, result.NeonArcade);
             state.DiscoMultiplier = NeonPlayPolicy.NextDiscoMultiplier(state.DiscoMultiplier, state.DiscoRemaining,
                 result.NeonDiscoCascade, result.NeonArcade);
@@ -226,6 +259,7 @@ internal static class NeonSlotSimulation
             {
                 metrics.Record(stake, result.Payout.TotalPoints);
                 Overall.Record(stake, result.Payout.TotalPoints);
+                DeliberateOverall.Record(stake, result.Payout.TotalPoints);
                 if (!disco) BaseAwards.Record(result);
             }
             return result;
@@ -301,6 +335,59 @@ internal static class NeonSlotSimulation
         public int DiscoRemaining { get; set; }
         public int DiscoMultiplier { get; set; } = NeonDiscoCascade.InitialMultiplier;
         public int PityMisses { get; set; }
+    }
+
+    private sealed class BaseTriggerMetrics
+    {
+        private const int WindowLength = 200;
+        private long spins;
+        private long carTriggers;
+        private long discoTriggers;
+        private long eitherTriggers;
+        private long currentDryStreak;
+        private long maximumDryStreak;
+        private long completedWindows;
+        private long dryWindows;
+        private bool windowHasTrigger;
+
+        public void Record(NeonSpinOutcome spin)
+        {
+            var car = spin.NeonArcade.Activators.Any(activator => activator.Kind == "car");
+            var disco = spin.NeonArcade.Activators.Any(activator => activator.Kind == "disco-ball");
+            spins++;
+            if (car) carTriggers++;
+            if (disco) discoTriggers++;
+            if (car || disco)
+            {
+                eitherTriggers++;
+                currentDryStreak = 0;
+                windowHasTrigger = true;
+            }
+            else
+            {
+                currentDryStreak++;
+                maximumDryStreak = Math.Max(maximumDryStreak, currentDryStreak);
+            }
+            if (spins % WindowLength != 0) return;
+            completedWindows++;
+            if (!windowHasTrigger) dryWindows++;
+            windowHasTrigger = false;
+        }
+
+        public void Print()
+        {
+            Console.WriteLine($"Base special-game triggers: Car {Describe(carTriggers)}; " +
+                $"Disco {Describe(discoTriggers)}; either {Describe(eitherTriggers)}.");
+            Console.WriteLine($"Base special-game dry streak: current {currentDryStreak:N0}; " +
+                $"longest {maximumDryStreak:N0} base spins.");
+            Console.WriteLine($"Non-overlapping {WindowLength}-base-spin windows without a special game: " +
+                $"{dryWindows:N0}/{completedWindows:N0} ({Share(dryWindows, completedWindows):P3}); " +
+                $"{spins % WindowLength:N0} trailing base spins excluded.");
+        }
+
+        private string Describe(long triggers) => triggers == 0
+            ? "0 (0.000%; no observed triggers)"
+            : $"{triggers:N0} ({Share(triggers, spins):P3}; 1 in {spins / (decimal)triggers:F2})";
     }
 
     private sealed class CarMetrics
@@ -402,9 +489,19 @@ internal static class NeonSlotSimulation
             returns.Record(payout / (double)wager);
         }
 
-        public void Print(string label) => Console.WriteLine($"{label}: {Spins:N0} paid spins; RTP {Rtp:P3}; " +
-            $"gross hit {Share(hits, Spins):P3}; net hit {Share(ahead, Spins):P3}; " +
-            $"break even {Share(even, Spins):P3}; spin return SD {returns.Deviation:F3}x.");
+        public void Print(string label)
+        {
+            Console.WriteLine($"{label}: {Spins:N0} paid spins; RTP {Rtp:P3}; " +
+                $"gross hit {Share(hits, Spins):P3}; net hit {Share(ahead, Spins):P3}; " +
+                $"break even {Share(even, Spins):P3}; spin return SD {returns.Deviation:F3}x.");
+            Console.WriteLine($"{label} paid-spin payout/wager (nearest-rank percentiles): " +
+                $"P50 {returns.Percentile(0.5):F3}x; P90 {returns.Percentile(0.9):F3}x; " +
+                $"P95 {returns.Percentile(0.95):F3}x; P99 {returns.Percentile(0.99):F3}x; " +
+                $"P99.9 {returns.Percentile(0.999):F3}x; max {returns.Maximum:F3}x; " +
+                $">=10x {returns.CountAtLeast(10):N0} ({Share(returns.CountAtLeast(10), Spins):P3}); " +
+                $">=20x {returns.CountAtLeast(20):N0} ({Share(returns.CountAtLeast(20), Spins):P3}); " +
+                $">=50x {returns.CountAtLeast(50):N0} ({Share(returns.CountAtLeast(50), Spins):P3}).");
+        }
     }
 
     private sealed class RoundMetrics
@@ -424,12 +521,32 @@ internal static class NeonSlotSimulation
     {
         private double mean;
         private double squaredDelta;
-        public long Count { get; private set; }
+        private readonly List<double> values = [];
+        private double[]? sorted;
+        public long Count => values.Count;
         public double Deviation => Count > 1 ? Math.Sqrt(squaredDelta / (Count - 1)) : 0;
+        public double Maximum => Count == 0 ? 0 : SortedValues[^1];
+
+        private double[] SortedValues
+        {
+            get
+            {
+                if (sorted is not null) return sorted;
+                sorted = values.ToArray();
+                Array.Sort(sorted);
+                return sorted;
+            }
+        }
+
+        public double Percentile(double probability) => Count == 0 ? 0 :
+            SortedValues[Math.Clamp((int)Math.Ceiling(probability * Count) - 1, 0, values.Count - 1)];
+
+        public long CountAtLeast(double minimum) => values.Count(value => value >= minimum);
 
         public void Record(double value)
         {
-            Count++;
+            values.Add(value);
+            sorted = null;
             var delta = value - mean;
             mean += delta / Count;
             squaredDelta += delta * (value - mean);

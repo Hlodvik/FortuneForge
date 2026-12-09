@@ -631,8 +631,10 @@ html[data-motion-paused="true"] *, html[data-motion-paused="true"] *::before, ht
   position: relative;
   isolation: isolate;
   display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   place-items: center;
-  width: min(100%, 19.75rem);
+  gap: 0.3rem;
+  width: min(100%, 27rem);
   margin: 0 auto;
 }
 
@@ -650,6 +652,16 @@ html[data-motion-paused="true"] *, html[data-motion-paused="true"] *::before, ht
   width: 100%;
   height: auto;
   filter: drop-shadow(0 0.6rem 0.65rem #04020a8f) drop-shadow(0 0 1.15rem #efbb635c);
+}
+
+.intro-grimoire-symbol::after {
+  position: absolute;
+  z-index: -1;
+  inset-inline: 3%;
+  top: 50%;
+  border-top: 0.2rem solid #f6d391;
+  box-shadow: 0 0 0.65rem #efbb6377;
+  content: "";
 }
 
 .intro-grimoire-demo .intro-grimoire-arrow:hover {
@@ -1519,12 +1531,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       </div>
     </section>
     <section class="scene scene--grimoire" id="grimoire" aria-labelledby="grimoire-title">
-      <div class="scene-art"><figure class="intro-grimoire-symbol">
-  <img alt="Grand Grimoire symbol" src="assets/arcane-archives-grand-grimoire-v2.webp" width="320" height="320">
+      <div class="scene-art"><figure class="intro-grimoire-symbol" role="img" aria-label="Three consecutive Grand Grimoires on one payline">
+  <img alt="" src="assets/arcane-archives-grand-grimoire-v2.webp" width="320" height="320">
+  <img alt="" src="assets/arcane-archives-grand-grimoire-v2.webp" width="320" height="320">
+  <img alt="" src="assets/arcane-archives-grand-grimoire-v2.webp" width="320" height="320">
 </figure></div>
       <div class="scene-copy">
-        <h2 id="grimoire-title">Land the Grand Grimoire</h2>
-        <p>Land this symbol to light the Grimoire on its lectern. <strong>Open the Tome and activate a page before you spin again.</strong></p>
+        <h2 id="grimoire-title">Match 3+ Grimoires</h2>
+        <p>Match 3+ Grimoires consecutively on a payline to unlock the Tome. Scattered Grimoires do not unlock it. <strong>Choose and activate a Tome page before you spin again.</strong></p>
       </div>
     </section>
     <canvas class="grimoire-trail" aria-hidden="true"></canvas>

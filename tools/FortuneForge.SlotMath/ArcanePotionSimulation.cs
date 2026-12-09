@@ -118,7 +118,8 @@ internal static class ArcanePotionSimulation
                 if (use != PotionUse.All && potions.Bottles.Any(bottle => !MayActivate(bottle, use)))
                     potions = potions with { Bottles = potions.Bottles.Where(bottle => MayActivate(bottle, use)).ToArray() };
             }
-            tome = ArcaneTome.CompleteSpin(tome, spin.Reels, isFreeSpin: false).State;
+            tome = ArcaneTome.CompleteSpin(tome, spin.Reels, isFreeSpin: false,
+                engineVersion: spin.Audit.EngineVersion).State;
             pityMisses = spin.ConsecutiveFiveMisses;
 
             var hasWand = false;
@@ -150,6 +151,7 @@ internal static class ArcanePotionSimulation
         var report = $"{wagerLabel} | {mode} | RTP {payouts.Rtp:P3} | Payout SD {payouts.StandardDeviation:F3}× wager | " +
             $"Hit {Rate(paidSpins - payouts.ZeroWins):P3} | Zero {Rate(payouts.ZeroWins):P3} | Full return (≥1×) {Rate(payouts.FullReturns):P3} | Profit (>1×) {Rate(payouts.Profits):P3} | " +
             $"≥5× {Rate(payouts.FiveTimes):P3} | ≥10× {Rate(payouts.TenTimes):P3} | ≥25× {payouts.TwentyFiveTimes:N0} spins | Max {payouts.LargestMultiple:F3}×\n" +
+            $"  Tome activations: {tomeActivations:N0} | {DescribeFrequency(tomeActivations, paidSpins)}\n" +
             $"  Ingredient landings (0/1/2/3): {string.Join(" / ", ingredientSpins.Select(count => $"{Rate(count):P3}"))} | Wand visible {Rate(wandSpins):P3}";
         if (paidSpins > 1)
             report += $" | Two spins with no ingredients {ingredientlessPairs / (decimal)(paidSpins - 1):P3}";
@@ -157,7 +159,7 @@ internal static class ArcanePotionSimulation
             report += $" | Potion coverage {Rate(potionSpins):P3}";
         var rareBrews = rareVariants.Values.Sum(stats => stats.Brews);
         if (rareStock is null && use != PotionUse.None)
-            report += $" | Bottles {potions.NextBottleId - 1:N0}\n  Rare brews combined: {rareBrews:N0} | {DescribeFrequency(rareBrews, paidSpins)}";
+            report += $" | Bottles {potions.NextBottleId - 1:N0} | {DescribeFrequency(checked((int)(potions.NextBottleId - 1)), paidSpins)}\n  Rare brews combined: {rareBrews:N0} | {DescribeFrequency(rareBrews, paidSpins)}";
         foreach (var (variant, stats) in rareVariants)
             report += $"\n  {variant} | {stats.Describe(paidSpins)}";
         return (payouts.Rtp, report);

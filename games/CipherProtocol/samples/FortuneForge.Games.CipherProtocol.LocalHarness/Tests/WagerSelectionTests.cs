@@ -38,13 +38,14 @@ public sealed class WagerSelectionTests
     {
         var store = new InMemoryCipherProtocolRoundStore();
         var wallet = new LocalTestWallet();
-        await Service(store, wallet, wallet).SpinAsync(Account, Request(1_000), Token);
+        var played = await Service(store, wallet, wallet).SpinAsync(Account, Request(1_000), Token);
         var original = (await View(store)).Account;
         Assert.Equal(1_000, original.LastWagerCents);
         for (var read = 0; read < 3; read++)
             Assert.Equal(1_000, (await Service(store, wallet, wallet, random: new ForbiddenRandom()).ReadStateAsync(Account, Token)).SelectedWagerCents);
         Assert.Equal(Json(original), Json((await View(store)).Account));
-        Assert.Equal(2, wallet.JournalEntries.Count);
+        Assert.Equal(new[] { -1_000L, played.Outcome.WinCents }.Where(amount => amount != 0),
+            wallet.JournalEntries.Select(entry => entry.AmountCents));
     }
 
     [Theory]

@@ -1,5 +1,6 @@
 import { getSlotSymbolDefinition } from '@fortuneforge/slot-client-core'
-import { neonHelp, neonSymbols } from '../manifest.js'
+import { getNeonHelp, getNeonSymbols } from '../manifest.js'
+import type { NeonMathVersion } from '../mathRules.js'
 import { CAR_FIVE_MATCH_EXAMPLES, CAR_THREE_MATCH_EXAMPLES, FIVE_MATCH_PATTERNS, THREE_MATCH_PATTERNS } from '../paylinePatterns.js'
 
 type PaylinePattern = { label: string; rows: readonly number[] }
@@ -34,9 +35,9 @@ function PaylineDiagram({ label, rows, visibleRows }: PaylinePattern & { visible
   )
 }
 
-export function NeonHelp({ carPlay = false }: { carPlay?: boolean }) {
-  const help = neonHelp
-  const symbolSet = neonSymbols
+export function NeonHelp({ carPlay = false, mathVersion }: { carPlay?: boolean; mathVersion?: NeonMathVersion | null }) {
+  const help = getNeonHelp(mathVersion)
+  const symbolSet = getNeonSymbols(mathVersion, carPlay)
   const wildDefinition = getSlotSymbolDefinition(symbolSet, 'ACE')
   const paylinePatternIds = help.paylinePatternIds ??
     Array.from({ length: help.paylineCount }, (_, index) => index + 1)

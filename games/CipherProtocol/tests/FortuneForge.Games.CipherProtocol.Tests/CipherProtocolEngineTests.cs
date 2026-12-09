@@ -10,6 +10,8 @@ namespace FortuneForge.Games.CipherProtocol.Tests;
 
 public sealed class CipherProtocolEngineTests
 {
+    // These deterministic board fixtures exercise the frozen native core also used by v3 book cycles.
+    private static CipherProtocolState NativeInitial => new(0, CipherProtocolDefinition.PreviousMathModelId, null);
     [Fact]
     public void ScatterAwardsCarryTheUnspentChargeAndLockWager()
     {
@@ -22,7 +24,7 @@ public sealed class CipherProtocolEngineTests
         Assert.Equal(100, outcome.State.Bonus.WagerCents);
         Assert.Throws<ArgumentException>(() => new CipherProtocolEngine(new FixedBoardRandom(Board("TEN")))
             .Spin(200, outcome.State));
-        Assert.True(CipherProtocolEngine.VerifyReplay(CipherProtocolState.Initial, outcome));
+        Assert.True(CipherProtocolEngine.VerifyReplay(NativeInitial, outcome));
     }
 
     [Fact]
@@ -220,7 +222,7 @@ public sealed class CipherProtocolEngineTests
         Assert.Null(outcome.State.Bonus);
         Assert.Contains(outcome.Events, item => item.Type == "max-win");
         Assert.DoesNotContain(outcome.Events, item => item.Type == "bonus-started");
-        Assert.True(CipherProtocolEngine.VerifyReplay(CipherProtocolState.Initial, outcome));
+        Assert.True(CipherProtocolEngine.VerifyReplay(NativeInitial, outcome));
     }
 
     [Fact]
@@ -239,7 +241,7 @@ public sealed class CipherProtocolEngineTests
         Assert.Equal(bonus.WinCents, bonus.WinningWays.Sum(win => win.AmountCents));
         Assert.Null(bonus.State.Bonus);
         Assert.Contains(bonus.Events, item => item.Type == "max-win" && item.AmountCents == 1_500_000);
-        Assert.True(CipherProtocolEngine.VerifyReplay(CipherProtocolState.Initial, cash));
+        Assert.True(CipherProtocolEngine.VerifyReplay(NativeInitial, cash));
         Assert.True(CipherProtocolEngine.VerifyReplay(cash.State, bonus));
     }
 
@@ -247,9 +249,9 @@ public sealed class CipherProtocolEngineTests
     public void ReceiptAndFinalOutcomeTamperingAreRejected()
     {
         var outcome = Spin(Board("TEN"));
-        Assert.False(CipherProtocolEngine.VerifyReplay(CipherProtocolState.Initial, outcome with { WinCents = outcome.WinCents + 1 }));
+        Assert.False(CipherProtocolEngine.VerifyReplay(NativeInitial, outcome with { WinCents = outcome.WinCents + 1 }));
         var changed = outcome.Receipt.Draws.SetItem(0, outcome.Receipt.Draws[0] with { MaximumExclusive = 1 });
-        Assert.False(CipherProtocolEngine.VerifyReplay(CipherProtocolState.Initial, outcome with
+        Assert.False(CipherProtocolEngine.VerifyReplay(NativeInitial, outcome with
         {
             Receipt = outcome.Receipt with { Draws = changed }
         }));
@@ -259,7 +261,7 @@ public sealed class CipherProtocolEngineTests
     public void RandomizedProductionRulesPreserveStateAndEventInvariants()
     {
         var engine = new CipherProtocolEngine(new CryptoTestRandom());
-        var state = CipherProtocolState.Initial;
+        var state = NativeInitial;
         for (var spin = 0; spin < 1200; spin++)
         {
             var before = state;
@@ -519,10 +521,10 @@ public sealed class CipherProtocolEngineTests
 
     private static CipherProtocolSpinOutcome Spin(string[][] board, CipherProtocolState? before = null, int[]? choices = null) =>
         new CipherProtocolEngine(new FixedBoardRandom(board, before?.Bonus is not null,
-            before?.Bonus?.BannedSymbols, choices)).Spin(100, before);
+            before?.Bonus?.BannedSymbols, choices)).Spin(100, before ?? NativeInitial);
 
     private static CipherProtocolState Bonus(int chargedReel = -1, bool elite = false) => new(0,
-        CipherProtocolDefinition.MathModelId, new(8, 8, 100, 0,
+        CipherProtocolDefinition.PreviousMathModelId, new(8, 8, 100, 0,
             CipherProtocolDefinition.Gadgets.Select((kind, reel) => new CipherProtocolGadgetState(reel == chargedReel ? kind : null,
                 reel == chargedReel ? 2 : 0, reel == chargedReel && elite)).ToImmutableArray(), []));
 

@@ -1,6 +1,12 @@
+using System.Text.Json.Serialization;
+
 namespace FortuneForge.Games.NeonNights;
 
-public sealed record NeonAwardedPlayState(long Remaining, long? LockedWagerPoints, string? FeatureMode);
+public sealed record NeonAwardedPlayState(long Remaining, long? LockedWagerPoints, string? FeatureMode)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? MathVersion { get; init; }
+}
 
 public sealed class NeonDiscoWagerLockedException(long lockedWagerPoints)
     : ArgumentException("Disco Plays use the wager from the triggering spin.")
@@ -12,6 +18,19 @@ public sealed class NeonDiscoWagerLockedException(long lockedWagerPoints)
 // persistence are performed by the host through its existing ledger service.
 public static class NeonPlayPolicy
 {
+    public static string ResolveFeatureMathVersion(string? mathVersion)
+    {
+        var version = mathVersion ?? NeonArcadeSlotDefinitions.PreviousRareSpecialsEngineVersion;
+        if (!NeonArcadeSlotDefinitions.IsSupportedMathVersion(version))
+            throw new InvalidOperationException("The saved Neon feature math version is invalid.");
+        return version;
+    }
+
+    public static string NextMathVersion(NeonAwardedPlayState awarded, NeonDiscoRoundState disco) =>
+        awarded.Remaining > 0 ? ResolveFeatureMathVersion(awarded.MathVersion)
+            : disco.SpinsRemaining > 0 ? ResolveFeatureMathVersion(disco.MathVersion)
+            : NeonArcadeSlotDefinitions.EngineVersion;
+
     public static bool IsFeatureMode(string? value) => !string.IsNullOrWhiteSpace(value) &&
         value.Split('-', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) is { Length: > 0 } parts &&
         parts.All(part => part is "sync" or "rows" or "paw" or "rand" or "arcade" or "car");
@@ -73,13 +92,20 @@ public static class NeonPlayPolicy
 
     public static NeonAwardedPlayState AdvanceAwardedPlays(long remainingAfterConsumption,
         bool usedAwardedPlay, string? previousFeatureMode, int awardedPlays,
-        long wagerPoints, NeonArcadeEvidence? evidence)
+        long wagerPoints, NeonArcadeEvidence? evidence, string? previousMathVersion = null,
+        string? awardedMathVersion = null)
     {
         if (remainingAfterConsumption < 0 || awardedPlays < 0)
             throw new ArgumentOutOfRangeException(nameof(remainingAfterConsumption));
         var remaining = checked(remainingAfterConsumption + awardedPlays);
         return new(remaining, remaining > 0 ? wagerPoints : null,
             remaining == 0 ? null : usedAwardedPlay ? previousFeatureMode :
-            awardedPlays > 0 ? NeonArcadeBonus.AwardedFeatureMode(evidence) : null);
+            awardedPlays > 0 ? NeonArcadeBonus.AwardedFeatureMode(evidence) : null)
+        {
+            MathVersion = remaining == 0 ? null : remainingAfterConsumption > 0
+                ? ResolveFeatureMathVersion(previousMathVersion)
+                : awardedMathVersion ?? (usedAwardedPlay
+                    ? ResolveFeatureMathVersion(previousMathVersion) : NeonArcadeSlotDefinitions.EngineVersion)
+        };
     }
 }

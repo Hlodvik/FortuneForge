@@ -61,6 +61,13 @@ jobs:
             --config FortuneForge.Server.Tests/Cards/TexasHoldem/Credit/firebase-emulator.test.json \
             'dotnet test games/FortuneForge.Games.slnx --configuration Release --no-build -m:1'
 
+      - name: Verify Neon weighted payout profile
+        run: >-
+          dotnet run --project tools/FortuneForge.NeonMath/FortuneForge.NeonMath.csproj
+          --configuration Release --no-restore -- verify-native
+          --book=games/NeonNights/src/FortuneForge.Games.NeonNights/Math/native-book-v22.json
+          --out=output/neon-native-v22/ci-native-profile.json
+
       - name: Audit .NET dependencies
         run: |
           node --test scripts/tests/dotnet-dependency-audit.test.mjs

@@ -68,9 +68,11 @@ public sealed partial class NeonPrimaryRoundStore
             var awarded = pending?.Reservation is null ? features.Awarded :
                 pending.OfferedBalance == 0 ? new(0, null, null) : features.Awarded with { Remaining = pending.OfferedBalance };
             var car = features.Car with { HasActiveAdmission = Text(guard, SlotSpinGuard.ActiveAdmissionField) is not null };
-            return NeonRoundStateReply.Create(awarded, features.Disco, car, offer, pending?.Request) with
+            var reply = NeonRoundStateReply.Create(awarded, features.Disco, car, offer, pending?.Request);
+            return reply with
             {
-                SlotsCreditsBalance = wallet.SlotsCreditsBalanceCents / 100m
+                SlotsCreditsBalance = wallet.SlotsCreditsBalanceCents / 100m,
+                MathVersion = pending?.Outcome.EngineAudit.EngineVersion ?? reply.MathVersion
             };
         }, cancellationToken: token);
 
@@ -198,8 +200,11 @@ public sealed partial class NeonPrimaryRoundStore
                 if (car)
                 {
                     var mode = NeonArcadeBonus.PaidCarFeatureMode;
-                    NeonPrimaryFeatures.WriteNativeAwarded(fields, new(NeonArcadeSlotDefinitions.SpecialPlaySpins, wager, mode));
-                    NeonCarRoundState.Start(grant.Id, mode).WriteGuard(fields);
+                    NeonPrimaryFeatures.WriteNativeAwarded(fields, new(NeonArcadeSlotDefinitions.SpecialPlaySpins, wager, mode)
+                    {
+                        MathVersion = NeonArcadeSlotDefinitions.EngineVersion
+                    });
+                    NeonCarRoundState.Start(grant.Id, mode, NeonArcadeSlotDefinitions.EngineVersion).WriteGuard(fields);
                 }
                 else
                     NeonDiscoRoundState.Grant(wager).WriteGuard(fields);

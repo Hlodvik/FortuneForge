@@ -106,8 +106,8 @@ describe('account home', () => {
     expect(jade.querySelector('.home-lobby__art-fallback')).toBeNull()
     expect(host.querySelectorAll('.home-lobby__game-card > span')).toHaveLength(0)
     expect(Array.from(host.querySelectorAll('.home-lobby__filters button')).map(button => button.textContent)).toEqual(['Popular', 'Slots', 'Card games', 'Table games', 'Other games'])
-    expect(host.querySelector('.game-catalogue-rail')).not.toBeNull()
-    expect(host.querySelector('.home-lobby__game-grid')).toBeNull()
+    expect(host.querySelector('.game-catalogue-rail')).toBeNull()
+    expect(host.querySelector('.home-lobby__game-grid')?.getAttribute('aria-label')).toBe('Popular')
   })
   it('uses the full Texas Hold’em name without session subtext', () => {
     state.recent = [play('texas-holdem')]
@@ -200,17 +200,12 @@ describe('account home', () => {
     expect(host.querySelectorAll('.home-lobby__game-card')).toHaveLength(count)
     expect(host.querySelector('.home-lobby__filters [aria-pressed="true"]')?.textContent).toBe(label)
     expect(state.returnPath).toBe('/home?category=' + query)
-    expect(host.querySelector('.game-catalogue-rail') !== null).toBe(label === 'Popular')
-    expect(host.querySelector('.home-lobby__game-grid') !== null).toBe(label !== 'Popular')
-    if (label !== 'Popular') expect(host.querySelector('.game-catalogue-rail__arrow')).toBeNull()
+    expect(host.querySelector('.home-lobby__games .game-catalogue-rail, .home-lobby__games .game-catalogue-rail__arrow')).toBeNull()
+    expect(host.querySelector('.home-lobby__game-grid')?.getAttribute('aria-label')).toBe(label)
+    expect(host.querySelectorAll('.home-lobby__game-grid > li')).toHaveLength(count)
     if (label === 'Slots') {
       const routes = Array.from(host.querySelectorAll('.home-lobby__game-card')).map(card => card.getAttribute('href'))
-      expect(routes.slice(0, 14)).toEqual([
-        '/slots/neon-nights', '/slots/jade-dragon', '/slots/gods-of-olympus', '/slots/arcane-archives',
-        '/slots/sunstone-eclipse', '/slots/crooked-road', '/slots/frontier-fortune', '/slots/gold-foundry',
-        '/slots/dragon-hoard', '/slots/pirates-fortune', '/slots/reel-riches', '/slots/rainbow-realm',
-        '/slots/candy-carnival', '/slots/wukong',
-      ])
+      expect(routes.slice(0, 2)).toEqual(['/slots/wukong', '/slots/candy-carnival'])
     }
   })
   it('cleans a legacy catalogue bookmark without adding a history entry', async () => {
@@ -243,8 +238,8 @@ describe('account home', () => {
       expect(host.querySelector('.game-catalogue-rail, .game-catalogue-rail__arrow')).toBeNull()
       await act(async () => host.querySelector<HTMLButtonElement>('.home-lobby__filters button')!.click())
       expect(host.querySelectorAll('.home-lobby__game-card')).toHaveLength(40)
-      expect(host.querySelector('.game-catalogue-rail')).not.toBeNull()
-      expect(host.querySelector('.home-lobby__game-grid')).toBeNull()
+      expect(host.querySelector('.game-catalogue-rail, .game-catalogue-rail__arrow')).toBeNull()
+      expect(host.querySelector('.home-lobby__game-grid')?.getAttribute('aria-label')).toBe('Popular')
     } finally { await act(async () => root.unmount()); host.remove() }
   })
   it('keeps loading and error states truthful with retry', () => {

@@ -147,6 +147,20 @@ describe('owned paid input and recovery lifecycle', () => {
     expect(mocks.spin).toHaveBeenCalledTimes(1)
   })
 
+  it('pauses automatic paid play as soon as a spin confirms a new journey ticket', async () => {
+    const earned = snapshot(1, null, 97)
+    mocks.spin.mockResolvedValueOnce(result({ ...earned, gameFeatureState: { ...earned.gameFeatureState,
+      tickets: [{ id: 'confirmed-ticket', fundedWagerPoints: 300 }] } }))
+    await mount()
+    await act(async () => { c.setIsAutoSpinning(true); await vi.advanceTimersByTimeAsync(1000) })
+    await act(async () => { await vi.advanceTimersByTimeAsync(5000) })
+    expect(mocks.spin).toHaveBeenCalledTimes(1)
+    expect(c.isAutoSpinning).toBe(false)
+    expect(c.spinDisabled).toBe(true)
+    await act(async () => c.setFeaturePresenting(false))
+    expect(c.spinDisabled).toBe(false)
+  })
+
   it('retries the saved paid operation instead of admitting a new wager after a lost reply', async () => {
     mocks.spin.mockImplementationOnce(async () => {
       mocks.pending.mockReturnValue({ operationId: 'pending-operation-001', wagerPoints: 300, useFreeSpin: false, useSpecialBoost: false })

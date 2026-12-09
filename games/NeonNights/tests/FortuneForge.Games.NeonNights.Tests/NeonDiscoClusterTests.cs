@@ -87,9 +87,9 @@ public sealed class NeonDiscoClusterTests
         var board = NonWinningBoard();
         board[0][2] = board[0][3] = board[1][2] = "2";
         board[1][3] = NeonDiscoDefinitions.WildSymbolId;
-        var outcome = new NeonNightsEngine(new DiscoFixtureDefinitions(board), new FixtureRandom())
+        var outcome = new NeonNightsEngine(new DiscoFixtureDefinitions(board), new FixtureRandom(), NeonArcadeSlotDefinitions.PreviousRareSpecialsEngineVersion)
             .Spin(100, "disco-wild", false, 0, null, 0, false, true);
-        Assert.Equal(NeonArcadeSlotDefinitions.EngineVersion, outcome.EngineAudit.EngineVersion);
+        Assert.Equal(NeonArcadeSlotDefinitions.PreviousRareSpecialsEngineVersion, outcome.EngineAudit.EngineVersion);
         Assert.Equal(NeonDiscoDefinitions.SymbolSetId, outcome.SymbolSetId);
         Assert.Contains(outcome.NeonDiscoCascade!.Steps.SelectMany(step => step.Payout.Paylines)
             .SelectMany(line => line.Matches), match => match.Match.WildPositions.Count > 0);
@@ -262,7 +262,7 @@ public sealed class NeonDiscoClusterTests
 
     private sealed class DiscoFixtureDefinitions(string[][] board) : ISlotDefinitionSource
     {
-        private readonly NeonDefinitionSource definitions = new();
+        private readonly NeonDefinitionSource definitions = new(NeonArcadeSlotDefinitions.PreviousRareSpecialsEngineVersion);
         public GameDefinition? GetGame(string id) => definitions.GetGame(id);
         public SymbolSetDefinition? GetSymbolSet(string id) => definitions.GetSymbolSet(id);
         public PaytableDefinition? GetPaytable(string id) => definitions.GetPaytable(id);

@@ -14,7 +14,7 @@ import { formatRand, getSlotSymbolDefinition, SlotDialogCloseIcon, slotPointsToR
 import type { SlotPotionBottle, SlotPotionState, SlotTomePanelProps } from './arcaneFeatures'
 import { ArcaneIngredientFlights } from './ArcaneIngredientFlights'
 import { ArcanePotionMotion } from './ArcanePotionMotion'
-import { ArcaneTomeBook } from './ArcaneTomeBook'
+import { ArcaneTomeBook, ArcaneTomeSpread, getArcaneTomeSelection } from './ArcaneTomeBook'
 import { getPotionArtwork } from './potionArtwork'
 import { ARCANE_ARCHIVES_SYMBOLS } from './symbols'
 import cauldron from './assets/art/optimized/arcane-archives-cauldron-v1.webp'
@@ -157,12 +157,13 @@ function ReadyPotions({ bottles, bottlesRef, disabled, onUse, pointValueInCents 
 
 export function ArcaneTomePanel({
   state, potions, awarded, cabinetRef, settledSpin, reducedMotion, disabled, error, onOpen, onChangePage, onUsePotion,
-  confirmedPotionUse, onPotionCue, pointValueInCents,
+  confirmedPotionUse, onPotionCue, pointValueInCents, isDialogBlocked = false,
 }: SlotTomePanelProps) {
   const { pages } = state
   const cauldronRef = useRef<HTMLButtonElement>(null)
   const bottlesRef = useRef<HTMLUListElement>(null)
   const activationOriginRef = useRef<{ id: number; x: number; y: number } | null>(null)
+  const requiredChoicePrompted = useRef(false)
   const [section, setSection] = useState<WorkbenchPage | null>(null)
   const [stir, setStir] = useState<{ spinKey: number; staticOnly: boolean } | null>(null)
   const [stirredSpinKey, setStirredSpinKey] = useState<number | null>(null)
@@ -170,6 +171,7 @@ export function ArcaneTomePanel({
   const headingId = useId()
   const dialogRef = useSlotDialog(section !== null, () => setSection(null))
   const activePage = pages.find(page => page.id === state.activePage)
+  const { page: selectedPage } = getArcaneTomeSelection(state)
   const count = Object.values(awarded).reduce((total, units) => total + units, 0)
   const readyStatus = 'Activate a Tome page to spin'
   const wideStatus = activePage ? activePage.label + ' · ' + state.boostedSpinsRemaining + ' left'
@@ -187,6 +189,19 @@ export function ArcaneTomePanel({
     data-static={staticStir || undefined} aria-hidden="true">
     <img src={cauldron} alt="" />
   </i>
+
+  useEffect(() => {
+    if (!state.grimoireReady) {
+      if (requiredChoicePrompted.current && state.activePage !== null) {
+        setSection(current => current === 'tome' ? null : current)
+      }
+      requiredChoicePrompted.current = false
+      return
+    }
+    if (disabled || isDialogBlocked || requiredChoicePrompted.current) return
+    requiredChoicePrompted.current = true
+    setSection('tome')
+  }, [state.grimoireReady, state.activePage, disabled, isDialogBlocked])
 
   useEffect(() => {
     if (!collecting) setLastArrivedUnits(potUnits)
@@ -221,12 +236,17 @@ export function ArcaneTomePanel({
   return <>
     <div className="arcane-tome-summary" data-workbench={potions !== null || undefined}>
       <div className="arcane-workbench" role="group" aria-label="Arcane workbench">
-        <button type="button" className="arcane-workbench__tome" data-grimoire-ready={state.grimoireReady || undefined}
-          aria-label={tomeLabel} aria-expanded={section === 'tome'}
-          aria-haspopup="dialog" onClick={() => open('tome')}>
-          {potions && <img src={lectern} alt="" />}
-          <span className="arcane-workbench__tome-label">{tomeLabel}</span>
-        </button>
+        <div className="arcane-workbench__tome-display">
+          <button type="button" className="arcane-workbench__tome" data-grimoire-ready={state.grimoireReady || undefined}
+            aria-label={selectedPage ? `${tomeLabel}: ${selectedPage.label}` : tomeLabel} aria-expanded={section === 'tome'}
+            aria-haspopup="dialog" onClick={() => open('tome')}>
+            {potions && <img src={lectern} alt="" />}
+            <span className="arcane-workbench__tome-label">{tomeLabel}{selectedPage && ` · ${selectedPage.label}`}</span>
+          </button>
+          {potions && <div className="arcane-workbench__tome-preview" aria-hidden="true">
+            <ArcaneTomeSpread state={state} />
+          </div>}
+        </div>
         {potions && <div className="arcane-workbench__cauldron">
           <button ref={cauldronRef} type="button" className="arcane-workbench__pot" aria-expanded={section === 'cauldron'}
             aria-haspopup="dialog" onClick={() => open('cauldron')} onAnimationEnd={event => {

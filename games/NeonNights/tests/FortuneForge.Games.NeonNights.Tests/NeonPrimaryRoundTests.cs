@@ -16,11 +16,154 @@ public sealed class NeonPrimaryRoundTests
     private const long Wager = 150;
 
     [PrimaryFirestoreFact]
+    public async Task QueuedFeatureVersionsSurviveInterruptedPaidSettlementWithoutRewritingLegacySnapshots()
+    {
+        foreach (var savedCarVersion in new[] { null, NeonArcadeSlotDefinitions.PreviousFrequencyEngineVersion })
+        {
+            var db = Connect();
+            var wallet = new Wallet { LoseNext = true };
+            var carVersion = NeonPlayPolicy.ResolveFeatureMathVersion(savedCarVersion);
+            var discoVersion = savedCarVersion is null ? NeonArcadeSlotDefinitions.EngineVersion
+                : NeonArcadeSlotDefinitions.PreviousRareSpecialsEngineVersion;
+            var fields = new Dictionary<string, object>
+            {
+                ["neonNativeCarSpinsRemaining"] = 1L, ["neonNativeCarWagerPoints"] = Wager,
+                ["neonNativeCarFeatureMode"] = NeonArcadeBonus.PaidCarFeatureMode,
+                ["neonDiscoSpinsRemaining"] = 2L, ["neonDiscoWagerPoints"] = Wager,
+                ["neonDiscoMathVersion"] = discoVersion
+            };
+            if (savedCarVersion is not null) fields["neonNativeCarMathVersion"] = savedCarVersion;
+            NeonCarRoundState.Start("versioned-car-round", NeonArcadeBonus.PaidCarFeatureMode).WriteGuard(fields);
+            await Guard(db).CreateAsync(fields);
+            var service = Service(db, wallet, CarStops(nitro: false, historical: true));
+            var request = new NeonRoundRequest("versioned-feature-recovery", Wager, true);
+
+            Assert.Equal(carVersion, (await service.ReadStateAsync(Player, default)).MathVersion);
+            await Assert.ThrowsAsync<GameWalletUnavailableException>(() => service.SpinAsync(Player, request, true, default));
+            if (savedCarVersion is null)
+            {
+                Assert.False((await Guard(db).GetSnapshotAsync()).ContainsField("neonNativeCarMathVersion"));
+                var pending = Assert.Single((await db.Collection(NeonPrimaryRoundStore.RawCollectionName).GetSnapshotAsync()).Documents);
+                using var frozen = JsonDocument.Parse(pending.GetValue<string>("preparedJson"));
+                Assert.False(frozen.RootElement.GetProperty("before").GetProperty("native").TryGetProperty("mathVersion", out _));
+            }
+
+            var restored = Service(db, wallet, []);
+            var result = await restored.SpinAsync(Player, request, false, default);
+            var spin = Assert.IsType<NeonSpinReply>(result.Spin);
+            Assert.Equal(carVersion, spin.MathVersion);
+            Assert.Equal(NeonArcadeSlotDefinitions.PreviousCarReelSetId, spin.ReelSetId);
+            Assert.Equal(0, spin.FreeSpinsRemaining);
+            Assert.Equal(2, spin.NeonDiscoSpinsRemaining);
+            Assert.Equal(discoVersion, spin.NextMathVersion);
+            Assert.Equal(spin.NeonCarRespinOffer?.MathVersion ?? discoVersion,
+                (await restored.ReadStateAsync(Player, default)).MathVersion);
+            Assert.Equal(discoVersion, (await Guard(db).GetSnapshotAsync()).GetValue<string>("neonDiscoMathVersion"));
+            Assert.Equal(JsonSerializer.Serialize(result), JsonSerializer.Serialize(
+                await restored.SpinAsync(Player, request, false, default)));
+            Assert.Equal(1, wallet.Commits);
+            Assert.Single((await db.Collection("slotSpinResults").GetSnapshotAsync()).Documents);
+        }
+    }
+
+    [PrimaryFirestoreFact]
+    public async Task RestoredFinalCarOfferKeepsItsGuideVersionBeforeReturningToQueuedDisco()
+    {
+        foreach (var savedCarVersion in new[] { null, NeonArcadeSlotDefinitions.PreviousFrequencyEngineVersion })
+        {
+            var db = Connect();
+            var wallet = new Wallet();
+            var spin = Guid.NewGuid();
+            var reels = Enumerable.Range(0, 5)
+                .Select(_ => (IReadOnlyList<string>)Enumerable.Repeat("FREE", 7).ToArray()).ToArray();
+            var offer = new NeonCarRespinOffer(spin, [0, 1, 2, 3, 4], reels, 400);
+            var fields = new Dictionary<string, object>
+            {
+                ["neonCarRespinRoundId"] = "old-final-car", ["neonCarRoundWinPoints"] = 400L,
+                ["neonCarRespinSourceSpinId"] = spin.ToString("N"), ["neonCarRespinOfferJson"] = JsonSerializer.Serialize(offer),
+                ["neonDiscoSpinsRemaining"] = 2L, ["neonDiscoWagerPoints"] = Wager,
+                ["neonDiscoMathVersion"] = NeonArcadeSlotDefinitions.EngineVersion
+            };
+            if (savedCarVersion is not null) fields["neonCarMathVersion"] = savedCarVersion;
+            await Guard(db).CreateAsync(fields);
+            var service = Service(db, wallet, []);
+            var state = await service.ReadStateAsync(Player, default);
+            Assert.Equal(0, state.FreeSpinsRemaining);
+            Assert.Equal(NeonPlayPolicy.ResolveFeatureMathVersion(savedCarVersion), state.MathVersion);
+            Assert.Equal(state.MathVersion, state.NeonCarRespinOffer!.MathVersion);
+            await Guard(db).UpdateAsync(new Dictionary<string, object>
+            {
+                ["neonCarRespinSourceSpinId"] = string.Empty, ["neonCarRespinOfferJson"] = string.Empty
+            });
+            Assert.Equal(NeonArcadeSlotDefinitions.EngineVersion, (await service.ReadStateAsync(Player, default)).MathVersion);
+            Assert.Equal(0, wallet.Commits);
+        }
+    }
+
+    [PrimaryFirestoreFact]
+    public async Task UnversionedDiscoUsesVersion20UntilItsLastPaidPlay()
+    {
+        var db = Connect();
+        var wallet = new Wallet();
+        await Guard(db).CreateAsync(new Dictionary<string, object>
+        {
+            ["neonDiscoSpinsRemaining"] = 1L, ["neonDiscoWagerPoints"] = Wager
+        });
+        var version = NeonArcadeSlotDefinitions.PreviousRareSpecialsEngineVersion;
+        var strips = new NeonDefinitionSource(version).GetReelSet(NeonDiscoDefinitions.ReelSetId)!;
+        var service = Service(db, wallet, strips.Reels.Select(strip => strip.IndexOf("2")).ToArray());
+        Assert.Equal(version, (await service.ReadStateAsync(Player, default)).MathVersion);
+        var request = new NeonRoundRequest("last-unversioned-disco", Wager, false);
+        var result = await service.SpinAsync(Player, request, true, default);
+        var spin = Assert.IsType<NeonSpinReply>(result.Spin);
+        Assert.NotNull(spin.NeonDiscoCascade);
+        Assert.Equal(version, spin.MathVersion);
+        Assert.Equal(0, spin.NeonDiscoSpinsRemaining);
+        Assert.Equal(NeonArcadeSlotDefinitions.EngineVersion, spin.NextMathVersion);
+        Assert.Equal(NeonArcadeSlotDefinitions.EngineVersion, (await service.ReadStateAsync(Player, default)).MathVersion);
+        Assert.Equal(string.Empty, (await Guard(db).GetSnapshotAsync()).GetValue<string>("neonDiscoMathVersion"));
+        Assert.Equal(JsonSerializer.Serialize(result), JsonSerializer.Serialize(
+            await Service(db, wallet, []).SpinAsync(Player, request, false, default)));
+        Assert.Equal(1, wallet.Commits);
+    }
+
+    [PrimaryFirestoreFact]
+    public async Task NativeOutcomeBookEntriesPersistPaidCarAndDiscoAwardsExactlyOnce()
+    {
+        foreach (var symbol in new[] { "6", "POWER" })
+        {
+            var db = Connect();
+            var wallet = new Wallet();
+            var service = Service(db, wallet, BaseBookDraws(outcome =>
+                outcome.NeonArcade.Activators.Any(activator => activator.SymbolId == symbol) &&
+                outcome.NeonArcade.Activators.All(activator => activator.SymbolId == symbol)));
+            var request = new NeonRoundRequest($"natural-special-{symbol}", Wager, false);
+            var result = await service.SpinAsync(Player, request, true, default);
+            var spin = Assert.IsType<NeonSpinReply>(result.Spin);
+            var isCar = symbol == "6";
+
+            Assert.Equal(NeonArcadeSlotDefinitions.ReelSetId, spin.ReelSetId);
+            Assert.Equal(NeonArcadeSlotDefinitions.EngineVersion, spin.MathVersion);
+            Assert.Equal(Wager, spin.ChargedWagerCents);
+            Assert.Equal(isCar ? 7 : 0, spin.FreeSpinsAwarded);
+            Assert.Equal(isCar ? 7 : 0, spin.FreeSpinsRemaining);
+            Assert.Equal(isCar ? 0 : 12, spin.NeonDiscoSpinsRemaining);
+            var state = await service.ReadStateAsync(Player, default);
+            Assert.Equal(spin.FreeSpinsRemaining, state.FreeSpinsRemaining);
+            Assert.Equal(spin.NeonDiscoSpinsRemaining, state.NeonDiscoSpinsRemaining);
+            Assert.Equal(JsonSerializer.Serialize(result), JsonSerializer.Serialize(
+                await Service(db, wallet, []).SpinAsync(Player, request, false, default)));
+            Assert.Equal(1, wallet.Commits);
+            Assert.Single((await db.Collection("slotSpinResults").GetSnapshotAsync()).Documents);
+        }
+    }
+
+    [PrimaryFirestoreFact]
     public async Task InterruptedStandardRoundResumesExactlyAndPublishesOnce()
     {
         var db = Connect();
         var wallet = new Wallet { LoseNext = true };
-        var service = Service(db, wallet, BaseStops());
+        var service = Service(db, wallet, BaseBookDraws());
         var request = new NeonRoundRequest("same-operation-001", Wager, false);
         using var signedRequest = GameSecurityContext.Push(new("paid-001", Player, "private-session", "203.0.113.11",
             DateTime.UtcNow, "POST", NeonPrimaryRouteContract.SpinPath, "neon-nights", null, request.OperationId, null,
@@ -63,11 +206,13 @@ public sealed class NeonPrimaryRoundTests
     {
         var db = Connect();
         var wallet = new Wallet();
-        var random = CarStops(nitro: true);
+        var random = CarStops(nitro: true, historical: true);
         var service = Service(db, wallet, random);
         Assert.True(await service.GrantAsync(Player, "grant-native-car-001", Wager, true, false, default));
         Assert.True(await service.GrantAsync(Player, "grant-native-car-001", Wager, true, false, default));
         Assert.False(await service.GrantAsync(Player, "grant-native-disco-001", Wager, false, true, default));
+        Assert.Equal(NeonArcadeSlotDefinitions.EngineVersion, (await service.ReadStateAsync(Player, default)).MathVersion);
+        await PinCarGrantToVersion20(db);
         var request = new NeonRoundRequest("native-car-nitro-001", Wager + 100, true);
         var pending = await service.SpinAsync(Player, request, true, default);
         var offer = Assert.IsType<NeonNitroChoiceOffer>(pending.PendingNeonNitroChoice);
@@ -114,7 +259,7 @@ public sealed class NeonPrimaryRoundTests
         var fields = new Dictionary<string, object> { ["freeSpinWagerCents"] = Wager, ["freeSpinFeatureMode"] = NeonArcadeBonus.PaidCarFeatureMode };
         NeonCarRoundState.Start("old-car-round", NeonArcadeBonus.PaidCarFeatureMode).WriteGuard(fields);
         await Guard(db).CreateAsync(fields);
-        var service = Service(db, wallet, CarStops(nitro: true));
+        var service = Service(db, wallet, CarStops(nitro: true, historical: true));
         var request = new NeonRoundRequest("nitro-reserve-disconnect", Wager, true);
 
         await Assert.ThrowsAsync<GameWalletUnavailableException>(() => service.SpinAsync(Player, request, true, default));
@@ -142,8 +287,9 @@ public sealed class NeonPrimaryRoundTests
     {
         var db = Connect();
         var wallet = new Wallet { Balance = 0 };
-        var service = Service(db, wallet, CarStops(nitro: true));
+        var service = Service(db, wallet, CarStops(nitro: true, historical: true));
         Assert.True(await service.GrantAsync(Player, "grant-nitro-decline", Wager, true, false, default));
+        await PinCarGrantToVersion20(db);
         var request = new NeonRoundRequest("declined-hidden-nitro", Wager, true);
         var declined = await service.SpinAsync(Player, request, true, default);
         Assert.True(declined.Wallet!.InsufficientFunds);
@@ -167,7 +313,7 @@ public sealed class NeonPrimaryRoundTests
         var fields = new Dictionary<string, object> { ["freeSpinWagerCents"] = Wager, ["freeSpinFeatureMode"] = NeonArcadeBonus.PaidCarFeatureMode };
         NeonCarRoundState.Start("old-car-round", NeonArcadeBonus.PaidCarFeatureMode).WriteGuard(fields);
         await Guard(db).CreateAsync(fields);
-        var service = Service(db, wallet, CarStops(nitro: false));
+        var service = Service(db, wallet, CarStops(nitro: false, historical: true));
         var result = await service.SpinAsync(Player, new("legacy-car-operation", Wager + 50, true), true, default);
         var paid = Assert.IsType<NeonSpinReply>(result.Spin);
         Assert.Equal(Wager, paid.WagerPoints);
@@ -187,7 +333,7 @@ public sealed class NeonPrimaryRoundTests
         var fields = new Dictionary<string, object> { ["freeSpinWagerCents"] = Wager, ["freeSpinFeatureMode"] = NeonArcadeBonus.PaidCarFeatureMode };
         NeonCarRoundState.Start("old-car-round", NeonArcadeBonus.PaidCarFeatureMode).WriteGuard(fields);
         await Guard(db).CreateAsync(fields);
-        var service = Service(db, wallet, CarStops(nitro: false, triggerCar: true));
+        var service = Service(db, wallet, CarStops(nitro: false, triggerCar: true, historical: true));
         var result = await service.SpinAsync(Player, new("legacy-car-retrigger", Wager, true), true, default);
 
         var paid = Assert.IsType<NeonSpinReply>(result.Spin);
@@ -200,6 +346,9 @@ public sealed class NeonPrimaryRoundTests
         Assert.Equal(NeonArcadeBonus.PaidCarFeatureMode, state.FreeSpinFeatureMode);
         Assert.Equal(NeonArcadeSlotDefinitions.SpecialPlaySpins,
             (await Guard(db).GetSnapshotAsync()).GetValue<long>("neonNativeCarSpinsRemaining"));
+        Assert.Equal(NeonArcadeSlotDefinitions.PreviousRareSpecialsEngineVersion, paid.MathVersion);
+        Assert.Equal(paid.MathVersion,
+            (await Guard(db).GetSnapshotAsync()).GetValue<string>("neonNativeCarMathVersion"));
     }
 
     [PrimaryFirestoreFact]
@@ -207,7 +356,7 @@ public sealed class NeonPrimaryRoundTests
     {
         var db = Connect();
         var wallet = new Wallet { ChangeCountBeforeSettle = 1 };
-        var service = Service(db, wallet, BaseStops());
+        var service = Service(db, wallet, BaseBookDraws());
         var result = await service.SpinAsync(Player, new("stale-wallet-count", Wager, false), true, default);
         Assert.True(result.Wallet!.LegacyFreeGamesCountMismatch);
         Assert.Null(result.Spin);
@@ -227,6 +376,11 @@ public sealed class NeonPrimaryRoundTests
         var discoStops = NeonDiscoDefinitions.CreateReelSet().Reels.Select(reel => reel.IndexOf("2")).ToArray();
         var service = Service(db, wallet, discoStops);
         Assert.True(await service.GrantAsync(Player, "grant-disco-operation", Wager, false, true, default));
+        Assert.Equal(NeonArcadeSlotDefinitions.EngineVersion, (await service.ReadStateAsync(Player, default)).MathVersion);
+        await Guard(db).UpdateAsync(new Dictionary<string, object>
+        {
+            ["neonDiscoMathVersion"] = NeonArcadeSlotDefinitions.PreviousRareSpecialsEngineVersion
+        });
         await Assert.ThrowsAsync<NeonDiscoWagerLockedException>(() => service.SpinAsync(Player,
             new("wrong-disco-wager", Wager + 50, false), true, default));
         var request = new NeonRoundRequest("correct-disco-wager", Wager, false);
@@ -243,7 +397,8 @@ public sealed class NeonPrimaryRoundTests
     {
         var db = Connect();
         var wallet = new Wallet();
-        var pending = new NeonNightsEngine(new Stops(CarStops(nitro: true))).Spin(
+        var pending = new NeonNightsEngine(new Stops(CarStops(nitro: true, historical: true)),
+            NeonArcadeSlotDefinitions.PreviousRareSpecialsEngineVersion).Spin(
             Wager, Player, false, 0, NeonArcadeBonus.PaidCarFeatureMode, 0, true);
         var offer = NeonNitroChoice.CreateSpinOffer(pending.SpinId, Wager, 0, pending.NeonNitroWild!);
         var admission = Guid.NewGuid().ToString("N");
@@ -280,9 +435,31 @@ public sealed class NeonPrimaryRoundTests
     private static DocumentReference Guard(FirestoreDb db) =>
         db.Collection(SlotSpinGuard.Collection).Document(SlotSpinGuard.DocumentId(Player, GameId));
 
-    private static int[] BaseStops() => PickStops(NeonArcadeSlotDefinitions.CreateReelSet(), 4, false);
-    private static int[] CarStops(bool nitro, bool triggerCar = false) =>
-        PickStops(NeonArcadeSlotDefinitions.CreateCarReelSet(), 7, nitro, triggerCar);
+    private static Task PinCarGrantToVersion20(FirestoreDb db) => Guard(db).UpdateAsync(new Dictionary<string, object>
+    {
+        ["neonNativeCarMathVersion"] = NeonArcadeSlotDefinitions.PreviousRareSpecialsEngineVersion,
+        ["neonCarMathVersion"] = NeonArcadeSlotDefinitions.PreviousRareSpecialsEngineVersion
+    });
+
+    private static int[] BaseBookDraws(Func<NeonSpinOutcome, bool>? matches = null)
+    {
+        using var source = typeof(NeonNightsEngine).Assembly.GetManifestResourceStream("NeonNights.NativeBook.v22.json")!;
+        var book = JsonSerializer.Deserialize<NeonOutcomeBookDocument>(source,
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
+        var key = NeonOutcomeBookEvidence.KeyForState(false, false, 12, NeonDiscoCascade.InitialMultiplier);
+        var ticket = 0;
+        foreach (var entry in book.Books[key])
+        {
+            var outcome = new NeonNightsEngine(new Stops([ticket]))
+                .Spin(Wager, "neon-paid-book-fixture", false, 0, null, 0, false);
+            if (matches?.Invoke(outcome) ?? outcome.NeonArcade.Activators.Count == 0) return [ticket];
+            ticket = checked(ticket + entry.Weight);
+        }
+        throw new InvalidOperationException("The qualified native book has no matching paid test outcome.");
+    }
+    private static int[] CarStops(bool nitro, bool triggerCar = false, bool historical = false) =>
+        PickStops(historical ? NeonArcadeSlotDefinitions.CreatePreviousCarReelSet()
+            : NeonArcadeSlotDefinitions.CreateCarReelSet(), 7, nitro, triggerCar);
 
     private static int[] PickStops(ReelSetDefinition reels, int rows, bool nitro, bool triggerCar = false) => reels.Reels.Select((raw, reel) =>
     {

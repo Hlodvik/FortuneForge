@@ -51,5 +51,6 @@
       "secondaryPotency": 3
     }
   ],
-  "tomeBoostedSpins": 5
+  "tomeBoostedSpins": 5,
+  "tomeGrimoireMatchLength": 3
 }

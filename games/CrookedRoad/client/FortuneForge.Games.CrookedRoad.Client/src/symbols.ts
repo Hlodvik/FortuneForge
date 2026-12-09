@@ -6,7 +6,6 @@ import harp from './assets/art/irish/symbols/crooked-road-harp-v1.webp'
 import fox from './assets/art/irish/symbols/crooked-road-fox-v1.webp'
 import hat from './assets/art/irish/symbols/crooked-road-wild-hat-v1.webp'
 import fairyDoor from './assets/art/irish/symbols/crooked-road-fairy-door-v1.webp'
-import trail from './assets/art/irish/symbols/crooked-road-trail-v1.webp'
 import potOfGold from './assets/art/irish/symbols/crooked-road-pot-of-gold-black-v2.webp'
 import village from './assets/art/irish/backgrounds/crooked-road-village-v1.webp'
 import well from './assets/art/irish/backgrounds/crooked-road-wishing-well-v1.webp'
@@ -38,5 +37,5 @@ export const CROOKED_ROAD_SYMBOL_IMAGES = {
   '7': fox,
   ACE: hat,
   FREE: fairyDoor,
-  POWER: trail,
+  POWER: potOfGold,
 } as const

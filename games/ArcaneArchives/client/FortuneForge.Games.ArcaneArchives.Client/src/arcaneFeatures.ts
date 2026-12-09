@@ -48,6 +48,7 @@ export type SlotTomePanelProps = {
   settledSpin: Readonly<{ key: number; reels: readonly (readonly SlotSymbolId[])[] }> | null
   reducedMotion: boolean
   disabled: boolean
+  isDialogBlocked?: boolean
   error: string | null
   pointValueInCents: number
   onOpen: () => void

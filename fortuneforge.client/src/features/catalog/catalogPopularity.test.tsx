@@ -22,14 +22,47 @@ async function mountHook() {
 }
 
 describe('global catalogue popularity', () => {
-  it('keeps popularity unknown without requests, polling or retry notices when disabled', async () => {
-    vi.stubEnv('VITE_GAME_ACTIVITY_API_ENABLED', undefined)
-    vi.useFakeTimers()
-    const fetchMock = vi.fn(); vi.stubGlobal('fetch', fetchMock)
+  it.each([undefined, 'false'])('loads popularity independently of the optional activity APIs: %s', async value => {
+    vi.stubEnv('VITE_GAME_ACTIVITY_API_ENABLED', value)
+    const fetchMock = vi.fn().mockResolvedValue(response(payload)); vi.stubGlobal('fetch', fetchMock)
     const result = await mountHook()
-    await act(async () => { window.dispatchEvent(new Event('focus')); result.current.reload(); await vi.advanceTimersByTimeAsync(120_000) })
-    expect(fetchMock).not.toHaveBeenCalled()
-    expect(result.current).toMatchObject({ games: null, trackingStartedAtUtc: null, isLoading: false, error: '' })
+    expect(fetchMock).toHaveBeenCalledWith('/api/catalog/popularity', expect.objectContaining({ cache: 'no-store' }))
+    expect(result.current).toMatchObject({ games: payload.games, isLoading: false, error: '' })
+  })
+
+  it('refreshes while visible and on return, skips background polling, and cleans up on unmount', async () => {
+    vi.useFakeTimers()
+    let visibility: DocumentVisibilityState = 'visible'
+    vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility)
+    const fetchMock = vi.fn().mockResolvedValue(response(payload)); vi.stubGlobal('fetch', fetchMock)
+    try {
+      await mountHook()
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+      await act(async () => { await vi.advanceTimersByTimeAsync(60_000) })
+      expect(fetchMock).toHaveBeenCalledTimes(2)
+      visibility = 'hidden'
+      await act(async () => {
+        document.dispatchEvent(new Event('visibilitychange'))
+        window.dispatchEvent(new Event('focus'))
+        await vi.advanceTimersByTimeAsync(120_000)
+      })
+      expect(fetchMock).toHaveBeenCalledTimes(2)
+      visibility = 'visible'
+      await act(async () => { document.dispatchEvent(new Event('visibilitychange')) })
+      expect(fetchMock).toHaveBeenCalledTimes(3)
+      await act(async () => { window.dispatchEvent(new Event('focus')) })
+      expect(fetchMock).toHaveBeenCalledTimes(4)
+      await act(async () => root!.unmount())
+      root = null
+      await act(async () => {
+        document.dispatchEvent(new Event('visibilitychange'))
+        window.dispatchEvent(new Event('focus'))
+        await vi.advanceTimersByTimeAsync(60_000)
+      })
+      expect(fetchMock).toHaveBeenCalledTimes(4)
+    } finally {
+      vi.restoreAllMocks()
+    }
   })
   it('orders actual counts across categories with deterministic ties and unknowns last without mutating the catalogue', () => {
     const games = [

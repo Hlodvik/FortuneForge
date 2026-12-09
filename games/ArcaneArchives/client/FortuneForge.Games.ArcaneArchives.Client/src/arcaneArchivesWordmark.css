@@ -47,6 +47,8 @@
 .slots-page[data-slot-theme='arcane-archives-cabinet-v1'] .slots-page__utility-buttons
   :is(.slots-page__help-button, .slots-page__settings-button) {
   width: var(--arcane-corner-size);
+  align-items: center;
+  justify-content: center;
   border-radius: 50%;
 }
 

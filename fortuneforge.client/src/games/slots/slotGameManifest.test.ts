@@ -243,7 +243,7 @@ describe('slot game manifests', () => {
     const ingredients = guide.filter(entry => entry.firstValue === 'Ingredient')
     expect(ingredients).toHaveLength(6)
     expect(ingredients.every(entry => entry.details?.map(detail => detail.label).join(',') === 'Main,Secondary')).toBe(true)
-    expect(guide.find(entry => entry.symbol === 'ACE')?.firstValue).toBe('Unlocks a 5-spin Tome boost')
+    expect(guide.find(entry => entry.symbol === 'ACE')?.firstValue).toBe('Match 3+ Grimoires consecutively on a payline')
     expect(Object.keys(arcane.symbols.definitions)).toHaveLength(16)
     expect(Object.values(arcane.symbols.definitions).map(symbol => symbol?.label)).toEqual([
       'Ogham Right', 'Ogham Left', 'Ogham Three Slashes', 'VII', 'Pentagram',

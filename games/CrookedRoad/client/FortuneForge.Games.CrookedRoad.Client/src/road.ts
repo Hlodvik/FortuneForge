@@ -71,10 +71,10 @@ export function roadTilePorts(tile: Pick<RoadTile, 'kind' | 'rotation'>): readon
   return ROAD_DIRECTIONS.filter((_, port) => (ports & 1 << (port - tile.rotation + 4) % 4) !== 0)
 }
 
-export function roadPaths(board: readonly (RoadTile | null)[]): Partial<Record<RoadDestination, readonly number[]>> {
+function pathsFromEntrance(board: readonly (RoadTile | null)[]): Map<number, readonly number[]> {
   const entry = ROAD_ENTRY_CELL
   const entryPort = ROAD_DIRECTIONS[Math.log2(ruleContract.road.entryPort)]!
-  if (board.length !== 9 || !board[entry] || !roadTilePorts(board[entry]).includes(entryPort)) return {}
+  if (board.length !== 9 || !board[entry] || !roadTilePorts(board[entry]).includes(entryPort)) return new Map()
   const paths = new Map<number, readonly number[]>([[entry, [entry]]])
   const queue = [entry]
   const offsets = [-3, 1, 3, -1]
@@ -92,6 +92,15 @@ export function roadPaths(board: readonly (RoadTile | null)[]): Partial<Record<R
       queue.push(next)
     }
   }
+  return paths
+}
+
+export function roadConnectedCells(board: readonly (RoadTile | null)[]): readonly number[] {
+  return [...pathsFromEntrance(board).keys()]
+}
+
+export function roadPaths(board: readonly (RoadTile | null)[]): Partial<Record<RoadDestination, readonly number[]>> {
+  const paths = pathsFromEntrance(board)
   const result: Partial<Record<RoadDestination, readonly number[]>> = {}
   for (const destination of Object.keys(ROAD_DESTINATIONS) as RoadDestination[]) {
     const { cell, exit } = ROAD_DESTINATIONS[destination]

@@ -2,14 +2,18 @@ using System.Collections.Immutable;
 
 namespace FortuneForge.Games.CipherProtocol;
 
-/// <summary>Original provisional rules. These weights are not a measured or certified RTP model.</summary>
+/// <summary>Published paying rules and frozen native generation; the versioned book owns v3 paid-cycle probabilities.</summary>
 public static class CipherProtocolDefinition
 {
     public const string GameId = "cipher-protocol-v1";
-    public const string MathModelId = "cipher-protocol-math-v2";
+    public const string MathModelId = BookMathModelId;
+    // Frozen v2 source for original book cycles; never retarget this when current math advances.
+    public const string NativeMathModelId = "cipher-protocol-math-v2";
+    public const string PreviousMathModelId = NativeMathModelId;
+    public const string BookMathModelId = "cipher-protocol-math-v3";
     public const string LegacyMathModelId = "cipher-protocol-math-v1";
     public static bool IsSupportedMathModel(string? mathModelId) =>
-        mathModelId is MathModelId or LegacyMathModelId;
+        mathModelId is BookMathModelId or NativeMathModelId or LegacyMathModelId;
     public const int ReelCount = 5;
     public const int RowCount = 4;
     public const int MaximumGadgetCharge = 3;
@@ -25,6 +29,7 @@ public static class CipherProtocolDefinition
         [new(1, 70), new(2, 25), new(3, 5)];
     public static ImmutableArray<string> Symbols { get; } =
         [.. PayingSymbols, "WILD", "SCATTER", "INTEL", "CHIP"];
+    // Frozen v1/v2 pool, also used to regenerate original book cycles, not v3's selection distribution.
     public static ImmutableArray<CipherProtocolSymbolWeight> SymbolWeights { get; } =
     [
         new("TEN", 14), new("J", 14), new("Q", 12), new("K", 10), new("A", 10),

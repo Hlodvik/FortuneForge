@@ -1,3 +1,62 @@
+.symbol-value-guide.symbol-value-guide--arcane,
+.symbol-value-guide[data-slot-dialog-theme='arcane-archives'] {
+  --arcane-guide-trim: #b09157;
+  --arcane-guide-text: #f7ecdd;
+  border-color: var(--arcane-guide-trim);
+  background:
+    radial-gradient(ellipse at top, rgb(77 50 72 / 42%), transparent 70%),
+    linear-gradient(155deg, rgb(29 20 38 / 92%), rgb(23 15 23 / 95%)),
+    url('./assets/art/optimized/arcane-archives-library-v2.webp') center / cover;
+  box-shadow:
+    inset 0 0 0 1px rgb(236 204 140 / 10%),
+    0 0.8rem 1.8rem rgb(9 5 14 / 48%);
+  color: var(--arcane-guide-text);
+  scrollbar-color: rgb(176 145 87 / 65%) transparent;
+}
+
+:is(.symbol-value-guide--arcane, [data-slot-dialog-theme='arcane-archives']) .symbol-value-guide__heading,
+:is(.symbol-value-guide--arcane, [data-slot-dialog-theme='arcane-archives']) .symbol-value-guide__name {
+  color: var(--arcane-guide-text);
+}
+
+:is(.symbol-value-guide--arcane, [data-slot-dialog-theme='arcane-archives']) .symbol-value-guide__heading span,
+:is(.symbol-value-guide--arcane, [data-slot-dialog-theme='arcane-archives']) > small {
+  color: #d6c1a6;
+}
+
+:is(.symbol-value-guide--arcane, [data-slot-dialog-theme='arcane-archives']) .symbol-value-guide__heading .symbol-value-guide__heading-three,
+:is(.symbol-value-guide--arcane, [data-slot-dialog-theme='arcane-archives']) .symbol-value-guide__award--three {
+  color: #eccc8c;
+}
+
+:is(.symbol-value-guide--arcane, [data-slot-dialog-theme='arcane-archives']) .symbol-value-guide__heading .symbol-value-guide__heading-five,
+:is(.symbol-value-guide--arcane, [data-slot-dialog-theme='arcane-archives']) .symbol-value-guide__award--five {
+  color: #e2c8ec;
+}
+
+:is(.symbol-value-guide--arcane, [data-slot-dialog-theme='arcane-archives']) .symbol-value-guide__item {
+  border-color: rgb(176 145 87 / 22%);
+  background: rgb(16 10 23 / 68%);
+  color: #dfcfdf;
+}
+
+:is(.symbol-value-guide--arcane, [data-slot-dialog-theme='arcane-archives']) .symbol-value-guide__close {
+  border-color: var(--arcane-guide-trim);
+  background: #261938;
+  color: var(--arcane-guide-text);
+}
+
+:is(.symbol-value-guide--arcane, [data-slot-dialog-theme='arcane-archives']) .symbol-value-guide__close:focus-visible {
+  outline-color: #eccc8c;
+}
+
+.symbol-value-guide__backdrop[data-slot-dialog-theme='arcane-archives'] {
+  background:
+    radial-gradient(ellipse at top, rgb(77 50 72 / 30%), transparent 70%),
+    rgb(12 8 18 / 82%);
+  backdrop-filter: blur(0.75rem);
+}
+
 @media (min-width: 1024px) and (height > 580px) {
   .slots-page[data-slot-theme='arcane-archives-cabinet-v1'],
   .symbol-value-guide--arcane {

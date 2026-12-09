@@ -2,6 +2,7 @@ using FortuneForge.Games.Abstractions.Analytics;
 using FortuneForge.Games.CipherProtocol.Server;
 using FortuneForge.Server.Activity;
 using FortuneForge.Server.Admin.Operations;
+using FortuneForge.Server.Catalog;
 using FortuneForge.Server.RoundAudit;
 using FortuneForge.Server.Tests.Blackjack.Table;
 using FortuneForge.Server.Tests.Catalog;
@@ -18,6 +19,69 @@ public sealed class GameAnalyticsFirestoreTests(BlackjackTableFirestoreEmulatorF
     {
         internal DateTime Now = now;
         public override DateTimeOffset GetUtcNow() => new(Now);
+    }
+
+    [Fact]
+    public async Task Native_paid_settlements_update_catalogue_popularity_and_recency_once_across_concurrent_retries()
+    {
+        var db = Database(); var clock = new Clock(GameAnalyticsTests.Now); var store = new FirestoreGameAnalyticsStore(db, clock);
+        var activity = new FirestoreGameActivityStore(db);
+        var value = GameAnalyticsTests.Settlement(game: CipherProtocolAnalytics.CanonicalGameId) with
+            { StartedAtUtc = GameAnalyticsTests.Now.AddMinutes(-6), CompletedAtUtc = GameAnalyticsTests.Now.AddMinutes(-5) };
+        await store.WriteOutboxAsync(value, default);
+        var source = db.Collection(GameAnalyticsOutbox.CollectionName).Document(GameAnalyticsCatalog.Create(value)!.Id);
+        await Task.WhenAll(Enumerable.Range(0, 3).Select(_ => store.ProjectAsync(source, default)));
+        await store.WriteOutboxAsync(value with { SourceCollection = "redeliveredEvidence" }, default);
+        Assert.Equal(1, await store.ProcessPendingAsync(100, default));
+        Assert.Equal(new RecentGameActivity(value.GameId, value.CompletedAtUtc), Assert.Single(await activity.ReadAsync("alice", default)));
+        Assert.Empty(await activity.ReadAsync("bob", default));
+        Assert.Equal(1, (await db.Collection("catalogGamePopularity").Document(value.GameId).GetSnapshotAsync()).GetValue<long>("playCount"));
+        Assert.Equal(value.CompletedAtUtc, (await db.Document("catalogGamePopularityMetadata/tracking").GetSnapshotAsync())
+            .GetValue<Timestamp>("startedAt").ToDateTime());
+
+        await store.WriteOutboxAsync(value with { RoundId = "second-round", CompletedAtUtc = GameAnalyticsTests.Now }, default);
+        Assert.Equal(1, await store.ProcessPendingAsync(100, default));
+        Assert.Equal(GameAnalyticsTests.Now, Assert.Single(await activity.ReadAsync("alice", default)).PlayedAtUtc);
+        using var catalogue = new CatalogPopularityService(new FirestoreCatalogPopularityStore(db), clock);
+        Assert.Equal(2, Assert.Single((await catalogue.GetAsync(default)).Games, game => game.Id == value.GameId).PlayCount);
+        Assert.Equal(2, (await store.ReadAsync("alltime", null, "alice", default)).Totals.HumanRounds);
+    }
+
+    [Fact]
+    public async Task Legacy_settlement_projection_does_not_repeat_already_recorded_accepted_play()
+    {
+        var db = Database(); var store = new FirestoreGameAnalyticsStore(db, new Clock(GameAnalyticsTests.Now));
+        var value = GameAnalyticsTests.Settlement();
+        await new FirestoreGameActivityStore(db).RecordAsync(value.UserId, new(value.GameId, value.RoundId, "accepted-wager"), value.CompletedAtUtc, default);
+        await store.WriteOutboxAsync(value, default);
+        var source = db.Collection(GameAnalyticsOutbox.CollectionName).Document(GameAnalyticsCatalog.Create(value)!.Id);
+        await Task.WhenAll(Enumerable.Range(0, 3).Select(_ => store.ProjectAsync(source, default)));
+        await store.WriteOutboxAsync(value, default);
+        await store.ProcessPendingAsync(100, default);
+        Assert.Equal(1, (await db.Collection("catalogGamePopularity").Document(value.GameId).GetSnapshotAsync()).GetValue<long>("playCount"));
+        Assert.Equal(1, (await store.ReadAsync("alltime", null, value.UserId, default)).Totals.HumanRounds);
+    }
+
+    [Theory]
+    [InlineData("practice")]
+    [InlineData("free")]
+    [InlineData("non-human")]
+    [InlineData("invalid")]
+    public async Task Native_non_paid_non_human_and_invalid_sources_never_create_popularity(string kind)
+    {
+        var db = Database(); var store = new FirestoreGameAnalyticsStore(db, new Clock(GameAnalyticsTests.Now));
+        var value = GameAnalyticsTests.Settlement(game: CipherProtocolAnalytics.CanonicalGameId,
+            mode: kind is "practice" or "free" ? kind : "paid");
+        var source = GameAnalyticsCatalog.Create(value)!;
+        if (kind == "non-human") source.Fields["isHuman"] = false;
+        if (kind == "invalid") source.Fields["mode"] = "unknown";
+        var reference = db.Collection(GameAnalyticsOutbox.CollectionName).Document(source.Id);
+        await reference.SetAsync(source.Fields);
+        await store.ProjectAsync(reference, default);
+        Assert.False((await reference.GetSnapshotAsync()).GetValue<bool>("pending"));
+        Assert.False((await db.Collection("catalogGamePopularity").Document(value.GameId).GetSnapshotAsync()).Exists);
+        Assert.False((await db.Document("catalogGamePopularityMetadata/tracking").GetSnapshotAsync()).Exists);
+        Assert.Empty(await new FirestoreGameActivityStore(db).ReadAsync(value.UserId, default));
     }
 
     [Fact]

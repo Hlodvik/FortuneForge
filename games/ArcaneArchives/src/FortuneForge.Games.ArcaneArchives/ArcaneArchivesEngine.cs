@@ -12,16 +12,19 @@ namespace FortuneForge.Games.ArcaneArchives;
 public sealed class ArcaneArchivesEngine
 {
     public const string GameId = "arcane-archives-v1";
-    public const string EngineVersion = "arcane-archives-paylines-v8";
+    public const string EngineVersion = "arcane-archives-paylines-v9";
+    public const string PreviousRarePotionEngineVersion = "arcane-archives-paylines-v8";
     public const string PreviousBalancedPotionEngineVersion = "arcane-archives-paylines-v7";
     public const string PreviousExactPaylineEngineVersion = "arcane-archives-paylines-v6";
     public const string PreviousPotionEngineVersion = "arcane-archives-paylines-v5";
     public const string PreviousWandEngineVersion = "arcane-archives-paylines-v2";
-    public const string ReelSetId = "arcane-archives-payline-reels-v8";
-    public const string TomeReelSetId = "arcane-archives-tome-reels-v8";
+    public const string ReelSetId = "arcane-archives-payline-reels-v9";
+    public const string TomeReelSetId = "arcane-archives-tome-reels-v9";
     public const string SymbolSetId = "arcane-archives-payline-symbols-v2";
     public const string PaytableId = "arcane-archives-paytable-v3";
     private const string PreviousPaytableId = "arcane-archives-paytable-v2";
+    private const string PreviousRarePotionReelSetId = "arcane-archives-payline-reels-v8";
+    private const string PreviousRarePotionTomeReelSetId = "arcane-archives-tome-reels-v8";
     private const string PreviousBalancedPotionReelSetId = "arcane-archives-payline-reels-v7";
     private const string PreviousBalancedPotionTomeReelSetId = "arcane-archives-tome-reels-v7";
     private const string PreviousExactPaylineReelSetId = "arcane-archives-payline-reels-v6";
@@ -57,6 +60,10 @@ public sealed class ArcaneArchivesEngine
     private static readonly ArcaneSpinModel[] PotionModels =
     [
         CurrentModel,
+        CreateModel(PreviousRarePotionEngineVersion,
+            Profile with { BaseReelSetId = PreviousRarePotionReelSetId },
+            PreviousRarePotionTomeReelSetId, SlotPaylineMatchMode.ExactStraightThreeAndFullPayline, PaytableId,
+            supportsRarePotions: true),
         CreateModel(PreviousBalancedPotionEngineVersion,
             Profile with { BaseReelSetId = PreviousBalancedPotionReelSetId, PayoutMultiplier = PreviousBalancedPotionPayoutMultiplier },
             PreviousBalancedPotionTomeReelSetId, SlotPaylineMatchMode.ExactStraightThreeAndFullPayline, PaytableId),
@@ -205,6 +212,18 @@ public sealed class ArcaneArchivesEngine
             id.Length == prefix.Length + "-shift-".Length + 1 && id[^1] is >= '1' and <= '4');
 
     public static GameDefinition CreateGame() => CurrentModel.Definitions.CreateGame();
+    public static GameDefinition CreateGame(string engineVersion) =>
+        (FindPotionModel(engineVersion) ?? throw new ArgumentException("Unknown Arcane potion engine version.", nameof(engineVersion)))
+        .Definitions.CreateGame();
+    public static SlotProfile CreateProfile(string engineVersion)
+    {
+        var profile = (FindPotionModel(engineVersion) ??
+            throw new ArgumentException("Unknown Arcane potion engine version.", nameof(engineVersion))).Profile;
+        return profile with
+        {
+            PaylinePatternIds = profile.PaylinePatternIds is { } ids ? Array.AsReadOnly(ids.ToArray()) : null
+        };
+    }
     public static SymbolSetDefinition CreateSymbolSet() => CurrentModel.Definitions.CreateSymbolSet();
     public static ReelSetDefinition CreateReelSet() => CurrentModel.Definitions.CreateReelSet();
     public static ReelSetDefinition CreateTomeReelSet() => CurrentModel.TomeDefinitions.CreateReelSet();

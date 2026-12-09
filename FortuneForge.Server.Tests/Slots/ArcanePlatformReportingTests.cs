@@ -19,6 +19,7 @@ public sealed class ArcanePlatformReportingTests(MidnightVaultPaidEmulatorFixtur
     [InlineData(ArcaneArchivesEngine.PreviousPotionEngineVersion)]
     [InlineData(ArcaneArchivesEngine.PreviousExactPaylineEngineVersion)]
     [InlineData(ArcaneArchivesEngine.PreviousBalancedPotionEngineVersion)]
+    [InlineData(ArcaneArchivesEngine.PreviousRarePotionEngineVersion)]
     [InlineData(ArcaneArchivesEngine.EngineVersion)]
     public void FrozenArcaneMathAndPlatformAuditReplayTheirOwnVersion(string version)
     {
@@ -110,8 +111,7 @@ public sealed class ArcanePlatformReportingTests(MidnightVaultPaidEmulatorFixtur
         const int pityBefore = 4;
         var accountId = "arcane-reporting-" + Guid.NewGuid().ToString("N");
         var operation = new ArcaneRoundRequest("test-arcane-reporting-operation", requestedWager, useFreeSpin);
-        var tome = ArcaneTome.SelectPage(ArcaneTome.CompleteSpin(ArcaneTome.Empty, [[ArcaneTome.GrimoireSymbolId]],
-            false).State, "herbalism", true);
+        var tome = ArcaneTome.SelectPage(ArcaneTome.Empty with { GrimoireReady = true }, "herbalism", true);
         var ingredients = Enumerable.Repeat("PHOENIX_FEATHER", ArcanePotions.Majority).ToArray();
         var brewed = ArcanePotions.CompleteSpin(ArcanePotions.Empty, ingredients, false, requestedWager);
         var potions = ArcanePotions.Use(brewed, Assert.Single(brewed.Bottles).Id);
@@ -136,7 +136,7 @@ public sealed class ArcanePlatformReportingTests(MidnightVaultPaidEmulatorFixtur
                 null, "empty", "direct")
         };
         var features = new ArcaneFeatureSettlement(
-            ArcaneTome.CompleteSpin(tome, outcome.Reels, useFreeSpin),
+            ArcaneTome.CompleteSpin(tome, outcome.Reels, useFreeSpin, engineVersion: outcome.Audit.EngineVersion),
             ArcanePotions.CompleteSpin(potions, ArcaneTome.OrderedIngredientUnits(tome, outcome.Reels, useFreeSpin),
                 useFreeSpin, admittedWager, allowRareRecipes: ArcaneArchivesEngine.SupportsRarePotions(version)));
         return (round, features);

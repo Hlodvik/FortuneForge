@@ -16,7 +16,13 @@ public sealed record CipherProtocolBonusState(int RemainingSpins, int TotalAward
 public sealed record CipherProtocolState(int Version, string MathModelId, CipherProtocolBonusState? Bonus)
 {
     public static CipherProtocolState Initial { get; } = new(0, CipherProtocolDefinition.MathModelId, null);
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CipherProtocolBookPlan? RoundPlan { get; init; }
 }
+
+public sealed record CipherProtocolBookPlan(string BookId, int EntryIndex, int NextSpinIndex);
+public sealed record CipherProtocolBookReceipt(string BookId, int EntryIndex, int SpinIndex,
+    CipherProtocolDraw? Selection);
 
 public sealed record CipherProtocolWin(string Symbol, int Reels, long Ways, decimal Rate,
     long AmountCents, ImmutableArray<GridPosition> Positions);
@@ -41,7 +47,11 @@ public sealed record CipherProtocolEvent(int Sequence, string Type,
 
 public sealed record CipherProtocolDraw(int MaximumExclusive, int Value);
 public sealed record CipherProtocolDrawReceipt(string MathModelId, int PriorStateVersion,
-    ImmutableArray<CipherProtocolDraw> Draws);
+    ImmutableArray<CipherProtocolDraw> Draws)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CipherProtocolBookReceipt? Book { get; init; }
+}
 
 public sealed record CipherProtocolSpinOutcome(Guid SpinId, string GameId, string MathModelId,
     long WagerCents, bool IsBonusSpin, ImmutableArray<ImmutableArray<string>> Board,

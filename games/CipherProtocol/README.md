@@ -3,9 +3,9 @@
 An original graphic novel spy slot, built locally from the user's approved
 mockups and an event-by-event study of the Agent Rage reference, including
 REA capture and analysis of its public v20 browser client. Nightwire is the public
-title; the existing package paths and identifiers remain stable. Runtime ID: `cipher-protocol-v1`. Math snapshot:
-`cipher-protocol-math-v2`. Existing v1 operations and bonuses retain v1 rules
-and historical replay.
+title; the existing package paths and identifiers remain stable. Runtime ID:
+`cipher-protocol-v1`. Current math is `cipher-protocol-math-v3`. Existing v1/v2
+operations and bonuses retain their saved rules and historical replay.
 
 The client owns the screen, symbols, input, response validation, recovery and
 ordered presentation. The domain package owns authoritative outcomes and a
@@ -13,14 +13,28 @@ recorded random-draw replay. The server package owns admission, persisted state,
 idempotency and settlement through the platform wallet. Hosting remains in the
 existing application; this work creates no hosting project or deployment.
 
-The reference supplies visible mechanics, not its private reel strips or odds.
-This first implementation uses an explicit, provisional original math model.
-It has no claimed reference RTP or certification. A production-engine audit
-of 250,000 complete paid cycles at each of R1, R5 and R50 measured returns
-of 128.87%–133.42%, failing the repository's below-95% release limit.
-Production new-round admission remains disabled. Local testing
-uses the same production engine and paid round service with isolated storage,
-accounts and test funds.
+The user's current target is the reference's 96.7% RTP and payout volatility.
+The public Agent Rage math-v18 base-mode payout table supplies an exact mean
+of `967/1000`, variance `9415918833/25000000` bets squared, standard deviation
+`19.4071315067` bets and 20% positive-payout rate per complete paid round.
+Math v3 matches those statistics, the 10.7221533333% profit rate, the specified
+payout-band probabilities and the 15,000-times cap probability of 9/30,000,000.
+
+V3 selects one of 94,140 original complete native-v2 cycles using server-side
+cryptographic weighted selection. Its immutable book contains native seeds
+and integer weights. The production engine regenerates every board, gadget,
+winning way and earned bonus spin; payout metadata never replaces evaluation.
+The selected plan persists across the bonus, retries and reconnects, with one
+cash wager and once-only incremental settlement. Its canonical entry hash
+freezes both seed order and weights. There are 32,768 zero-return variants;
+no single entry has more than 0.005704% probability.
+
+The original v2 distribution measured 128.87%–133.42% in the historical audit
+and remains available only for historical replay and already-admitted rounds.
+The Dec8 target deliberately supersedes the old below-95% target for Nightwire.
+Production new-round admission remains disabled pending a separately requested
+release. Local tests use the same production implementation and paid service
+with isolated storage, accounts and test funds.
 
 See [REFERENCE.md](REFERENCE.md) for observed behavior, sources and design
 decisions where the reference leaves details unknown. Artwork is original and
@@ -28,17 +42,20 @@ kept as separate static background, symbol and gadget layers; game events are
 animated in the client rather than generated as whole-screen video.
 The retained REA evidence, exact client digests and analysis limits are recorded
 in [REA.md](REA.md).
-The [math reference audit](MATH-REFERENCE.md) separates the matching public
-paytable from the provisional probability model and records remaining rules
-gaps. The reference's advertised 96.7% RTP is not a measured Nightwire return.
+The [math reference audit](MATH-REFERENCE.md) records the source table, exact
+distribution proof, qualification evidence and remaining feature-rule limits.
+The [math tool](../../tools/FortuneForge.CipherProtocolMath/README.md) regenerates
+native candidates, calibrates exact integer weights and qualifies the actual
+production engine. Matching these statistics does not establish identical
+individual payout probabilities or private gadget and bonus frequencies.
 
 Math v2 corrects Laser gravity: all selected types are removed together,
 survivors fall in stable order, and paying replacements enter at the top
-before Decoy and win evaluation. New cash-round admission adopts v2
-atomically; an existing pending operation or active bonus finishes using its
-saved version. The original v1 Laser result is retained as a byte-checked
-automated fixture. Symbol weights and other provisional probabilities are
-unchanged.
+before Decoy and win evaluation. V3 retains that native evaluator and its
+original round sequences while replacing their selection probabilities.
+New cash-round admission adopts v3 atomically; an existing pending operation
+or active bonus finishes using its saved version. Original v1/v2 results are
+retained as byte-checked automated fixtures.
 
 ## Cabinet presentation
 

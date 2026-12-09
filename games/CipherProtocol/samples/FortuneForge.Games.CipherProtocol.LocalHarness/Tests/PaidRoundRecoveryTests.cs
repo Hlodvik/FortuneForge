@@ -121,7 +121,7 @@ public sealed class PaidRoundRecoveryTests
         var memory = new InMemoryCipherProtocolRoundStore();
         var gadgets = Enumerable.Range(0, 5).Select(reel => new CipherProtocolGadgetState(
             reel == 0 ? "DECOY" : null, reel == 0 ? 2 : 0, reel == 1)).ToImmutableArray();
-        var before = new CipherProtocolState(5, CipherProtocolDefinition.MathModelId,
+        var before = new CipherProtocolState(5, "cipher-protocol-math-v2",
             new(8, 8, 100, 0, gadgets, []));
         await memory.ExecuteAsync(Account, null, _ => new CipherProtocolStoreMutation<bool>(true,
             new(before, null)), Token);
@@ -176,7 +176,7 @@ public sealed class PaidRoundRecoveryTests
         var bonus = new CipherProtocolBonusState(8, 8, 200, 0,
             CipherProtocolDefinition.Gadgets.Select(_ => new CipherProtocolGadgetState(null, 0, false)).ToImmutableArray(), []);
         await bonusStore.ExecuteAsync(Account, null, _ => new CipherProtocolStoreMutation<bool>(true,
-            new(new(5, CipherProtocolDefinition.MathModelId, bonus), null)), Token);
+            new(new(5, "cipher-protocol-math-v2", bonus), null)), Token);
         var bonusRandom = new CountingRandom();
         var bonusWallet = new LocalTestWallet();
         var bonusService = Service(bonusStore, bonusRandom, bonusWallet, bonusWallet, enabled: false);

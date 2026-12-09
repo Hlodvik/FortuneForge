@@ -14,6 +14,7 @@ public static class NeonOutcomeReplay
         void Flag(string code, string message) => findings.Add(new(code, message));
         var audit = result.EngineAudit;
         var game = audit.EffectiveGame;
+        NeonOutcomeBookRandom? bookRandom = null;
         if (!NeonArcadeSlotDefinitions.SupportsPackageReplay(audit.EngineVersion) ||
             result.GameId != NeonArcadeSlotDefinitions.GameId ||
             audit.BaseGame.Id != result.GameId || game.Id != result.GameId ||
@@ -49,6 +50,35 @@ public static class NeonOutcomeReplay
         if (!Same(audit.RawGeneratedReels, audit.ReelsAfterFreeGameFrequency))
             Flag("slot-frequency-stage-mismatch", "Neon's inactive scatter-frequency stage changed the window.");
 
+        if (NeonArcadeSlotDefinitions.UsesOutcomeBook(audit.EngineVersion))
+        {
+            try
+            {
+                var book = audit.OutcomeBook ?? throw new InvalidOperationException("Missing native ticket.");
+                var car = NeonCarRoundState.IsCarPlay(result.IsFreeSpin, audit.FreeSpinFeatureMode);
+                var disco = result.NeonDiscoCascade is not null;
+                var remaining = 12;
+                if (disco)
+                {
+                    var parts = book.Key.Split('-');
+                    if (parts.Length != 3 || !int.TryParse(parts[1], out remaining) ||
+                        !int.TryParse(parts[2], out var multiplier) ||
+                        multiplier != audit.NeonDiscoCascade?.StartingMultiplier)
+                        throw new InvalidOperationException("Invalid captured Disco book state.");
+                }
+                if (book.Key != NeonOutcomeBook.Key(car, disco, remaining,
+                        audit.NeonDiscoCascade?.StartingMultiplier ?? NeonDiscoCascade.InitialMultiplier))
+                    throw new InvalidOperationException("The native ticket belongs to a different paid mode.");
+                bookRandom = NeonOutcomeBook.Verify(book, result.ReelStops, audit);
+            }
+            catch (Exception error) when (error is InvalidOperationException or ArgumentException or OverflowException)
+            {
+                Flag("slot-native-book-mismatch", "The Neon outcome does not match its immutable native ticket.");
+            }
+        }
+        else if (audit.OutcomeBook is not null)
+            Flag("slot-native-book-mismatch", "Historical Neon rules cannot contain a new native ticket.");
+
         var usesNitroWild = NeonArcadeSlotDefinitions.SupportsNitroWild(audit.EngineVersion) &&
             NeonCarRoundState.IsCarPlay(result.IsFreeSpin, audit.FreeSpinFeatureMode);
         if (usesNitroWild)
@@ -56,18 +86,19 @@ public static class NeonOutcomeReplay
             if (game.Layout.VisibleRows != audit.BaseGame.Layout.VisibleRows + 3 ||
                 game.Symbols.WildSymbolId != audit.BaseGame.Symbols.WildSymbolId ||
                 game.Symbols.SymbolSetId != NeonArcadeSlotDefinitions.CarSymbolSetId ||
-                game.Math.ReelSetId != NeonArcadeSlotDefinitions.CarReelSetId ||
+                game.Math.ReelSetId != NeonArcadeSlotDefinitions.CarReelSetIdForEngine(audit.EngineVersion) ||
                 game.Math.PaytableId != NeonArcadeSlotDefinitions.CarPaytableId ||
                 game.Math.PayoutMultiplier != NeonArcadeSlotDefinitions.CarPayoutMultiplierForEngine(
                     audit.EngineVersion, audit.BaseGame.Math.PayoutMultiplier) ||
                 result.SymbolSetId != NeonArcadeSlotDefinitions.CarSymbolSetId ||
-                result.ReelSetId != NeonArcadeSlotDefinitions.CarReelSetId ||
+                result.ReelSetId != NeonArcadeSlotDefinitions.CarReelSetIdForEngine(audit.EngineVersion) ||
                 result.PaytableId != NeonArcadeSlotDefinitions.CarPaytableId ||
                 audit.GenerationAttempts != 1)
                 Flag("slot-neon-nitro-mode-mismatch", "The Nitro outcome differs from its captured Car Plays rules.");
             if (NeonArcadeSlotDefinitions.UsesExpandedCarPaylines(audit.EngineVersion))
             {
-                var expectedGame = NeonNightsEngine.CreateEffectiveGame(audit.BaseGame, audit.FreeSpinFeatureMode, result.IsFreeSpin);
+                var expectedGame = NeonNightsEngine.CreateEffectiveGame(audit.BaseGame, audit.FreeSpinFeatureMode,
+                    result.IsFreeSpin, audit.EngineVersion);
                 if (game.Layout.PaylineCount != expectedGame.Layout.PaylineCount ||
                     !Same(game.Paylines, expectedGame.Paylines) ||
                     !game.Math.PaylinePayoutSteps.SequenceEqual(expectedGame.Math.PaylinePayoutSteps))
@@ -75,7 +106,7 @@ public static class NeonOutcomeReplay
             }
         }
         else if (result.NeonNitroWild is not null ||
-            result.ReelSetId == NeonArcadeSlotDefinitions.CarReelSetId ||
+            result.ReelSetId is NeonArcadeSlotDefinitions.CarReelSetId or NeonArcadeSlotDefinitions.PreviousCarReelSetId ||
             symbols.Contains(NeonNitroWild.SymbolId) ||
             audit.RawGeneratedReels.Any(reel => reel.Contains(NeonNitroWild.SymbolId)))
             Flag("slot-neon-nitro-mode-mismatch", "Nitro is only available in its versioned Car Plays mode.");
@@ -83,7 +114,7 @@ public static class NeonOutcomeReplay
         {
             if (NeonDiscoDefinitions.IsClusterSymbolSet(game.Symbols.SymbolSetId))
             {
-                CheckClusterDisco(result, settledPayout, findings);
+                CheckClusterDisco(result, settledPayout, findings, bookRandom);
                 return findings;
             }
             var lineReels = result.Reels;
@@ -154,7 +185,7 @@ public static class NeonOutcomeReplay
     }
 
     private static void CheckClusterDisco(NeonSpinOutcome result, SpinPayout settled,
-        List<NeonReplayFinding> findings)
+        List<NeonReplayFinding> findings, NeonOutcomeBookRandom? bookRandom)
     {
         void Flag(string code, string message) => findings.Add(new(code, message));
         var audit = result.EngineAudit;
@@ -204,11 +235,17 @@ public static class NeonOutcomeReplay
         {
             if (cursor >= draws.Count || draws[cursor] < 0 || draws[cursor] >= maximum)
                 throw new ArgumentException("Invalid captured Disco refill draw.");
-            return draws[cursor++];
+            var value = draws[cursor++];
+            if (bookRandom is not null && bookRandom.Next(maximum) != value)
+                throw new ArgumentException("The refill does not match its native ticket.");
+            return value;
         }
         var cascade = NeonDiscoCascade.Resolve(result.Reels, game, audit.ReelSet, audit.SymbolSet,
             audit.Paytable, result.WagerPoints, new(), new(), Draw, out _,
-            startingMultiplier ?? NeonDiscoCascade.InitialMultiplier);
+            startingMultiplier ?? NeonDiscoCascade.InitialMultiplier,
+            NeonArcadeSlotDefinitions.UsesOutcomeBook(audit.EngineVersion));
+        if (NeonArcadeSlotDefinitions.UsesOutcomeBook(audit.EngineVersion))
+            cascade = NeonNativeAwards.Quantize(cascade, result.WagerPoints);
         if (cursor != draws.Count || !Same(cascade, result.NeonDiscoCascade))
             Flag("slot-neon-disco-steps-mismatch", "Disco clusters, multipliers, or refill draws do not replay.");
         var expected = new SpinPayout(cascade.TotalPoints, []);

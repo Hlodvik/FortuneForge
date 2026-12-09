@@ -1,9 +1,11 @@
 import { discoAwardPercent, discoClusterSizes, discoClusterValues, neonDiscoSymbols } from '../disco.js'
+import { getNeonMathRules, type NeonMathVersion } from '../mathRules.js'
 
 const money = (value: number) => `R${value.toFixed(2)}`
 
-export function NeonDiscoHelp({ wager }: { wager: number }) {
+export function NeonDiscoHelp({ wager, mathVersion }: { wager: number; mathVersion?: NeonMathVersion | null }) {
   const wagerCents = Math.round(wager * 100)
+  const quantum = getNeonMathRules(mathVersion).returnQuantum
   return <>
     <p className="win-help__intro">Match four or more identical symbols touching horizontally or vertically. Groups can take any shape; diagonal touching does not connect them.</p>
     <div className="win-help__rules">
@@ -20,7 +22,8 @@ export function NeonDiscoHelp({ wager }: { wager: number }) {
         <div><h3>Build the multiplier</h3><p>Disco starts at ×1. Each winning board raises the multiplier one tier through ×2, ×3 and ×5. You carry that tier into the next spin. A spin with no wins drops it one tier, down to ×1.</p></div>
       </article>
     </div>
-    <p className="win-help__note">Awards below use the current {money(wager)} wager at ×1. The active cascade multiplier applies to every winning group.</p>
+    <p className="win-help__note">{quantum === null ? 'Awards below' : 'Unrounded group values below'} use the current {money(wager)} wager at ×1. The active cascade multiplier applies to every winning group.
+      {quantum !== null && ` The combined award for each cascade step is rounded to the nearest ${quantum}× the wager.`}</p>
     <div className="neon-disco-help__payouts" tabIndex={0} role="region" aria-label="Disco cluster payouts">
       <table>
         <caption>Disco cluster payouts</caption>

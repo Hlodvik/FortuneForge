@@ -63,7 +63,8 @@ public static class ArcaneSpinEvidence
             var tome = data.GetProperty("arcaneTome");
             var recordedBeforeTome = tome.GetProperty("before").Deserialize<ArcaneTomeState>(RoundAuditCapture.Json);
             var progress = tome.GetProperty("progress").Deserialize<ArcaneTomeProgress>(RoundAuditCapture.Json);
-            var expectedTome = ArcaneTome.CompleteSpin(beforeTome, output.Reels, output.IsFreeSpin);
+            var expectedTome = ArcaneTome.CompleteSpin(beforeTome, output.Reels, output.IsFreeSpin,
+                engineVersion: output.Audit.EngineVersion);
             if (!Same(beforeTome, recordedBeforeTome) || !Same(expectedTome, progress))
                 Flag("slot-arcane-tome-mismatch", "The saved Tome progression differs from the admitted page and native result.");
 

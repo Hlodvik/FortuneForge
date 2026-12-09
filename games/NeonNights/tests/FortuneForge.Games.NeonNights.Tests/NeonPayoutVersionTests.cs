@@ -16,10 +16,10 @@ public sealed class NeonPayoutVersionTests
     {
         var definitions = new Version19Definitions();
         var reelSetId = disco ? NeonDiscoDefinitions.ReelSetId
-            : awardedPlay ? NeonArcadeSlotDefinitions.CarReelSetId : NeonArcadeSlotDefinitions.ReelSetId;
+            : awardedPlay ? NeonArcadeSlotDefinitions.PreviousCarReelSetId : NeonArcadeSlotDefinitions.PreviousReelSetId;
         var strips = definitions.GetReelSet(reelSetId)!;
         var stops = strips.Reels.Select(reel => reel.IndexOf(disco ? "2" : "3")).ToArray();
-        var outcome = new NeonNightsEngine(definitions, new StopsThenSeed(stops))
+        var outcome = new NeonNightsEngine(definitions, new StopsThenSeed(stops), NeonArcadeSlotDefinitions.PreviousCombinedRtpEngineVersion)
             .Spin(300, "captured-version19", false, 0, featureMode, 0, awardedPlay, disco);
         var historical = outcome with
         {
@@ -76,7 +76,7 @@ public sealed class NeonPayoutVersionTests
 
     private sealed class Version19Definitions : ISlotDefinitionSource
     {
-        private readonly NeonDefinitionSource definitions = new();
+        private readonly NeonDefinitionSource definitions = new(NeonArcadeSlotDefinitions.PreviousCombinedRtpEngineVersion);
 
         public GameDefinition? GetGame(string id)
         {

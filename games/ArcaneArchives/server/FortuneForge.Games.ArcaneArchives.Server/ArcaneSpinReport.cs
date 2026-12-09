@@ -60,9 +60,7 @@ public static class ArcaneSpinReport
         var spinId = output.SpinId.ToString("N");
         var result = ArcaneSpinResponse.CaptureOutcome(round);
         var potion = ArcanePotions.ForSpin(round.Features.Potions, output.IsFreeSpin);
-        // This profile projection mirrors the legacy slot reporter's capture contract. The
-        // game, strips and paytable alongside it are the engine version's frozen rules.
-        var profile = ArcaneArchivesEngine.Profile;
+        var profile = ArcaneArchivesEngine.CreateProfile(audit.EngineVersion);
         var featureProfile = new
         {
             profile.GameId, profile.ScatterRequiredSymbols, profile.ScatterAwardedSpins,

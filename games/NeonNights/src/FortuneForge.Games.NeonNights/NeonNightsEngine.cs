@@ -5,13 +5,15 @@ namespace FortuneForge.Games.NeonNights;
 
 // Neon owns its grid, feature transformations, bonus awards, and payout assembly.
 // The only shared dependencies are data contracts and an injected random source.
-public sealed class NeonNightsEngine(ISlotDefinitionSource definitions, IGameRandomSource random)
+public sealed class NeonNightsEngine(ISlotDefinitionSource definitions, IGameRandomSource random,
+    string engineVersion = NeonArcadeSlotDefinitions.EngineVersion)
 {
-    private readonly NeonReelGenerator reelGenerator = new(random);
     private readonly NeonCombinationEvaluator combinationEvaluator = new();
     private readonly NeonPayoutCalculator payoutCalculator = new();
 
     public NeonNightsEngine(IGameRandomSource random) : this(new NeonDefinitionSource(), random) { }
+    public NeonNightsEngine(IGameRandomSource random, string mathVersion) :
+        this(new NeonDefinitionSource(mathVersion), random, mathVersion) { }
 
     private const int MaximumPityGenerationAttempts = 10_000;
     private static readonly string[] ReplacementSymbols = ["2", "3", "4", "5", "6"];
@@ -25,6 +27,21 @@ public sealed class NeonNightsEngine(ISlotDefinitionSource definitions, IGameRan
     }
 
     public NeonSpinOutcome Spin(
+        long wagerPoints, string playerId, bool specialBoostApplied, long currentEnergyBalance,
+        string? featureMode, int? persistedPityMisses, bool isFreeSpin, bool isNeonDiscoPlay = false,
+        int neonDiscoMultiplier = NeonDiscoCascade.InitialMultiplier, int neonDiscoSpinsRemaining = 12) =>
+        SpinCore(wagerPoints, playerId, specialBoostApplied, currentEnergyBalance, featureMode,
+            persistedPityMisses, isFreeSpin, isNeonDiscoPlay, neonDiscoMultiplier, neonDiscoSpinsRemaining);
+
+    // Offline authoring evaluates the very same native paid kernel before its
+    // selection weights exist. This entry is visible only to the math tool.
+    internal NeonSpinOutcome GenerateNativeForMath(long wager, string playerId, string? featureMode,
+        bool isCar, bool isDisco, int startingMultiplier, int remainingDisco, uint seed,
+        IReadOnlyList<int>? reelStops = null) =>
+        SpinCore(wager, playerId, false, 0, featureMode, 0, isCar, isDisco, startingMultiplier,
+            remainingDisco, new NeonOutcomeBookRandom(seed, reelStops), useBook: false);
+
+    private NeonSpinOutcome SpinCore(
         long wagerPoints,
         string playerId,
         bool specialBoostApplied,
@@ -33,7 +50,10 @@ public sealed class NeonNightsEngine(ISlotDefinitionSource definitions, IGameRan
         int? persistedPityMisses,
         bool isFreeSpin,
         bool isNeonDiscoPlay = false,
-        int neonDiscoMultiplier = NeonDiscoCascade.InitialMultiplier)
+        int neonDiscoMultiplier = NeonDiscoCascade.InitialMultiplier,
+        int neonDiscoSpinsRemaining = 12,
+        IGameRandomSource? nativeRandomOverride = null,
+        bool useBook = true)
     {
         if (isNeonDiscoPlay && (isFreeSpin || featureMode is not null || specialBoostApplied))
             throw new ArgumentException("A Disco cascade requires its own paid play state.", nameof(isNeonDiscoPlay));
@@ -51,7 +71,7 @@ public sealed class NeonNightsEngine(ISlotDefinitionSource definitions, IGameRan
         if (string.IsNullOrWhiteSpace(playerId))
             throw new ArgumentException("An authenticated player id is required.", nameof(playerId));
 
-        var effectiveGame = CreateEffectiveGame(game, featureMode, isFreeSpin);
+        var effectiveGame = CreateEffectiveGame(game, featureMode, isFreeSpin, engineVersion);
         var symbolSet = definitions.GetSymbolSet(effectiveGame.Symbols.SymbolSetId)
             ?? throw new KeyNotFoundException($"Symbol set '{effectiveGame.Symbols.SymbolSetId}' was not found.");
         var reelSet = definitions.GetReelSet(effectiveGame.Math.ReelSetId)
@@ -73,9 +93,18 @@ public sealed class NeonNightsEngine(ISlotDefinitionSource definitions, IGameRan
                     throw new ArgumentOutOfRangeException(nameof(persistedPityMisses));
                 pity.ConsecutiveFiveMisses = persisted;
             }
-            return SpinLocked(game, effectiveGame, effectiveReelSet, symbolSet, paytable, wagerPoints,
+            var selection = useBook && NeonArcadeSlotDefinitions.UsesOutcomeBook(engineVersion)
+                ? NeonOutcomeBook.Select(random, NeonOutcomeBook.Key(
+                    NeonCarRoundState.IsCarPlay(isFreeSpin, featureMode), isNeonDiscoPlay,
+                    neonDiscoSpinsRemaining, neonDiscoMultiplier)) : null;
+            var nativeRandom = nativeRandomOverride ?? selection?.CreateRandom() ?? random;
+            var result = SpinLocked(game, effectiveGame, effectiveReelSet, symbolSet, paytable, wagerPoints,
                 pity, specialBoostApplied, currentEnergyBalance, featureMode, isFreeSpin, isNeonDiscoPlay,
-                neonDiscoMultiplier);
+                neonDiscoMultiplier, nativeRandom);
+            return selection is null ? result : result with
+            {
+                EngineAudit = result.EngineAudit with { OutcomeBook = selection.Evidence }
+            };
         }
     }
 
@@ -92,10 +121,11 @@ public sealed class NeonNightsEngine(ISlotDefinitionSource definitions, IGameRan
         string? featureMode,
         bool isFreeSpin,
         bool isNeonDiscoPlay,
-        int neonDiscoMultiplier)
+        int neonDiscoMultiplier,
+        IGameRandomSource nativeRandom)
     {
         if (isNeonDiscoPlay)
-            return SpinDiscoLocked(game, wagerPoints, pity, currentEnergyBalance, neonDiscoMultiplier);
+            return SpinDiscoLocked(game, wagerPoints, pity, currentEnergyBalance, neonDiscoMultiplier, nativeRandom);
 
         var usesNitroWild = NeonCarRoundState.IsCarPlay(isFreeSpin, featureMode);
         var pityMissesBefore = pity.ConsecutiveFiveMisses;
@@ -114,14 +144,14 @@ public sealed class NeonNightsEngine(ISlotDefinitionSource definitions, IGameRan
         for (var attempt = 0; attempt < maximumAttempts; attempt++)
         {
             generationAttempts++;
-            rawOutcome = reelGenerator.Generate(effectiveGame, reelSet, symbolSet);
-            frequencyOutcome = NeonFreeGameFrequency.Apply(rawOutcome, effectiveGame, random);
-            featureOutcome = ApplyFeatureSymbols(frequencyOutcome, featureMode);
+            rawOutcome = new NeonReelGenerator(nativeRandom).Generate(effectiveGame, reelSet, symbolSet);
+            frequencyOutcome = NeonFreeGameFrequency.Apply(rawOutcome, effectiveGame, nativeRandom);
+            featureOutcome = ApplyFeatureSymbols(frequencyOutcome, featureMode, nativeRandom);
             (finalReels, nitroWild) = usesNitroWild
                 ? NeonNitroWild.Resolve(featureOutcome.VisibleReels, effectiveGame.Symbols.WildSymbolId,
-                    NeonArcadeSlotDefinitions.EngineVersion)
+                    engineVersion)
                 : (featureOutcome.VisibleReels, null);
-            evaluations = combinationEvaluator.Evaluate(finalReels, effectiveGame, symbolSet);
+            evaluations = combinationEvaluator.Evaluate(finalReels, effectiveGame, symbolSet, engineVersion);
             if (!pityTriggered || HasPayingFullMatch(evaluations, effectiveGame, paytable))
                 break;
         }
@@ -136,7 +166,7 @@ public sealed class NeonNightsEngine(ISlotDefinitionSource definitions, IGameRan
         var linePayout = payoutCalculator.Calculate(evaluations, effectiveGame, paytable, wagerPoints);
         // Landed side awards remain payable even when Nitro covers one of their symbols.
         var (payout, bonus, sevenPoints) = CalculatePayout(linePayout, featureOutcome.VisibleReels, wagerPoints,
-            isFreeSpin, NeonArcadeSlotDefinitions.EngineVersion);
+            isFreeSpin, engineVersion);
         if (nitroWild?.RequiresChoice == true) payout = new(0, []);
         var specialPointsAwarded = NeonSpecialPoints.CalculateAward(evaluations, effectiveGame);
         var energyAwarded = game.Energy is null ? 0 :
@@ -155,7 +185,7 @@ public sealed class NeonNightsEngine(ISlotDefinitionSource definitions, IGameRan
             NeonArcade = bonus.Evidence,
             NeonNitroWild = nitroWild,
             EngineAudit = new NeonEngineAudit(
-                NeonArcadeSlotDefinitions.EngineVersion, DateTime.UtcNow, game, effectiveGame,
+                engineVersion, DateTime.UtcNow, game, effectiveGame,
                 reelSet, symbolSet, paytable, pityMissesBefore,
                 currentEnergyBalance, featureMode, generationAttempts,
                 rawOutcome.VisibleReels, frequencyOutcome.VisibleReels, bonus.Evidence, null)
@@ -170,6 +200,11 @@ public sealed class NeonNightsEngine(ISlotDefinitionSource definitions, IGameRan
             NeonOutcomeReplay.Check(pending, pending.Payout).Count != 0)
             throw new InvalidOperationException("The Nitro reel choice does not match a pending spin.");
 
+        return ResolveNitroChoiceForMath(pending, selectedReel);
+    }
+
+    internal static NeonSpinOutcome ResolveNitroChoiceForMath(NeonSpinOutcome pending, int selectedReel)
+    {
         var audit = pending.EngineAudit;
         var game = audit.EffectiveGame;
         var landedReels = audit.ReelsAfterFreeGameFrequency;
@@ -194,7 +229,7 @@ public sealed class NeonNightsEngine(ISlotDefinitionSource definitions, IGameRan
     }
 
     private NeonSpinOutcome SpinDiscoLocked(GameDefinition baseGame, long wagerPoints,
-        PityState pity, long currentEnergyBalance, int startingMultiplier)
+        PityState pity, long currentEnergyBalance, int startingMultiplier, IGameRandomSource nativeRandom)
     {
         var game = NeonDiscoDefinitions.CreateGame(baseGame);
         var symbols = definitions.GetSymbolSet(NeonDiscoDefinitions.SymbolSetId)
@@ -203,16 +238,18 @@ public sealed class NeonNightsEngine(ISlotDefinitionSource definitions, IGameRan
             ?? NeonDiscoDefinitions.CreateReelSet();
         var paytable = definitions.GetPaytable(NeonDiscoDefinitions.PaytableId)
             ?? NeonDiscoDefinitions.CreatePaytable();
-        var initial = reelGenerator.Generate(game, reels, symbols);
+        var initial = new NeonReelGenerator(nativeRandom).Generate(game, reels, symbols);
         var draws = new List<int>();
         int Draw(int maximum)
         {
-            var value = random.Next(maximum);
+            var value = nativeRandom.Next(maximum);
             draws.Add(value);
             return value;
         }
         var cascade = NeonDiscoCascade.Resolve(initial.VisibleReels, game, reels,
-            symbols, paytable, wagerPoints, combinationEvaluator, payoutCalculator, Draw, out _, startingMultiplier);
+            symbols, paytable, wagerPoints, combinationEvaluator, payoutCalculator, Draw, out _, startingMultiplier,
+            NeonArcadeSlotDefinitions.UsesOutcomeBook(engineVersion));
+        if (NeonArcadeSlotDefinitions.UsesOutcomeBook(engineVersion)) cascade = NeonNativeAwards.Quantize(cascade, wagerPoints);
         var payout = new SpinPayout(cascade.TotalPoints, []);
         var bonus = NeonArcadeBonus.Apply(new(0, []), initial.VisibleReels);
         return new(Guid.NewGuid(), baseGame.Id, reels.Id, symbols.Id, paytable.Id,
@@ -221,14 +258,15 @@ public sealed class NeonNightsEngine(ISlotDefinitionSource definitions, IGameRan
         {
             NeonArcade = bonus.Evidence,
             NeonDiscoCascade = cascade,
-            EngineAudit = new(NeonArcadeSlotDefinitions.EngineVersion, DateTime.UtcNow,
+            EngineAudit = new(engineVersion, DateTime.UtcNow,
                 baseGame, game, reels, symbols, paytable, pity.ConsecutiveFiveMisses,
                 currentEnergyBalance, null, 1, initial.VisibleReels, initial.VisibleReels,
                 bonus.Evidence, new NeonDiscoCascadeAudit(draws) { StartingMultiplier = startingMultiplier })
         };
     }
 
-    internal static GameDefinition CreateEffectiveGame(GameDefinition game, string? featureMode, bool usesAwardedPlay)
+    internal static GameDefinition CreateEffectiveGame(GameDefinition game, string? featureMode, bool usesAwardedPlay,
+        string engineVersion = NeonArcadeSlotDefinitions.EngineVersion)
     {
         if (!NeonPlayPolicy.HasFeatureMode(featureMode, "rows")) return game;
 
@@ -276,9 +314,10 @@ public sealed class NeonNightsEngine(ISlotDefinitionSource definitions, IGameRan
             Matching = game.Matching,
             Math = new GameMathDefinition
             {
-                ReelSetId = usesNitroWild ? NeonArcadeSlotDefinitions.CarReelSetId : game.Math.ReelSetId,
+                ReelSetId = usesNitroWild ? NeonArcadeSlotDefinitions.CarReelSetIdForEngine(engineVersion) : game.Math.ReelSetId,
                 PaytableId = usesNitroWild ? NeonArcadeSlotDefinitions.CarPaytableId : game.Math.PaytableId,
-                PayoutMultiplier = usesNitroWild ? NeonArcadeSlotDefinitions.CarPayoutMultiplier : game.Math.PayoutMultiplier,
+                PayoutMultiplier = usesNitroWild ? NeonArcadeSlotDefinitions.CarPayoutMultiplierForEngine(
+                    engineVersion, game.Math.PayoutMultiplier) : game.Math.PayoutMultiplier,
                 PaylinePayoutSteps = [.. game.Math.PaylinePayoutSteps, .. extraPayoutSteps],
                 FiveMatchPityMissLimit = game.Math.FiveMatchPityMissLimit,
                 Targets = game.Math.Targets
@@ -291,18 +330,18 @@ public sealed class NeonNightsEngine(ISlotDefinitionSource definitions, IGameRan
         };
     }
 
-    private ReelOutcome ApplyFeatureSymbols(ReelOutcome outcome, string? featureMode)
+    private static ReelOutcome ApplyFeatureSymbols(ReelOutcome outcome, string? featureMode, IGameRandomSource nativeRandom)
     {
         var reels = outcome.VisibleReels.Select(reel => reel.ToArray()).ToArray();
         if (NeonPlayPolicy.HasFeatureMode(featureMode, "sync"))
         {
-            var source = random.Next(reels.Length);
-            var destination = (source + 1 + random.Next(reels.Length - 1)) % reels.Length;
+            var source = nativeRandom.Next(reels.Length);
+            var destination = (source + 1 + nativeRandom.Next(reels.Length - 1)) % reels.Length;
             reels[destination] = reels[source].ToArray();
         }
         if (NeonPlayPolicy.HasFeatureMode(featureMode, "rand"))
         {
-            var reel = reels[random.Next(reels.Length)];
+            var reel = reels[nativeRandom.Next(reels.Length)];
             for (var row = 0; row < reel.Length; row++) reel[row] = "ACE";
         }
         if (NeonPlayPolicy.HasFeatureMode(featureMode, "paw"))
@@ -314,7 +353,7 @@ public sealed class NeonNightsEngine(ISlotDefinitionSource definitions, IGameRan
                     .Where(cell => ReplacementSymbols.Contains(cell.Symbol, StringComparer.Ordinal))
                     .Select(cell => cell.Position).ToArray();
                 if (candidates.Length == 0) break;
-                var position = candidates[random.Next(candidates.Length)];
+                var position = candidates[nativeRandom.Next(candidates.Length)];
                 reels[position.Reel][position.Row] = "ACE";
             }
         }
@@ -322,7 +361,8 @@ public sealed class NeonNightsEngine(ISlotDefinitionSource definitions, IGameRan
     }
 
     public static IReadOnlyList<PaylinePayout> CalculateTripleSevenPayouts(
-        IReadOnlyList<IReadOnlyList<string>> reels, long wagerPoints)
+        IReadOnlyList<IReadOnlyList<string>> reels, long wagerPoints,
+        long patternMultiplier = NeonArcadeSlotDefinitions.TripleSevenPatternMultiplier)
     {
         var payouts = new List<PaylinePayout>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -338,12 +378,12 @@ public sealed class NeonNightsEngine(ISlotDefinitionSource definitions, IGameRan
                 .ThenBy(position => position.Row)
                 .Select(position => $"{position.Reel}.{position.Row}"));
             if (!seen.Add(key)) return;
-            var amount = checked(wagerPoints * NeonArcadeSlotDefinitions.TripleSevenPatternMultiplier);
+            var amount = checked(wagerPoints * patternMultiplier);
             var currentPaylineId = paylineId++;
             payouts.Add(new PaylinePayout(currentPaylineId, amount,
                 [new PaidMatch(
                     new SymbolMatch(currentPaylineId, "BANANA", 3, positions.ToArray(), []),
-                    NeonArcadeSlotDefinitions.TripleSevenPatternMultiplier, amount)]));
+                    patternMultiplier, amount)]));
         }
 
         for (var reel = 0; reel < reels.Count; reel++)
@@ -366,8 +406,19 @@ public sealed class NeonNightsEngine(ISlotDefinitionSource definitions, IGameRan
         SpinPayout linePayout, IReadOnlyList<IReadOnlyList<string>> landedReels, long wagerPoints,
         bool isFreeSpin, string engineVersion)
     {
+        var nativeBook = NeonArcadeSlotDefinitions.UsesOutcomeBook(engineVersion);
+        if (nativeBook) linePayout = NeonNativeAwards.Quantize(linePayout, wagerPoints);
         var bonus = NeonArcadeBonus.Apply(linePayout, landedReels, isFreeSpin: isFreeSpin, engineVersion: engineVersion);
-        var sevenPaylines = CalculateTripleSevenPayouts(landedReels, wagerPoints);
+        if (nativeBook)
+        {
+            var rounded = NeonNativeAwards.Quantize(bonus.Payout, wagerPoints);
+            bonus = bonus with { Payout = rounded,
+                Evidence = bonus.Evidence with { PaylineBoostPoints = checked(rounded.TotalPoints - linePayout.TotalPoints) } };
+            if (NeonNativeAwards.FullBoardJackpot(landedReels, wagerPoints) is { } jackpot)
+                return (jackpot, bonus, jackpot.TotalPoints);
+        }
+        var sevenPaylines = CalculateTripleSevenPayouts(landedReels, wagerPoints,
+            nativeBook ? NeonPayoutSchedule.SevenPatternMultiplier : NeonArcadeSlotDefinitions.TripleSevenPatternMultiplier);
         var sevenPoints = sevenPaylines.Sum(line => line.AmountPoints);
         var payout = sevenPaylines.Count == 0 ? bonus.Payout : new SpinPayout(
             checked(bonus.Payout.TotalPoints + sevenPoints), [.. bonus.Payout.Paylines, .. sevenPaylines]);

@@ -12,7 +12,8 @@ internal interface IGameActivityStore
 
 internal sealed class FirestoreGameActivityStore(FirestoreDb database) : IGameActivityStore
 {
-    private DocumentReference Account(string userId) => database.Collection("catalogPlayerActivity").Document(AcceptedGameActivityReader.Hash(userId));
+    private static DocumentReference Account(FirestoreDb database, string userId) =>
+        database.Collection("catalogPlayerActivity").Document(AcceptedGameActivityReader.Hash(userId));
 
     public async Task RecordAsync(string userId, AcceptedGameActivity activity, DateTime nowUtc, CancellationToken ct)
     {
@@ -26,9 +27,14 @@ internal sealed class FirestoreGameActivityStore(FirestoreDb database) : IGameAc
         }
     }
 
-    private Task RecordOnceAsync(string userId, AcceptedGameActivity activity, DateTime nowUtc, CancellationToken ct) => database.RunTransactionAsync(async transaction =>
+    private Task RecordOnceAsync(string userId, AcceptedGameActivity activity, DateTime nowUtc, CancellationToken ct) =>
+        database.RunTransactionAsync(transaction => RecordInTransactionAsync(database, transaction, userId, activity, nowUtc, ct), cancellationToken: ct);
+
+    // Call before the transaction's first write so all receipt reads remain valid.
+    internal static async Task<bool> RecordInTransactionAsync(FirestoreDb database, Transaction transaction,
+        string userId, AcceptedGameActivity activity, DateTime nowUtc, CancellationToken ct)
     {
-        var account = Account(userId);
+        var account = Account(database, userId);
         var roundKey = AcceptedGameActivityReader.Hash($"{activity.GameId}\n{activity.RoundKey}");
         var round = account.Collection("plays").Document(roundKey);
         var receipt = round.Collection("receipts").Document(activity.EventKey);
@@ -54,13 +60,13 @@ internal sealed class FirestoreGameActivityStore(FirestoreDb database) : IGameAc
         if (tracking is { Exists: false })
             transaction.Create(metadata, new Dictionary<string, object> { ["startedAt"] = timestamp, ["schemaVersion"] = 1L });
         return true;
-    }, cancellationToken: ct);
+    }
 
     public async Task<IReadOnlyList<RecentGameActivity>> ReadAsync(string userId, CancellationToken ct)
     {
         // At most one small document per catalogue game. No composite index,
         // growing ledger scan, or arbitrary first-N history window is involved.
-        var snapshot = await Account(userId).Collection("games").GetSnapshotAsync(ct);
+        var snapshot = await Account(database, userId).Collection("games").GetSnapshotAsync(ct);
         return snapshot.Documents.Where(item => item.TryGetValue<Timestamp>("playedAt", out _))
             .Select(item => new RecentGameActivity(item.Id, item.GetValue<Timestamp>("playedAt").ToDateTime()))
             .OrderByDescending(item => item.PlayedAtUtc).ThenBy(item => item.GameId, StringComparer.Ordinal).ToArray();

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { GridPosition, PaylinePayout } from '@fortuneforge/slot-client-core'
 import type { PreparedSlotSpin } from '@fortuneforge/slot-client-core/preparedSpin'
+import type { NeonMathVersion } from './mathRules.js'
 
 export const NEON_GAME_ID = 'neon-nights-v1'
 export const NEON_CAR_SYMBOL_SET_ID = 'neon-car-symbols-v1'
@@ -28,6 +29,7 @@ export type NeonNightsGameProps = {
   onSpinStateChange?: (isSpinning: boolean) => void
 }
 export type NeonState = {
+  mathVersion?: NeonMathVersion | null
   freeSpinsRemaining: number
   freeSpinWagerPoints: number | null
   freeSpinFeatureMode: string | null
@@ -42,6 +44,7 @@ export type NeonState = {
   slotsCreditsBalance?: number | null
 }
 export type NeonCarRespinOffer = {
+  mathVersion?: NeonMathVersion | null
   spinId: string
   eligibleReels: number[]
   reels: NeonCarSymbolId[][]
@@ -90,6 +93,7 @@ export type NeonCarRespinResult = {
   neonNitroWild?: NeonNitroWild | null
 }
 export type NeonSpinResult = NeonState & {
+  nextMathVersion?: NeonMathVersion | null
   spinId: string; gameId: typeof NEON_GAME_ID; symbolSetId: string
   wagerPoints: number; pointValueInCents: number; chargedWagerCents?: number
   reels: NeonSymbolId[][]; isFreeSpin: boolean; freeSpinsAwarded: number

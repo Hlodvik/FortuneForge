@@ -1,22 +1,17 @@
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { createPortal } from 'react-dom'
+import { useSlotDialog } from '@fortuneforge/slot-client-core'
 import { CROOKED_ROAD_ARTWORK, CROOKED_ROAD_SYMBOL_IMAGES } from './symbols'
 import { decodeRoadFeature, decodeRoadState, ROAD_DESTINATIONS, ROAD_ENTRY_CELL, roadPaths, roadTilePorts, type RoadAction, type RoadBonus,
-  type RoadDestination, type RoadTile } from './road'
+  roadConnectedCells, type RoadDestination, type RoadTile } from './road'
+import { RoadTileDrawing } from './RoadTileDrawing'
 import './CrookedRoadPanel.css'
+import './RoadBuilder.css'
 
 const destinations = Object.keys(ROAD_DESTINATIONS) as RoadDestination[]
 const tileLabels = { straight: 'Straight', corner: 'Bend', junction: 'Junction' } as const
 const currency = new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR' })
 const money = (points: number, pointValue: number) => currency.format(points * pointValue / 100)
-
-function RoadTileDrawing({ tile }: { tile: RoadTile }) {
-  const artwork = tile.kind === 'straight' ? CROOKED_ROAD_ARTWORK.roadTiles.straight : CROOKED_ROAD_ARTWORK.roadTiles.junction
-  return <span className="crooked-road__tile" aria-hidden="true" data-kind={tile.kind}
-    style={{ transform: `rotate(${tile.rotation * 90}deg)`, '--road-tile-texture': `url("${CROOKED_ROAD_ARTWORK.roadTiles.straight}")` } as CSSProperties}>
-    <img src={artwork} alt="" style={{ transform: tile.kind === 'straight' ? undefined : 'rotate(180deg)' }} />
-    {tile.kind === 'corner' && <span className="crooked-road__corner-inlay" />}
-  </span>
-}
 
 function RoadBonusExperience({ bonus, completed, blocked, pointValue, submit }: {
   bonus: RoadBonus
@@ -97,93 +92,136 @@ export type CrookedRoadPanelProps = {
   onPresentationBusyChange?: (busy: boolean) => void
 }
 
+type RoadSelection =
+  | { source: 'ready'; id: string; rotation: number }
+  | { source: 'map'; cell: number }
+  | null
+
 export function CrookedRoadPanel(props: CrookedRoadPanelProps) {
   const { state, isSpinning, reducedMotion, pointValueInCents, actionPending, error, onAction,
     onPresentationBusyChange, disabled = false, onOpen } = props
   const road = useMemo(() => decodeRoadState(state), [state])
   const feature = useMemo(() => decodeRoadFeature(props.feature), [props.feature])
   const paths = useMemo(() => road ? roadPaths(road.board) : {}, [road])
-  const [handIndex, setHandIndex] = useState(0)
-  const [rotation, setRotation] = useState(0)
-  const [selectedCell, setSelectedCell] = useState<number | null>(null)
+  const connected = useMemo(() => new Set(road ? roadConnectedCells(road.board) : []), [road])
+  const [selection, setSelection] = useState<RoadSelection>(null)
+  const [goal, setGoal] = useState<RoadDestination>('well')
+  const [builderOpen, setBuilderOpen] = useState(false)
+  const [hoveredCell, setHoveredCell] = useState<number | null>(null)
   const [localPending, setLocalPending] = useState(false)
   const [localError, setLocalError] = useState<string | null>(null)
-  const [travelling, setTravelling] = useState(false)
-  const [finbarCell, setFinbarCell] = useState(ROAD_ENTRY_CELL)
+  const [hint, setHint] = useState<string | null>(null)
   const [dismissedBonusId, setDismissedBonusId] = useState<string | null>(null)
   const cells = useRef<(HTMLButtonElement | null)[]>([])
   const actionGuard = useRef(false)
-  const lastJourney = useRef<string | null>(null)
+  const seenTickets = useRef(new Set<string>())
+  const dragged = useRef<{ id: string; rotation: number } | null>(null)
+  const closeButton = useRef<HTMLButtonElement>(null)
   const headingId = useId()
   const instructionsId = useId()
-  const activeJourney = road?.activeBonus?.id ?? null
-  const travelPath = road?.lastTravel?.path.join(',') ?? ''
   const activeBonus = road?.activeBonus ?? null
   const bonus = activeBonus ?? (feature?.completed && feature.bonus.id !== dismissedBonusId ? feature.bonus : null)
-  const completed = activeBonus === null && feature?.completed === true
-  const editingBlocked = disabled || isSpinning || actionPending || localPending || travelling || activeBonus !== null
-  const selectedTile = road?.hand[Math.min(handIndex, Math.max(0, road.hand.length - 1))]
-  const placedTile = selectedCell === null ? null : road?.board[selectedCell]
+  const completed = activeBonus === null && bonus !== null && feature?.completed === true
+  const builderVisible = builderOpen && road !== null && bonus === null
+  const editingBlocked = disabled || isSpinning || actionPending || localPending || activeBonus !== null
+  const readyTile = selection?.source === 'ready' ? road?.hand.find(tile => tile.id === selection.id) : undefined
+  const selectedCell = selection?.source === 'map' ? selection.cell : null
+  const mapTile = selectedCell === null ? null : road?.board[selectedCell]
+  const selectedTile = readyTile && selection?.source === 'ready'
+    ? { ...readyTile, rotation: selection.rotation } : mapTile
+  const closeBuilder = () => {
+    if (actionGuard.current) return
+    setBuilderOpen(false)
+    setSelection(null)
+    setHoveredCell(null)
+  }
+  const dialogRef = useSlotDialog(builderVisible, () => {
+    if (actionGuard.current) return
+    if (selection) setSelection(null)
+    else closeBuilder()
+  }, closeButton)
 
   useEffect(() => {
-    if (!activeJourney || !travelPath) {
-      setFinbarCell(ROAD_ENTRY_CELL)
-      return
+    if (!road) return
+    const newTicket = road.tickets.some(ticket => !seenTickets.current.has(ticket.id))
+    if (newTicket && !bonus && !isSpinning && !disabled) {
+      onOpen?.()
+      setBuilderOpen(true)
     }
-    if (lastJourney.current === activeJourney) return
-    lastJourney.current = activeJourney
-    const path = travelPath.split(',').map(Number)
-    if (reducedMotion) {
-      setFinbarCell(path[path.length - 1] ?? ROAD_ENTRY_CELL)
-      return
-    }
-    let position = 0
-    setFinbarCell(path[0] ?? ROAD_ENTRY_CELL)
-    setTravelling(true)
-    onPresentationBusyChange?.(true)
-    const timer = window.setInterval(() => {
-      position++
-      setFinbarCell(path[Math.min(position, path.length - 1)] ?? ROAD_ENTRY_CELL)
-      if (position >= path.length) {
-        window.clearInterval(timer)
-        setTravelling(false)
-        onPresentationBusyChange?.(false)
-      }
-    }, 320)
-    return () => {
-      window.clearInterval(timer)
-      setTravelling(false)
-      onPresentationBusyChange?.(false)
-    }
-  }, [activeJourney, travelPath, reducedMotion, onPresentationBusyChange])
+    if (!isSpinning && !disabled) seenTickets.current = new Set(road.tickets.map(ticket => ticket.id))
+  }, [road, bonus, isSpinning, disabled, onOpen])
 
   useEffect(() => {
-    if (!completed || !bonus) return
-    onPresentationBusyChange?.(true)
+    if (activeBonus) setBuilderOpen(false)
+  }, [activeBonus?.id])
+
+  useEffect(() => {
+    if (selection?.source === 'ready' && !readyTile || selection?.source === 'map' && !mapTile) setSelection(null)
+  }, [selection, readyTile, mapTile])
+
+  const presentationBusy = builderVisible || completed
+  useEffect(() => {
+    onPresentationBusyChange?.(presentationBusy)
     return () => onPresentationBusyChange?.(false)
-  }, [completed, bonus?.id, onPresentationBusyChange])
+  }, [presentationBusy, onPresentationBusyChange])
+
+  function openBuilder() {
+    if (disabled || isSpinning || actionPending) return
+    onOpen?.()
+    onPresentationBusyChange?.(true)
+    setBuilderOpen(true)
+  }
 
   async function perform(action: Omit<RoadAction, 'expectedRevision'>) {
-    if (!road || actionGuard.current || disabled || isSpinning || actionPending || travelling) return
+    if (!road || actionGuard.current || disabled || isSpinning || actionPending) return
     actionGuard.current = true
     setLocalPending(true)
     setLocalError(null)
+    setHint(null)
     try {
       await onAction({ ...action, expectedRevision: road.revision })
-      if (action.action === 'place' || action.action === 'remove') setSelectedCell(null)
-      if (action.action === 'place') setRotation(0)
+      if (action.action === 'place' && action.cellIndex !== undefined) {
+        setSelection({ source: 'map', cell: action.cellIndex })
+        setHoveredCell(null)
+      } else if (action.action === 'remove') {
+        setSelection(current => current?.source === 'map' && current.cell === action.cellIndex ? null : current)
+      }
     } catch (cause) {
-      setLocalError(cause instanceof Error ? cause.message : 'The road could not be updated. Try the action again.')
+      setLocalError(cause instanceof Error ? cause.message : 'The road could not be updated. Try again.')
     } finally {
       actionGuard.current = false
       setLocalPending(false)
     }
   }
   const submit = (action: Omit<RoadAction, 'expectedRevision'>) => { void perform(action) }
+
+  function selectReady(tile: RoadTile) {
+    if (editingBlocked) return
+    setSelection(current => current?.source === 'ready' && current.id === tile.id
+      ? current : { source: 'ready', id: tile.id, rotation: tile.rotation })
+    setHint(null)
+  }
+  function rotateSelection() {
+    if (editingBlocked) return
+    if (selection?.source === 'ready') setSelection({ ...selection, rotation: (selection.rotation + 1) % 4 })
+    else if (selectedCell !== null && mapTile) submit({ action: 'rotate', cellIndex: selectedCell, rotation: (mapTile.rotation + 1) % 4 })
+  }
+  function placeReady(cell: number, held = selection?.source === 'ready' ? selection : null) {
+    if (!road || !held || editingBlocked) return
+    const handIndex = road.hand.findIndex(tile => tile.id === held.id)
+    if (handIndex < 0) return
+    submit({ action: 'place', handIndex, cellIndex: cell, rotation: held.rotation })
+  }
   function chooseCell(cell: number) {
     if (!road || editingBlocked) return
-    if (road.board[cell]) { setSelectedCell(cell); return }
-    if (selectedTile) submit({ action: 'place', handIndex: road.hand.indexOf(selectedTile), cellIndex: cell, rotation })
+    if (readyTile && selection?.source === 'ready') { placeReady(cell); return }
+    if (road.board[cell]) {
+      if (selection?.source === 'map' && selection.cell === cell) rotateSelection()
+      else { setSelection({ source: 'map', cell }); setHint(null) }
+    } else {
+      setSelection(null)
+      setHint('Choose a ready tile first, then tap a square to place it.')
+    }
   }
   function cellKey(event: KeyboardEvent<HTMLButtonElement>, cell: number) {
     const offsets: Readonly<Record<string, number>> = { ArrowUp: -3, ArrowRight: 1, ArrowDown: 3, ArrowLeft: -1 }
@@ -192,107 +230,176 @@ export function CrookedRoadPanel(props: CrookedRoadPanelProps) {
       const target = cell + offsets[event.key]!
       if (target < 0 || target > 8 || event.key === 'ArrowRight' && cell % 3 === 2 || event.key === 'ArrowLeft' && cell % 3 === 0) return
       cells.current[target]?.focus()
-    } else if (!editingBlocked && (event.key.toLowerCase() === 'r' || event.key === 'Delete' || event.key === 'Backspace')) {
+    } else if (!editingBlocked && event.key.toLowerCase() === 'r') {
       event.preventDefault()
-      const tile = road?.board[cell]
-      if (tile) submit(event.key.toLowerCase() === 'r'
-        ? { action: 'rotate', cellIndex: cell, rotation: (tile.rotation + 1) % 4 }
-        : { action: 'remove', cellIndex: cell })
-    } else if (event.key === 'Escape') setSelectedCell(null)
+      if (selection?.source === 'ready') rotateSelection()
+      else if (road?.board[cell]) {
+        setSelection({ source: 'map', cell })
+        submit({ action: 'rotate', cellIndex: cell, rotation: (road.board[cell]!.rotation + 1) % 4 })
+      }
+    } else if (!editingBlocked && (event.key === 'Delete' || event.key === 'Backspace')) {
+      event.preventDefault()
+      if (road?.board[cell]) submit({ action: 'remove', cellIndex: cell })
+    }
   }
 
   if (!road) return <section className="crooked-road" aria-label="The Crooked Road">
-    <p role="status">{state == null ? 'Unfolding Finbar’s road map…' : 'The road map could not be read. Reload the game to restore your journey.'}</p>
+    <p role="status">{state == null ? 'Unfolding Finbar’s road map…' : 'The road map could not be read. Reload to restore your journey.'}</p>
   </section>
   const reserveCount = Object.values(road.reserveTileCounts).reduce((total, count) => total + count, 0)
   const availableDestinations = destinations.filter(id => road.reachableDestinations.includes(id) && paths[id])
-  const travelDestination = road.lastTravel?.destination
-  return <section className="crooked-road" aria-labelledby={headingId} data-travelling={travelling || undefined}
-    data-bonus-active={bonus !== null || undefined} data-feature-kind={bonus?.kind}
-    onFocusCapture={onOpen} onPointerDownCapture={onOpen}>
-    <header className="crooked-road__heading">
-      <img className="crooked-road__portrait" src={CROOKED_ROAD_ARTWORK.finbar} alt="Finbar the Wayward" />
-      <div><span className="crooked-road__eyebrow">{bonus ? 'Finbar’s Otherworld journey' : 'Build a path. Find the Otherworld.'}</span><h2 id={headingId}>{bonus ? ROAD_DESTINATIONS[bonus.kind].label : 'Finbar’s road map'}</h2></div>
-      <span className="crooked-road__journey-count">{road.completedJourneys}<span>journeys</span></span>
-    </header>
-    <div className="crooked-road__layout">
-      <div className="crooked-road__map-wrap" style={{ '--crooked-map-art': `url("${CROOKED_ROAD_ARTWORK.mapBoard}")` } as CSSProperties}>
-        {destinations.map(id => <span key={id} className={`crooked-road__map-destination crooked-road__map-destination--${id}`}>{ROAD_DESTINATIONS[id].label}</span>)}
-        <div className="crooked-road__map" role="group" aria-label="Three by three road map" aria-describedby={instructionsId}>
-          {road.board.map((tile, cell) => <button key={cell} type="button" className="crooked-road__cell"
-            ref={element => { cells.current[cell] = element }} disabled={editingBlocked}
-            data-selected={selectedCell === cell || undefined}
-            data-on-path={availableDestinations.some(id => paths[id]?.includes(cell)) || undefined}
-            aria-label={`Row ${Math.floor(cell / 3) + 1}, column ${cell % 3 + 1}: ${tile ? `${tileLabels[tile.kind]} facing ${roadTilePorts(tile).join(' and ')}` : 'empty; place selected tile'}`}
-            aria-pressed={selectedCell === cell} onClick={() => chooseCell(cell)} onKeyDown={event => cellKey(event, cell)}>
-            {tile ? <RoadTileDrawing tile={tile} /> : <span className="crooked-road__empty" aria-hidden="true">+</span>}
-          </button>)}
-          <img className="crooked-road__finbar" src={CROOKED_ROAD_ARTWORK.finbar} alt="Finbar" data-idle={!travelling && !activeBonus || undefined}
-            style={{ left: `${(finbarCell % 3 + .5) * 100 / 3}%`, top: `${(Math.floor(finbarCell / 3) + .5) * 100 / 3}%` }} />
+  const target = ROAD_DESTINATIONS[goal]
+  const routeReady = availableDestinations.includes(goal)
+  const firstTicket = road.tickets[0]
+  const goalHint = routeReady ? target.label + ' connected.'
+    : !connected.has(ROAD_ENTRY_CELL) ? 'Begin at the village gate below.'
+    : 'Follow the glowing road toward ' + target.label + '.'
+  const saving = actionPending || localPending
+  const tileHint = saving ? 'Saving your road…' : hint ?? (selectedTile
+    ? selection?.source === 'ready' ? 'Tap a square to place this piece. Rotate to turn it.' : 'Tap this piece again to turn it, or use Rotate.'
+    : 'Choose a piece, then tap a square on the map.')
+  const departureHint = !routeReady ? 'Connect the village gate to ' + target.label + '.'
+    : !firstTicket ? 'Your road is ready. Earn a ticket to begin.'
+    : '1 ticket · saved stake ' + money(firstTicket.fundedWagerPoints, pointValueInCents) + ' · no extra wager'
+
+  const builder = builderVisible ? createPortal(
+    <div className="road-builder-backdrop" onPointerDownCapture={onOpen}
+      style={{ '--road-scene-art': 'url("' + CROOKED_ROAD_ARTWORK.backgrounds.village + '")' } as CSSProperties}>
+      <section className="road-builder" role="dialog" aria-modal="true" aria-labelledby={headingId + '-builder'}
+        aria-describedby={instructionsId} ref={dialogRef} tabIndex={-1} data-saving={saving || undefined}>
+        <header className="road-builder__header">
+          <div><span className="crooked-road__eyebrow">The Crooked Road</span><h2 id={headingId + '-builder'}>Finbar’s map</h2></div>
+          <button ref={closeButton} type="button" disabled={saving} onClick={closeBuilder} aria-label="Back to reels">
+            {road.tickets.length > 0 ? 'Save for later' : 'Back to reels'} <span aria-hidden="true">×</span></button>
+        </header>
+        <div className="road-builder__layout">
+          <div className="road-builder__board-area">
+            <div className="crooked-road__map-wrap" onPointerLeave={() => setHoveredCell(null)}
+              style={{ '--crooked-map-art': 'url("' + CROOKED_ROAD_ARTWORK.mapBoard + '")' } as CSSProperties}>
+              {destinations.map(id => <button key={id} type="button" disabled={saving}
+                className={'crooked-road__map-destination crooked-road__map-destination--' + id}
+                aria-label={'Build toward ' + ROAD_DESTINATIONS[id].label} aria-pressed={goal === id}
+                data-goal={goal === id || undefined} data-connected={availableDestinations.includes(id) || undefined}
+                onClick={() => { setGoal(id); setHint(null) }}>
+                <span>{ROAD_DESTINATIONS[id].label}</span>
+                {availableDestinations.includes(id) && <span aria-hidden="true"> ✓</span>}
+              </button>)}
+              <div className="crooked-road__map" role="group" aria-label="Three by three road map">
+                {road.board.map((tile, cell) => {
+                  const preview = hoveredCell === cell && selection?.source === 'ready' && selectedTile
+                  const label = 'Row ' + (Math.floor(cell / 3) + 1) + ', column ' + (cell % 3 + 1) + ': ' + (cell === ROAD_ENTRY_CELL ? 'village gate; ' : '')
+                    + (tile ? tileLabels[tile.kind] + ' facing ' + roadTilePorts(tile).join(' and ') : 'empty')
+                    + (readyTile ? tile ? '; swap with selected ready tile' : '; place selected ready tile' : tile ? '; select to edit' : '; choose a ready tile first')
+                  return <button key={cell} type="button" className="crooked-road__cell"
+                    ref={element => { cells.current[cell] = element }} disabled={editingBlocked}
+                    data-selected={selectedCell === cell || undefined} data-connected={connected.has(cell) || undefined}
+                    data-on-path={paths[goal]?.includes(cell) || undefined} data-entry={cell === ROAD_ENTRY_CELL || undefined}
+                    data-preview={preview ? tile ? 'swap' : 'place' : undefined}
+                    aria-label={label} aria-pressed={selectedCell === cell} onClick={() => chooseCell(cell)}
+                    onKeyDown={event => cellKey(event, cell)} onPointerEnter={() => setHoveredCell(cell)}
+                    onFocus={() => setHoveredCell(cell)}
+                    onDragOver={event => { if (dragged.current && !editingBlocked) { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; setHoveredCell(cell) } }}
+                    onDrop={event => { event.preventDefault(); const held = dragged.current; dragged.current = null; if (held) placeReady(cell, { source: 'ready', ...held }) }}
+                    onContextMenu={event => { event.preventDefault(); if (tile && !editingBlocked) submit({ action: 'remove', cellIndex: cell }) }}>
+                    {tile ? <RoadTileDrawing tile={tile} /> : <span className="crooked-road__empty" aria-hidden="true">+</span>}
+                    {preview && <span className="road-builder__preview" aria-hidden="true"><RoadTileDrawing tile={selectedTile} /><small>{tile ? 'Swap' : 'Place'}</small></span>}
+                  </button>
+                })}
+              </div>
+              <span className="crooked-road__entrance">↑ Start here</span>
+            </div>
+            <p className="road-builder__connection" role="status" data-ready={routeReady || undefined}>{goalHint}</p>
+          </div>
+          <aside className="road-builder__sidebar">
+            <div className="road-builder__destination">
+              <span className="crooked-road__eyebrow">Your chosen bonus</span>
+              <h3>{target.label}</h3><p>{target.description}</p>
+            </div>
+            <div className="road-builder__pieces">
+            <h3>Your pieces</h3>
+            <div className="crooked-road__hand" role="group" aria-label="Select a ready road tile">
+              {[0, 1].map(index => {
+                const tile = road.hand[index]
+                const selected = tile && selection?.source === 'ready' && selection.id === tile.id
+                return <button key={index} type="button" disabled={editingBlocked || !tile} aria-pressed={Boolean(selected)}
+                  draggable={!editingBlocked && Boolean(tile)}
+                  aria-label={tile ? 'Select ready ' + tileLabels[tile.kind].toLowerCase() + ' tile ' + (index + 1) : 'Ready slot ' + (index + 1) + ', empty'}
+                  onClick={() => tile && selectReady(tile)}
+                  onKeyDown={event => { if (event.key.toLowerCase() === 'r' && selected) { event.preventDefault(); rotateSelection() } }}
+                  onDragStart={event => {
+                    if (!tile || editingBlocked) { event.preventDefault(); return }
+                    const rotation = selected && selection?.source === 'ready' ? selection.rotation : tile.rotation
+                    dragged.current = { id: tile.id, rotation }; selectReady(tile); event.dataTransfer.effectAllowed = 'move'
+                    event.dataTransfer.setData('text/plain', tile.id)
+                  }}
+                  onDragEnd={() => { dragged.current = null; setHoveredCell(null) }}>
+                  {tile ? <><RoadTileDrawing tile={selected && selection?.source === 'ready' ? { ...tile, rotation: selection.rotation } : tile} /><span>{tileLabels[tile.kind]}</span></>
+                    : <span>Earn tiles by spinning</span>}
+                </button>
+              })}
+            </div>
+            {road.queuedTiles.length + reserveCount > 0 && <small className="road-builder__queue">+{road.queuedTiles.length + reserveCount} saved</small>}
+            </div>
+            <div className="road-builder__context" aria-label="Selected tile controls">
+              <p id={instructionsId} role="status">{tileHint}</p>
+              <div className="road-builder__tile-actions">
+                <button type="button" disabled={editingBlocked || !selectedTile} onClick={rotateSelection}><span aria-hidden="true">↻</span> Rotate</button>
+                {selection?.source === 'map' ? <button type="button" disabled={editingBlocked}
+                  onClick={() => submit({ action: 'remove', cellIndex: selection.cell })}><span aria-hidden="true">↩</span> Return</button>
+                  : <button type="button" disabled={editingBlocked || !selectedTile} onClick={() => setSelection(null)}>Cancel</button>}
+              </div>
+            </div>
+            <div className="road-builder__ticket">
+              <div><strong>{road.tickets.length} journey {road.tickets.length === 1 ? 'ticket' : 'tickets'}</strong>
+                <small>{road.funding.spins} / {road.funding.requiredSpins} spins</small></div>
+              <progress max={road.funding.requiredSpins} value={road.funding.spins} aria-label="Paid spins toward the next journey ticket" />
+            </div>
+            <div className="road-builder__departure">
+              <button type="button" disabled={editingBlocked || !routeReady || !firstTicket}
+                aria-label={'Set off to ' + target.label} onClick={() => submit({ action: 'set-off', destination: goal })}>Set off <span aria-hidden="true">→</span></button>
+              <small>{departureHint}</small>
+            </div>
+            <details className="road-builder__help"><summary>How to play</summary><div>
+              <p>Join the bottom village gate to the Well, Fort or Hill. Tap a destination on the map to choose its bonus.</p>
+              <p>Choose a piece, then tap a square to place it. Rotate joins the gold edges. Tap an occupied square with a ready piece to swap; Return puts a map piece back in your hand.</p>
+              <p>Paid spins earn pieces and fund journey tickets. Building alone pays nothing. A complete road and one ticket start the chosen bonus at its saved stake, with no extra wager.</p>
+              <p>You can drag pieces too. R rotates, Delete returns a map piece, and Escape cancels selection or returns to the reels.</p>
+            </div></details>
+            {(error || localError) && <p className="road-builder__feedback" role="alert">{error ?? localError}</p>}
+          </aside>
         </div>
-        <span className="crooked-road__entrance">Finbar starts here ↑</span>
-      </div>
-      <aside className="crooked-road__satchel" aria-label="Road tiles and journey tickets">
-        <h3>Ready tiles</h3>
-        <div className="crooked-road__hand" role="group" aria-label="Select a road tile">
-          {[0, 1].map(index => {
-            const tile = road.hand[index]
-            const selected = selectedTile?.id === tile?.id && tile !== undefined
-            return <button key={index} type="button" disabled={editingBlocked || !tile} aria-pressed={selected}
-              aria-label={tile ? `Select ${tileLabels[tile.kind]} tile ${index + 1}` : `Ready slot ${index + 1}, empty`}
-              onClick={() => { setHandIndex(index); setRotation(0); setSelectedCell(null) }}>
-              {tile ? <><RoadTileDrawing tile={{ ...tile, rotation: selected ? rotation : 0 }} /><span>{tileLabels[tile.kind]}</span></> : <span>Next tile</span>}
-            </button>
-          })}
-        </div>
-        <button className="crooked-road__turn-hand" type="button" disabled={editingBlocked || !selectedTile}
-          onClick={() => setRotation(current => (current + 1) % 4)}>↻ Turn tile</button>
-        <p className="crooked-road__queue">{road.queuedTiles.length + reserveCount} queued{reserveCount > 0 ? ` · ${reserveCount} in reserve` : ''}</p>
-        {road.queuedTiles.length > 0 && <div className="crooked-road__queued-tiles" aria-label="Next queued tiles">
-          {road.queuedTiles.slice(0, 4).map(tile => <span key={tile.id} title={`${tileLabels[tile.kind]} next`}>
-            <RoadTileDrawing tile={tile} /><span className="crooked-road__sr">{tileLabels[tile.kind]}</span>
-          </span>)}
-        </div>}
-        <div className="crooked-road__edit-actions" role="group" aria-label="Edit selected road tile">
-          <button type="button" disabled={editingBlocked || !placedTile || selectedCell === null}
-            onClick={() => placedTile && selectedCell !== null && submit({ action: 'rotate', cellIndex: selectedCell, rotation: (placedTile.rotation + 1) % 4 })}>↻ Rotate</button>
-          <button type="button" disabled={editingBlocked || !placedTile || selectedCell === null}
-            onClick={() => selectedCell !== null && submit({ action: 'remove', cellIndex: selectedCell })}>Remove tile</button>
-        </div>
-        <div className="crooked-road__funding">
-          <strong>{road.tickets.length} journey {road.tickets.length === 1 ? 'ticket' : 'tickets'}</strong>
-          <label htmlFor={`${headingId}-funding`}>{road.funding.spins} / {road.funding.requiredSpins} to next ticket</label>
-          <progress id={`${headingId}-funding`} max={road.funding.requiredSpins} value={road.funding.spins} />
-        </div>
-      </aside>
-    </div>
-    <div className="crooked-road__destinations" aria-label="Choose a connected destination">
-      {destinations.map(id => {
-        const target = ROAD_DESTINATIONS[id]
-        const reachable = availableDestinations.includes(id)
-        return <article key={id} data-connected={reachable || undefined}>
-          <button type="button" disabled={editingBlocked || !reachable || road.tickets.length === 0}
-            title={target.description} aria-label={`Set off to ${target.label}`}
-            onClick={() => submit({ action: 'set-off', destination: id })}><strong>{target.label}</strong><span>Set off{reachable ? ' →' : ''}</span></button>
-          <small>{activeBonus ? 'Journey active' : !reachable ? 'Build a route' : road.tickets.length === 0 ? 'Ticket needed' : 'Connected'}</small>
-        </article>
-      })}
-    </div>
-    <details id={instructionsId} className="crooked-road__instructions">
-      <summary>How to build your road</summary>
-      <p>Choose a ready tile, turn it, then tap an empty square. Tap a placed tile to rotate or remove it. Join the village gate to a destination, then set off with a funded ticket. Your route pieces return for reuse.</p>
-      <p>Keyboard: arrow keys move; Enter places or selects; R rotates; Delete removes. Tickets keep their funded stake; three fairy doors can also award one.</p>
-    </details>
-    <div className="crooked-road__status" role="status" aria-live="polite" aria-atomic="true">
-      {error ?? localError ?? (travelling ? `Finbar is off to the ${travelDestination ? ROAD_DESTINATIONS[travelDestination].label : 'next destination'}!` :
-        actionPending || localPending ? 'Updating your road…' : availableDestinations.length > 0 && !activeBonus ? 'A road is connected. Choose a destination when you have a journey ticket.' : '')}
-    </div>
-    {feature?.kind === 'hill' && !feature.completed && activeBonus?.id === feature.bonus.id &&
-      <p className="crooked-road__previous-door" role="status">Previous chamber: {feature.bonus.doors.filter(door => door.revealed && door.prizePoints !== null)
-        .map(door => `Door ${door.index + 1} revealed ${money(door.prizePoints!, pointValueInCents)}`).join('. ')}</p>}
-    {bonus && <RoadBonusExperience bonus={bonus} completed={completed} blocked={disabled || isSpinning || actionPending || localPending || travelling || completed}
-      pointValue={pointValueInCents} submit={submit} />}
-    {completed && bonus && <button className="crooked-road__return" type="button"
-      onClick={() => setDismissedBonusId(bonus.id)}>Return to the road</button>}
-  </section>
+      </section>
+    </div>, document.body) : null
+
+  return <>
+    <section className={'crooked-road' + (bonus ? '' : ' crooked-road--summary')} aria-labelledby={headingId}
+      data-bonus-active={bonus !== null || undefined} data-feature-kind={bonus?.kind}
+      onFocusCapture={onOpen} onPointerDownCapture={onOpen}>
+      <header className="crooked-road__heading">
+        <img className="crooked-road__portrait" src={CROOKED_ROAD_ARTWORK.finbar} alt="Finbar the Wayward" />
+        <div><span className="crooked-road__eyebrow">{bonus ? 'Finbar’s Otherworld journey' : 'Your road to the bonus'}</span>
+          <h2 id={headingId}>{bonus ? ROAD_DESTINATIONS[bonus.kind].label : 'Finbar’s road map'}</h2></div>
+        <span className="crooked-road__journey-count">{road.tickets.length}<span>tickets ready</span></span>
+      </header>
+      {!bonus && <div className="road-builder__summary">
+        <p>Connect a gold road from the village gate to the Well, Fort or Hill. Use one earned ticket to play that journey.</p>
+        <progress max={road.funding.requiredSpins} value={road.funding.spins} aria-label="Paid spins toward the next journey ticket" />
+        <small>{road.tickets.length > 0 ? 'Your funded journey is ready to build.' : road.funding.spins + ' / ' + road.funding.requiredSpins + ' paid spins toward the next ticket.'}</small>
+        <button type="button" disabled={disabled || isSpinning || actionPending} onClick={openBuilder}>
+          {road.tickets.length > 0 ? 'Use journey ticket' : 'Open road builder'} <span aria-hidden="true">→</span>
+        </button>
+        <small>{road.completedJourneys} journeys completed</small>
+      </div>}
+      {feature?.kind === 'hill' && !feature.completed && activeBonus?.id === feature.bonus.id &&
+        <p className="crooked-road__previous-door" role="status">Previous chamber: {feature.bonus.doors.filter(door => door.revealed && door.prizePoints !== null)
+          .map(door => 'Door ' + (door.index + 1) + ' revealed ' + money(door.prizePoints!, pointValueInCents)).join('. ')}</p>}
+      {bonus && <RoadBonusExperience bonus={bonus} completed={completed} blocked={disabled || isSpinning || actionPending || localPending || completed}
+        pointValue={pointValueInCents} submit={submit} />}
+      {completed && bonus && <button className="crooked-road__return" type="button" onClick={() => {
+        setDismissedBonusId(bonus.id)
+        if (road.tickets.length > 0) setBuilderOpen(true)
+      }}>Return to the road</button>}
+    </section>
+    {builder}
+  </>
 }

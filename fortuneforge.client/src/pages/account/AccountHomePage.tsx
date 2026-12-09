@@ -15,21 +15,6 @@ import './accountOverlay.css'
 
 const catalogueAnchor = 'home-lobby-games-title'
 const legacyCatalogueHash = `#${catalogueAnchor}`
-const featuredSlotRanks = new Map([
-  'neon-nights',
-  'empty-slots-game',
-  'gods-of-olympus',
-  'arcane-archives',
-  'robot-revolution',
-  'crooked-road',
-  'high-noon-fortune',
-  'gold-foundry',
-  'dragon-hoard',
-  'pirates-fortune',
-  'reel-riches',
-  'rainbow-realm',
-  'candy-carnival',
-].map((id, rank) => [id, rank]))
 const AccountSettingsContent = lazy(() => import('./AccountSettingsPage').then(module => ({ default: module.AccountSettingsContent })))
 const AccountHistoryContent = lazy(() => import('./AccountHistoryPage').then(module => ({ default: module.AccountHistoryContent })))
 
@@ -64,12 +49,6 @@ export function HomePage() {
   const visibleGames = HOME_GAME_CATALOG.filter(game => visibility.isVisible(game.href))
   const orderedGames = orderByCataloguePopularity(visibleGames, popularity.games)
   const categoryGames = orderedGames.filter(game => category === 'Popular' || game.category === category)
-  if (category === 'Slots') {
-    categoryGames.sort((left, right) => (
-      (featuredSlotRanks.get(left.id) ?? featuredSlotRanks.size) -
-      (featuredSlotRanks.get(right.id) ?? featuredSlotRanks.size)
-    ))
-  }
   const recentGames = [...recent.games]
     .filter(play => Number.isFinite(Date.parse(play.playedAtUtc)))
     .sort((left, right) => Date.parse(right.playedAtUtc) - Date.parse(left.playedAtUtc) || left.gameId.localeCompare(right.gameId))
@@ -188,12 +167,11 @@ export function HomePage() {
             <section className="home-lobby__games" aria-labelledby="home-lobby-games-title">
               <div className="home-lobby__section-heading"><h2 id="home-lobby-games-title">Games</h2></div>
               <div className="home-lobby__filters" role="group" aria-label="Filter games">{HOME_CATEGORIES.map(item => <button key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</button>)}</div>
-              {categoryGames.length ? category === 'Popular'
-                ? <GameCatalogueRail label={category} resetKey={category}>{categoryGames.map(game => <LobbyGameCard key={game.href} game={game} />)}</GameCatalogueRail>
-                : <ul className="home-lobby__game-grid" aria-label={category}>{categoryGames.map(game => <li key={game.href}><LobbyGameCard game={game} /></li>)}</ul>
+              {categoryGames.length
+                ? <ul className="home-lobby__game-grid" aria-label={category}>{categoryGames.map(game => <li key={game.href}><LobbyGameCard game={game} /></li>)}</ul>
                 : <p className="home-lobby__notice" role="status">{visibility.loading ? 'Checking the catalogue…' : 'No games are currently available in this category.'}</p>}
               {popularity.error && <p className="home-lobby__inline-notice" role="status">{popularity.games === null
-                ? `Popular order is unavailable. ${category === 'Slots' ? 'The remaining slots are listed by name.' : 'Games are listed by name.'}`
+                ? 'Popular order is unavailable. Games are listed by name.'
                 : 'Popular order couldn’t be refreshed.'} <button type="button" onClick={popularity.reload}>Try again</button></p>}
             </section>
 

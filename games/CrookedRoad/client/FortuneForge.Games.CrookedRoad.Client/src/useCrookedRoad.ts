@@ -78,6 +78,11 @@ export function useCrookedRoad({ account, authenticatedFetch, onSpinStateChange 
     if (next.featureActionRequired) setIsAutoSpinning(false)
   }, [setIsAutoSpinning])
   const showResult = useCallback((result: CrookedRoadSpinResult) => {
+    const previousTickets = new Set(stateRef.current?.gameFeatureState.tickets.map(ticket => ticket.id) ?? [])
+    if (result.gameFeatureState.tickets.some(ticket => !previousTickets.has(ticket.id))) {
+      setIsAutoSpinning(false)
+      setFeaturePresenting(true)
+    }
     restore(result)
     setDisplayedReels(result.reels.map(reel => [...reel]))
     setWinningPaylines(result.payout.paylines)
@@ -120,6 +125,7 @@ export function useCrookedRoad({ account, authenticatedFetch, onSpinStateChange 
     setSpinError(null)
     setFeatureError(null)
     setAvailability('checking')
+    stopLoop('ambience')
     stopLoop('reel-roll')
     if (animation.current) { cancelSpinAnimation(animation.current); animation.current = null }
     void (async () => {
@@ -174,7 +180,6 @@ export function useCrookedRoad({ account, authenticatedFetch, onSpinStateChange 
     setWinningPaylines([])
     setHasCompletedSpin(false)
     stopResultCues()
-    startLoop('ambience')
     playCue('spin-start')
     const requestEpoch = epoch.current
     const current = () => mounted.current && epoch.current === requestEpoch && currentApi.current === api
@@ -234,7 +239,6 @@ export function useCrookedRoad({ account, authenticatedFetch, onSpinStateChange 
     setFeatureError(null)
     setIsAutoSpinning(false)
     playCue('stone-step')
-    startLoop('ambience')
     const requestEpoch = epoch.current
     const current = () => mounted.current && requestEpoch === epoch.current && currentApi.current === api
     try {

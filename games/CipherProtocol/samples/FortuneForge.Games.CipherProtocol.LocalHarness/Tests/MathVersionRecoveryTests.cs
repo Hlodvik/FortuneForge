@@ -18,25 +18,26 @@ public sealed class MathVersionRecoveryTests
         new(store, new CipherProtocolEngine(random), wallet, accounts,
             Options.Create(new CipherProtocolPaidOptions { AllowNewPaidRounds = enabled }), TimeProvider.System);
     private static string Json<T>(T value) => JsonSerializer.Serialize(value, CipherProtocolPaidContract.Json);
-    private static CipherProtocolState LegacyCash() => new(7, CipherProtocolDefinition.LegacyMathModelId, null);
+    private const string V2MathModelId = "cipher-protocol-math-v2";
+    private static CipherProtocolState HistoricalCash(string model = CipherProtocolDefinition.LegacyMathModelId) => new(7, model, null);
+    public static IEnumerable<object[]> HistoricalOperationCases() =>
+        new[] { CipherProtocolDefinition.LegacyMathModelId, V2MathModelId }.SelectMany(model =>
+            new[] { "prepared", "reserved", "outcome_prepared", "settled" }.Select(status => new object[] { model, status }));
 
     [Theory]
-    [InlineData("prepared")]
-    [InlineData("reserved")]
-    [InlineData("outcome_prepared")]
-    [InlineData("settled")]
-    public async Task ExistingLegacyCashOperationsRetainTheirModelAndSettleExactlyOnce(string status)
+    [MemberData(nameof(HistoricalOperationCases))]
+    public async Task ExistingHistoricalCashOperationsRetainTheirModelAndSettleExactlyOnce(string model, string status)
     {
         var store = new InMemoryCipherProtocolRoundStore();
         var wallet = new LocalTestWallet();
-        var original = await SeedOperation(store, wallet, LegacyCash(), status);
+        var original = await SeedOperation(store, wallet, HistoricalCash(model), status);
         var originalBefore = Json(original.Before);
         var random = new CountingRandom(failIfUsed: original.Outcome is not null);
         var service = Service(store, random, wallet, wallet, enabled: false);
         var session = await service.ReadStateAsync(Account, Token);
-        Assert.Equal(CipherProtocolDefinition.LegacyMathModelId, session.MathModelId);
+        Assert.Equal(model, session.MathModelId);
         var result = await service.SpinAsync(Account, original.Request, Token);
-        Assert.Equal(CipherProtocolDefinition.LegacyMathModelId, result.MathModelId);
+        Assert.Equal(model, result.MathModelId);
         Assert.Equal(result.MathModelId, result.Outcome.MathModelId);
         Assert.Equal(result.MathModelId, result.State.MathModelId);
         Assert.Equal(8, result.State.Version);
@@ -54,11 +55,13 @@ public sealed class MathVersionRecoveryTests
         Assert.True(CipherProtocolEngine.VerifyReplay(original.Before, result.Outcome));
     }
 
-    [Fact]
-    public async Task LegacyBonusFinishesBeforeTheNextCashAdmissionAtomicallyAdoptsCurrentMath()
+    [Theory]
+    [InlineData(CipherProtocolDefinition.LegacyMathModelId)]
+    [InlineData(V2MathModelId)]
+    public async Task HistoricalBonusFinishesBeforeTheNextCashAdmissionAtomicallyAdoptsCurrentMath(string model)
     {
         var memory = new InMemoryCipherProtocolRoundStore();
-        var before = LegacyCash() with { Bonus = new(1, 8, 100, 0, EmptyGadgets(), []) };
+        var before = HistoricalCash(model) with { Bonus = new(1, 8, 100, 0, EmptyGadgets(), []) };
         await SetAccount(memory, before);
         var wallet = new LocalTestWallet();
         var service = Service(memory, new CountingRandom(), wallet, wallet, enabled: false);
@@ -66,8 +69,8 @@ public sealed class MathVersionRecoveryTests
         var legacy = await service.SpinAsync(Account, bonusRequest, Token);
         Assert.True(legacy.Outcome.IsBonusSpin);
         Assert.Null(legacy.State.Bonus);
-        Assert.Equal(CipherProtocolDefinition.LegacyMathModelId, legacy.State.MathModelId);
-        Assert.Equal(CipherProtocolDefinition.LegacyMathModelId, (await service.ReadStateAsync(Account, Token)).MathModelId);
+        Assert.Equal(model, legacy.State.MathModelId);
+        Assert.Equal(model, (await service.ReadStateAsync(Account, Token)).MathModelId);
         Assert.DoesNotContain(wallet.JournalEntries, entry => entry.AmountCents < 0);
         Assert.False((await service.ReadStateAsync(Account, Token)).Enabled);
         service = Service(memory, new CountingRandom(), wallet, wallet);
@@ -95,12 +98,14 @@ public sealed class MathVersionRecoveryTests
     }
 
     [Theory]
-    [InlineData(false, 100_000)]
-    [InlineData(true, 0)]
-    public async Task FailedCashAdmissionDoesNotUpgradeIdleLegacyState(bool enabled, long balance)
+    [InlineData(CipherProtocolDefinition.LegacyMathModelId, false, 100_000)]
+    [InlineData(CipherProtocolDefinition.LegacyMathModelId, true, 0)]
+    [InlineData(V2MathModelId, false, 100_000)]
+    [InlineData(V2MathModelId, true, 0)]
+    public async Task FailedCashAdmissionDoesNotUpgradeIdleHistoricalState(string model, bool enabled, long balance)
     {
         var store = new InMemoryCipherProtocolRoundStore();
-        var before = LegacyCash();
+        var before = HistoricalCash(model);
         await SetAccount(store, before);
         var wallet = new LocalTestWallet(balance);
         var service = Service(store, new CountingRandom(true), wallet, wallet, enabled);
@@ -122,7 +127,7 @@ public sealed class MathVersionRecoveryTests
     {
         var store = new InMemoryCipherProtocolRoundStore();
         var wallet = new LocalTestWallet();
-        var before = LegacyCash() with { MathModelId = "cipher-protocol-math-unsupported" };
+        var before = HistoricalCash() with { MathModelId = "cipher-protocol-math-unsupported" };
         var request = status is null ? Request() : (await SeedOperation(store, wallet, before, status)).Request;
         if (status is null) await SetAccount(store, before);
         var originalEntries = wallet.JournalEntries.ToArray();
@@ -133,15 +138,14 @@ public sealed class MathVersionRecoveryTests
     }
 
     [Theory]
-    [InlineData(false, 97_200, 0)]
-    [InlineData(true, 129_600, 1)]
+    [InlineData(CipherProtocolDefinition.LegacyMathModelId, 97_200, 0)]
+    [InlineData(V2MathModelId, 129_600, 1)]
     public async Task LaserThenDecoyUsesItsSavedMathAndRecoveryCreditsTheExactAwardOnce(
-        bool current, long expectedWin, int wildRow)
+        string model, long expectedWin, int wildRow)
     {
         var store = new InMemoryCipherProtocolRoundStore();
         var gadgets = EmptyGadgets().SetItem(3, new("LASER", 2, false)).SetItem(4, new("DECOY", 2, false));
-        var before = new CipherProtocolState(7,
-            current ? CipherProtocolDefinition.MathModelId : CipherProtocolDefinition.LegacyMathModelId,
+        var before = new CipherProtocolState(7, model,
             new(8, 8, 100, 0, gadgets, []));
         await SetAccount(store, before);
         var board = new string[][]
@@ -180,6 +184,158 @@ public sealed class MathVersionRecoveryTests
         Assert.Single(wallet.JournalEntries);
     }
 
+    [Theory]
+    [InlineData("prepared")]
+    [InlineData("reserved")]
+    [InlineData("outcome_prepared")]
+    [InlineData("settled")]
+    public async Task BookCashRecoveryKeepsItsOriginalSelectionAndCompleteEarnedBonus(string status)
+    {
+        var scenario = BonusBookScenario.Value;
+        var store = new InMemoryCipherProtocolRoundStore();
+        var wallet = new LocalTestWallet();
+        var before = new CipherProtocolState(7, CipherProtocolDefinition.BookMathModelId, null);
+        var seededRandom = new BookSelectionRandom(scenario.Choice);
+        var original = await SeedOperation(store, wallet, before, status, seededRandom);
+        await RoundTripPersistedSnapshot(store, original.Request);
+        var recoveryRandom = new BookSelectionRandom(scenario.Choice, failIfUsed: original.Outcome is not null);
+        var service = Service(store, recoveryRandom, wallet, wallet, enabled: false);
+
+        Assert.True((await service.ReadStateAsync(Account, Token)).Enabled);
+        var result = await service.SpinAsync(Account, original.Request, Token);
+        Assert.Equal(original.Outcome is null ? 1 : 0, recoveryRandom.Calls);
+        Assert.Equal(1, seededRandom.Calls + recoveryRandom.Calls);
+        Assert.Equal(CipherProtocolDefinition.BookMathModelId, result.MathModelId);
+        Assert.NotNull(result.State.Bonus);
+        Assert.Equal(scenario.EntryIndex, result.State.RoundPlan!.EntryIndex);
+        Assert.Equal(1, result.State.RoundPlan.NextSpinIndex);
+        Assert.Equal(scenario.EntryIndex, result.Outcome.Receipt.Book!.EntryIndex);
+        Assert.NotNull(result.Outcome.Receipt.Book.Selection);
+        if (original.Outcome is not null) Assert.Equal(Json(original.Outcome), Json(result.Outcome));
+        if (original.Result is not null) Assert.Equal(Json(original.Result), Json(result));
+        Assert.True(CipherProtocolEngine.VerifyReplay(before, result.Outcome));
+
+        await CompleteBookCycle(store, wallet, result.State, result.Outcome.WinCents, scenario.Entry);
+        // Even after the entire cycle advances, the triggering request remains its original cash reply.
+        var forbidden = Service(store, new CountingRandom(true), wallet, wallet, enabled: false);
+        Assert.Equal(Json(result), Json(await forbidden.SpinAsync(Account, original.Request, Token)));
+        Assert.False((await forbidden.ReadStateAsync(Account, Token)).Enabled);
+        Assert.Single(wallet.JournalEntries, entry => entry.AmountCents < 0);
+    }
+
+    [Theory]
+    [InlineData("prepared")]
+    [InlineData("reserved")]
+    [InlineData("outcome_prepared")]
+    [InlineData("settled")]
+    public async Task BookBonusRecoveryKeepsItsPersistedPlanWithoutSelectingAnotherRound(string status)
+    {
+        var scenario = BonusBookScenario.Value;
+        var store = new InMemoryCipherProtocolRoundStore();
+        var wallet = new LocalTestWallet();
+        await SetAccount(store, new(0, CipherProtocolDefinition.BookMathModelId, null));
+        var cashRandom = new BookSelectionRandom(scenario.Choice);
+        var cash = await Service(store, cashRandom, wallet, wallet).SpinAsync(Account, Request(), Token);
+        Assert.Equal(1, cashRandom.Calls);
+        Assert.NotNull(cash.State.RoundPlan);
+        var original = await SeedOperation(store, wallet, cash.State, status, new CountingRandom(true));
+        await RoundTripPersistedSnapshot(store, original.Request);
+        var service = Service(store, new CountingRandom(true), wallet, wallet, enabled: false);
+
+        var result = await service.SpinAsync(Account, original.Request, Token);
+        Assert.True(result.Outcome.IsBonusSpin);
+        Assert.Equal(0, original.DebitCents);
+        Assert.Equal(scenario.EntryIndex, result.Outcome.Receipt.Book!.EntryIndex);
+        Assert.Equal(1, result.Outcome.Receipt.Book.SpinIndex);
+        Assert.Null(result.Outcome.Receipt.Book.Selection);
+        if (original.Outcome is not null) Assert.Equal(Json(original.Outcome), Json(result.Outcome));
+        if (original.Result is not null) Assert.Equal(Json(original.Result), Json(result));
+        Assert.True(CipherProtocolEngine.VerifyReplay(cash.State, result.Outcome));
+        Assert.Equal(Json(result), Json(await service.SpinAsync(Account, original.Request, Token)));
+
+        await CompleteBookCycle(store, wallet, result.State,
+            cash.Outcome.WinCents + result.Outcome.WinCents, scenario.Entry);
+        Assert.Equal(Json(cash), Json(await service.SpinAsync(Account,
+            new CipherProtocolSpinRequest(cash.OperationId, 100), Token)));
+        Assert.Single(wallet.JournalEntries, entry => entry.AmountCents < 0);
+    }
+
+    [Fact]
+    public async Task LostBookBonusCompletionReplyRecoversTheSameAwardOnceAndPreservesLockedWager()
+    {
+        var scenario = BonusBookScenario.Value;
+        var store = new InMemoryCipherProtocolRoundStore();
+        var wallet = new LocalTestWallet();
+        await SetAccount(store, new(0, CipherProtocolDefinition.BookMathModelId, null));
+        var cash = await Service(store, new BookSelectionRandom(scenario.Choice), wallet, wallet)
+            .SpinAsync(Account, Request(), Token);
+        var request = Request();
+        var originalPlan = Json(cash.State.RoundPlan);
+        var locked = await Assert.ThrowsAsync<CipherProtocolRequestException>(() =>
+            Service(store, new CountingRandom(true), wallet, wallet, enabled: false)
+                .SpinAsync(Account, request with { WagerCents = 200 }, Token));
+        Assert.Equal("bonus_wager_locked", locked.Code);
+        var view = await store.ExecuteAsync(Account, null,
+            value => new CipherProtocolStoreMutation<CipherProtocolStoreView>(value), Token);
+        Assert.Equal(originalPlan, Json(view.Account.State.RoundPlan));
+        Assert.Null(view.Account.PendingOperationId);
+
+        await Assert.ThrowsAsync<GameWalletUnavailableException>(() =>
+            Service(store, new CountingRandom(true), new LostCompletionReply(wallet), wallet, enabled: false)
+                .SpinAsync(Account, request, Token));
+        var saved = await Read(store, request);
+        var recovery = Service(store, new CountingRandom(true), wallet, wallet, enabled: false);
+        var result = await recovery.SpinAsync(Account, request, Token);
+        Assert.Equal(Json(saved.Outcome), Json(result.Outcome));
+        Assert.Equal(Json(result), Json(await recovery.SpinAsync(Account, request, Token)));
+        Assert.True(CipherProtocolEngine.VerifyReplay(cash.State, result.Outcome));
+        await CompleteBookCycle(store, wallet, result.State,
+            cash.Outcome.WinCents + result.Outcome.WinCents, scenario.Entry);
+    }
+
+    private sealed record BookScenario(int Choice, int EntryIndex, CipherProtocolRoundBook.Entry Entry);
+    private static readonly Lazy<BookScenario> BonusBookScenario = new(() =>
+    {
+        var choice = 0;
+        for (var index = 0; index < CipherProtocolRoundBook.Entries.Length; index++)
+        {
+            var entry = CipherProtocolRoundBook.Entries[index];
+            var native = new CipherProtocolEngine(new CipherProtocolBookRandom(entry.Seed))
+                .Spin(100, new(0, V2MathModelId, null), Guid.Parse("4cc29e34-d424-408b-87f0-b5cc4ffdd79e"));
+            if (native.State.Bonus is not null) return new(choice, index, entry);
+            choice = checked(choice + entry.Weight);
+        }
+        throw new Xunit.Sdk.XunitException("The production book must contain an earned bonus cycle.");
+    });
+
+    private static async Task CompleteBookCycle(InMemoryCipherProtocolRoundStore store, LocalTestWallet wallet,
+        CipherProtocolState state, long awards, CipherProtocolRoundBook.Entry entry)
+    {
+        var service = Service(store, new CountingRandom(true), wallet, wallet, enabled: false);
+        var spins = 0;
+        while (state.Bonus is not null)
+        {
+            Assert.InRange(++spins, 1, CipherProtocolDefinition.MaximumBonusSpins);
+            var request = Request();
+            var before = state;
+            var result = await service.SpinAsync(Account, request, Token);
+            Assert.True(result.Outcome.IsBonusSpin);
+            Assert.True(CipherProtocolEngine.VerifyReplay(before, result.Outcome));
+            Assert.Equal(Json(result), Json(await service.SpinAsync(Account, request, Token)));
+            awards = checked(awards + result.Outcome.WinCents);
+            state = result.State;
+        }
+        Assert.Null(state.RoundPlan);
+        Assert.Equal(entry.CycleAwardTenths * 10, awards);
+        Assert.Equal(100_000 - 100 + awards, (await wallet.GetStateAsync(Account, Token)).SlotsCreditsBalanceCents);
+        Assert.Equal(-100, Assert.Single(wallet.JournalEntries, item => item.AmountCents < 0).AmountCents);
+    }
+
+    private static Task<bool> RoundTripPersistedSnapshot(ICipherProtocolRoundStore store, CipherProtocolSpinRequest request) =>
+        store.ExecuteAsync(Account, request.OperationId, view => new CipherProtocolStoreMutation<bool>(true,
+            JsonSerializer.Deserialize<CipherProtocolAccountData>(Json(view.Account), CipherProtocolPaidContract.Json),
+            JsonSerializer.Deserialize<CipherProtocolOperation>(Json(view.Operation), CipherProtocolPaidContract.Json)), Token);
+
     private static ImmutableArray<CipherProtocolGadgetState> EmptyGadgets() =>
         Enumerable.Range(0, 5).Select(_ => new CipherProtocolGadgetState(null, 0, false)).ToImmutableArray();
     private static int SymbolDraw(string symbol) => CipherProtocolDefinition.SymbolWeights
@@ -191,7 +347,7 @@ public sealed class MathVersionRecoveryTests
             value => new CipherProtocolStoreMutation<CipherProtocolOperation>(value.Operation!), Token);
 
     private static async Task<CipherProtocolOperation> SeedOperation(InMemoryCipherProtocolRoundStore store,
-        LocalTestWallet wallet, CipherProtocolState before, string status)
+        LocalTestWallet wallet, CipherProtocolState before, string status, IGameRandomSource? random = null)
     {
         var request = Request();
         var id = Guid.NewGuid();
@@ -209,7 +365,7 @@ public sealed class MathVersionRecoveryTests
         operation = operation with { Reservation = reserved, Status = "reserved" };
         await Save(operation);
         if (status == "reserved") return operation;
-        var outcome = new CipherProtocolEngine(new CountingRandom()).Spin(request.WagerCents, before, id);
+        var outcome = new CipherProtocolEngine(random ?? new CountingRandom()).Spin(request.WagerCents, before, id);
         operation = operation with { Outcome = outcome, OutcomeSha256 = CipherProtocolPaidContract.Hash(outcome), Status = "outcome_prepared" };
         await Save(operation);
         if (status == "outcome_prepared") return operation;
@@ -233,6 +389,18 @@ public sealed class MathVersionRecoveryTests
             if (failIfUsed) throw new Xunit.Sdk.XunitException("Recovery/admission must not draw a new outcome.");
             Calls++;
             return 0;
+        }
+    }
+    private sealed class BookSelectionRandom(int choice, bool failIfUsed = false) : IGameRandomSource
+    {
+        public int Calls { get; private set; }
+        public int Next(int maximumExclusive)
+        {
+            if (failIfUsed) throw new Xunit.Sdk.XunitException("A saved book round must not be selected again.");
+            Calls++;
+            Assert.Equal(CipherProtocolRoundBook.TotalWeight, maximumExclusive);
+            Assert.InRange(choice, 0, maximumExclusive - 1);
+            return choice;
         }
     }
     private sealed class ScriptedRandom(IEnumerable<int> draws) : IGameRandomSource

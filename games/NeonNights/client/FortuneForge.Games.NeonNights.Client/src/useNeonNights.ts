@@ -11,8 +11,9 @@ import { createNeonApi, NeonRequestError } from './api.js'
 import { getNeonWinReaction, getNeonWinTier, NEON_NIGHTS_SOUNDS, neonBaseMusic, neonCarMusicCueId, neonDiscoMusic, type NeonWinTier } from './audio.js'
 import { neonCabinet, neonDefaultWagerIndex, neonRules, neonSymbols } from './manifest.js'
 import { discoInitialReels } from './disco.js'
+import { neonCurrentMathVersion, type NeonMathVersion } from './mathRules.js'
 import { presentNitroExpansion, stopNitroReels, type NitroPresentation } from './nitroPresentation.js'
-import { emptyNeonState, getNeonCharge, getNeonRows, getNeonWager, isCarPlayMode, neonCarPlayMode, previewRound, stepDiscoMultiplier } from './roundState.js'
+import { emptyNeonState, getNeonCharge, getNeonRows, getNeonWager, isCarPlayMode, neonCarPlayMode, stepDiscoMultiplier } from './roundState.js'
 import type { NeonCarRespinResult, NeonCascadeStep, NeonDiscoMultiplier, NeonNightsGameProps, NeonNitroChoice, NeonSpinResult, NeonState, NeonSymbolId, NeonTriggerSymbol } from './types.js'
 
 type CascadeFrame = Pick<NeonCascadeStep, 'cleared' | 'dropRows'> & { phase: 'award' | 'clear' | 'drop'; step: number }
@@ -61,6 +62,7 @@ export function useNeonNights({ account, demoMode = false, authenticatedFetch, o
   const [spinAvailability, setSpinAvailability] = useState<'checking' | 'available' | 'unavailable'>('checking')
   const [spinError, setSpinError] = useState<string | null>(null)
   const [hasCompletedSpin, setHasCompletedSpin] = useState(false)
+  const [resultMathVersion, setResultMathVersion] = useState<NeonMathVersion | null | undefined>()
   const [completedBaseSpins, setCompletedBaseSpins] = useState(0)
   const [winningPaylines, setWinningPaylines] = useState<PaylinePayout[]>([])
   const [resultKey, setResultKey] = useState(0)
@@ -83,7 +85,6 @@ export function useNeonNights({ account, demoMode = false, authenticatedFetch, o
   const [respinDismissPending, setRespinDismissPending] = useState(false)
   const [respinAttempt, setRespinAttempt] = useState<{ spinId: string; reelIndex: number } | null>(null)
   const [roundWinnings, setRoundWinnings] = useState(0)
-  const [isAdminTriggering, setIsAdminTriggering] = useState(false)
   const [isHelpOpen, setIsHelpOpen] = useState(false)
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   const [isSymbolGuideOpen, setIsSymbolGuideOpen] = useState(false)
@@ -133,7 +134,9 @@ export function useNeonNights({ account, demoMode = false, authenticatedFetch, o
   useEffect(() => { onSpinStateChange?.(isSpinning); return () => onSpinStateChange?.(false) }, [isSpinning, onSpinStateChange])
 
   const restoreState = useCallback((loaded: NeonState) => {
-    setState(loaded)
+    const restoredMathVersion = loaded.neonCarRespinOffer?.mathVersion ?? loaded.mathVersion
+    setState({ ...loaded, mathVersion: restoredMathVersion })
+    setResultMathVersion(restoredMathVersion)
     if (loaded.slotsCreditsBalance != null) setBalance(loaded.slotsCreditsBalance)
     setDiscoMultiplier(loaded.neonDiscoMultiplier)
     const pendingChoice = loaded.pendingNeonNitroChoice
@@ -165,6 +168,8 @@ export function useNeonNights({ account, demoMode = false, authenticatedFetch, o
       loaded.neonDiscoSpinsRemaining === recovered.neonDiscoSpinsRemaining) {
       setDisplayedReels(recovered.neonDiscoCascade?.steps.at(-1)?.reels ?? recovered.reels)
       setHasCompletedSpin(true)
+      setResultMathVersion(recovered.mathVersion)
+      setWinningPaylines(recovered.payout.paylines)
       setLastWin(toRand(recovered.payout.totalPoints))
     }
   }, [restoreState])
@@ -310,6 +315,13 @@ export function useNeonNights({ account, demoMode = false, authenticatedFetch, o
     else setDisplayedReels(current => current.map((reel, column) => reel.slice(0, 4).map((symbol, row) =>
       symbol !== 'NITRO' && neonSymbols.definitions[symbol] ? symbol : initialReels[column][row])))
     clearResult()
+    if (!demoMode && state.mathVersion !== neonCurrentMathVersion) {
+      const revision = stateRevision.current.capture()
+      try {
+        const latest = await api.state()
+        if (mounted.current && latest && stateRevision.current.isCurrent(revision)) restoreState(latest)
+      } catch { /* Retain the last authenticated state until the next successful recovery. */ }
+    }
   }
   function selectWager(nextIndex: number) {
     if (busy.current || respinSelecting || nitroChoice) return
@@ -457,13 +469,15 @@ export function useNeonNights({ account, demoMode = false, authenticatedFetch, o
         const award = toRand(result.payout.totalPoints)
         const roundWinPoints = result.neonCarRoundWinPoints ?? result.neonCarRespinOffer?.roundWinPoints
         const totalRand = roundWinPoints == null ? cents(roundWinnings + award) : toRand(roundWinPoints)
-        setState({ freeSpinsRemaining: result.freeSpinsRemaining, freeSpinWagerPoints: result.freeSpinWagerPoints,
+        setState({ mathVersion: result.nextMathVersion ?? result.mathVersion,
+          freeSpinsRemaining: result.freeSpinsRemaining, freeSpinWagerPoints: result.freeSpinWagerPoints,
           freeSpinFeatureMode: result.freeSpinFeatureMode, neonDiscoSpinsRemaining: result.neonDiscoSpinsRemaining,
           neonDiscoWagerPoints: result.neonDiscoWagerPoints,
           neonDiscoMultiplier: result.neonDiscoMultiplier, neonDiscoRoundWinPoints: result.neonDiscoRoundWinPoints,
           neonCarRoundWinPoints: result.neonCarRoundWinPoints,
           neonCarRespinOffer: result.neonCarRespinOffer, pendingNeonNitroChoice: null })
         setDisplayedReels(result.reels); setWinningPaylines(result.payout.paylines)
+        setResultMathVersion(result.mathVersion)
         setResultKey(current => current + 1); setHasCompletedSpin(true); setLastWin(award)
         playCue(getNeonWinReaction(award, toRand(result.wagerPoints)))
         const afterWager = result.slotsCreditsBalance != null ? cents(result.slotsCreditsBalance - award)
@@ -571,6 +585,7 @@ export function useNeonNights({ account, demoMode = false, authenticatedFetch, o
     const fast = isAutoSpinning
     busy.current = true; stopRequested.current = false; stateRevision.current.advance()
     const abort = new AbortController(); presentation.current = abort
+    setResultMathVersion(before.mathVersion)
     setIsSpinning(true); setIsStopRequested(false); setSpinError(null); setSkippedRespinSpinId(null); clearResult(); stopResultCues()
     if (!carPlay) setBalance(cents(balanceBefore - charge))
     if (free) {
@@ -628,6 +643,7 @@ export function useNeonNights({ account, demoMode = false, authenticatedFetch, o
       if (result.reels[0].length !== rows || result.isFreeSpin !== free || (disco && !result.neonDiscoCascade)) throw new Error('The Neon Nights result did not match the active play state.')
       if (carPlay) setBalance(cents(balanceBefore - charge))
       settledState = {
+        mathVersion: result.nextMathVersion ?? result.mathVersion,
         freeSpinsRemaining: result.freeSpinsRemaining,
         freeSpinWagerPoints: result.freeSpinWagerPoints,
         freeSpinFeatureMode: result.freeSpinFeatureMode,
@@ -689,6 +705,7 @@ export function useNeonNights({ account, demoMode = false, authenticatedFetch, o
         setDiscoMultiplier(result.neonDiscoSpinsRemaining > 0 ? result.neonDiscoMultiplier : endTier)
         setCascadeFrame(null); setWinningPaylines([])
       } else setWinningPaylines(result.payout.paylines)
+      setResultMathVersion(result.mathVersion)
       setResultKey(current => current + 1); setHasCompletedSpin(true); setLastWin(toRand(result.payout.totalPoints))
       const award = toRand(result.payout.totalPoints)
       let nextRoundWinnings = roundWinnings
@@ -773,19 +790,7 @@ export function useNeonNights({ account, demoMode = false, authenticatedFetch, o
     return () => window.clearTimeout(timer)
   }, [isSpinning, blocked, specialIntro, roundSummary, arcadeExpanding, respinSelecting, canChooseRespin, nitroChoice, spinAvailability, state.freeSpinsRemaining, state.freeSpinFeatureMode, specialStarted, isAutoSpinning, discoActive])
 
-  async function triggerAdmin(symbol: NeonTriggerSymbol) {
-    if ((!demoMode && account?.role.toLowerCase() !== 'admin') || (demoMode && !import.meta.env.DEV) || busy.current || isAdminTriggering || specialIntro || roundSummary || arcadeExpanding || nitroChoice || state.freeSpinsRemaining > 0 || state.neonDiscoSpinsRemaining > 0) return
-    setIsAdminTriggering(true); stateRevision.current.advance()
-    try {
-      const loaded = demoMode ? previewRound(symbol, selectedWagerPoints) : await api.trigger(symbol === '6' ? 'car' : 'disco-ball', selectedWagerPoints)
-      if (!mounted.current) return
-      setState(loaded); setIsAutoSpinning(false); setSpinError(null); clearResult(); setRoundWinnings(0); setSpecialStarted(false)
-      setDiscoMultiplier(loaded.neonDiscoMultiplier)
-      setDisplayedReels(current => current.map((reel, index) => Array.from({ length: 4 }, (_, row) => index === 2 && row === 1 ? symbol : reel[row] ?? initialReels[index][row])))
-      setSpecialIntro({ symbol })
-    } catch (error) { if (mounted.current) setSpinError(error instanceof Error ? error.message : 'Could not start Special Plays.') }
-    finally { if (mounted.current) setIsAdminTriggering(false) }
-  }
+
   const keyboardHandler = useRef<(event: KeyboardEvent) => void>(() => {})
   keyboardHandler.current = event => {
     if (event.defaultPrevented) return
@@ -858,8 +863,9 @@ export function useNeonNights({ account, demoMode = false, authenticatedFetch, o
   } as CSSProperties
   return { account, demoMode, audio, balance, state, activeWager, selectedWagerPoints, wagerIndex, selectWager, displayedReels, reelMotion, reelStripStyle,
     isSpinning, isAutoSpinning, setIsAutoSpinning, isStopRequested, handleSpinButtonClick, spinAvailability, spinError, setSpinError,
-    hasCompletedSpin, winningPaylines, resultKey, lastWin, winAward, cascadeFrame, nitroPresentation, discoDealPhase, discoDealStyle, discoMultiplier, specialIntro, finishSpecialIntro, arcadeExpanding, carCabinetExpanded,
-    specialActive, discoActive, roundWinnings, roundSummary, dismissRoundSummary, triggerAdmin, isAdminTriggering,
+    hasCompletedSpin, guideMathVersion: isSpinning || isRespinning || hasCompletedSpin ? resultMathVersion : state.mathVersion,
+    winningPaylines, resultKey, lastWin, winAward, cascadeFrame, nitroPresentation, discoDealPhase, discoDealStyle, discoMultiplier, specialIntro, finishSpecialIntro, arcadeExpanding, carCabinetExpanded,
+    specialActive, discoActive, roundWinnings, roundSummary, dismissRoundSummary,
     canChooseRespin, respinReels, respinSelecting, isRespinning, respinDismissPending, retryRespin,
     cancelRespinSelection, chooseRespinReel,
     nitroChoice, nitroChoiceReels, isChoosingNitro, chooseNitroReel,

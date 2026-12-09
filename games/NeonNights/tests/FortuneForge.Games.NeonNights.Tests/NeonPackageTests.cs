@@ -8,6 +8,7 @@ namespace FortuneForge.Games.NeonNights.Tests;
 
 public sealed class NeonPackageTests
 {
+    private const string LegacyFixtureVersion = NeonArcadeSlotDefinitions.PreviousFrequencyEngineVersion;
     [Fact]
     public void PackageOwnsDefinitionsWithoutAnApplicationOrAnotherGame()
     {
@@ -17,7 +18,11 @@ public sealed class NeonPackageTests
         Assert.Equal(23, game.Paylines.Count);
         Assert.Null(game.Energy);
         Assert.Null(game.FreeGames);
-        Assert.Equal(0.929m, game.Math.PayoutMultiplier);
+        Assert.Equal(0.1m, game.Math.PayoutMultiplier);
+        Assert.Equal("neon-arcade-reels-v6", game.Math.ReelSetId);
+        Assert.Equal("neon-car-reels-v2", NeonArcadeSlotDefinitions.CarReelSetId);
+        Assert.Null(game.Math.FiveMatchPityMissLimit);
+        Assert.True(NeonArcadeSlotDefinitions.UsesOutcomeBook(NeonArcadeSlotDefinitions.EngineVersion));
         Assert.All(definitions.GetReelSet(game.Math.ReelSetId)!.Reels,
             reel => Assert.Equal(4096, reel.Count));
         Assert.DoesNotContain(typeof(NeonNightsEngine).Assembly.GetReferencedAssemblies(),
@@ -34,7 +39,7 @@ public sealed class NeonPackageTests
     [Fact]
     public void NeonWildOnlyPaysThroughARealPayingSymbol()
     {
-        var definitions = new NeonDefinitionSource();
+        var definitions = new NeonDefinitionSource(LegacyFixtureVersion);
         var game = definitions.GetGame(NeonArcadeSlotDefinitions.GameId)!;
         var symbols = definitions.GetSymbolSet(game.Symbols.SymbolSetId)!;
         var paytable = definitions.GetPaytable(game.Math.PaytableId)!;
@@ -55,12 +60,12 @@ public sealed class NeonPackageTests
 
         var three = Assert.Single(Assert.Single(Pay("ACE", "ACE", "7", "FREE", "FREE").Paylines).Matches);
         Assert.Equal("7", three.Match.SymbolId);
-        Assert.Equal(279, three.AmountPoints);
+        Assert.Equal(228, three.AmountPoints);
         Assert.Equal(2, three.Match.WildPositions.Count);
 
         var five = Assert.Single(Assert.Single(Pay("2", "ACE", "ACE", "ACE", "ACE").Paylines).Matches);
         Assert.Equal("2", five.Match.SymbolId);
-        Assert.Equal(372, five.AmountPoints);
+        Assert.Equal(304, five.AmountPoints);
         Assert.Equal(4, five.Match.WildPositions.Count);
     }
 
@@ -77,7 +82,8 @@ public sealed class NeonPackageTests
         Assert.True(NeonPlayPolicy.ChargesWager(true, "car-rows"));
         Assert.False(NeonPlayPolicy.ChargesWager(true, null));
         var retrigger = NeonPlayPolicy.AdvanceAwardedPlays(6, true, "arcade-rows", 7, 150, bonus.Evidence);
-        Assert.Equal(new NeonAwardedPlayState(13, 150, "arcade-rows"), retrigger);
+        Assert.Equal(new NeonAwardedPlayState(13, 150, "arcade-rows")
+        { MathVersion = NeonArcadeSlotDefinitions.PreviousRareSpecialsEngineVersion }, retrigger);
         Assert.Equal(new NeonAwardedPlayState(0, null, null),
             NeonPlayPolicy.AdvanceAwardedPlays(0, true, null, 0, 150, null));
     }
@@ -120,20 +126,20 @@ public sealed class NeonPackageTests
         Assert.Equal("car-rows", NeonArcadeBonus.AwardedFeatureMode(captured.Evidence));
         Assert.Equal("car", Assert.Single(captured.Evidence.Activators).Kind);
         var state = NeonPlayPolicy.AdvanceAwardedPlays(0, false, null,
-            bonus.FreeSpinsAwarded, 150, bonus.Evidence);
-        Assert.Equal(new NeonAwardedPlayState(7, 150, "car-rows"), state);
+            bonus.FreeSpinsAwarded, 150, bonus.Evidence, awardedMathVersion: LegacyFixtureVersion);
+        Assert.Equal(new NeonAwardedPlayState(7, 150, "car-rows") { MathVersion = LegacyFixtureVersion }, state);
         Assert.True(NeonPlayPolicy.IsFeatureMode(state.FeatureMode));
         Assert.True(NeonPlayPolicy.ChargesWager(true, state.FeatureMode));
 
-        var stops = NeonArcadeSlotDefinitions.CreateReelSet().Reels.Select(reel => reel.IndexOf("6")).ToArray();
-        var result = new NeonNightsEngine(new Draws(stops, 73)).Spin(150, "car", false,
+        var stops = NeonArcadeSlotDefinitions.CreatePreviousCarReelSet().Reels.Select(reel => reel.IndexOf("6")).ToArray();
+        var result = new NeonNightsEngine(new Draws(stops, 73), LegacyFixtureVersion).Spin(150, "car", false,
             0, state.FeatureMode, 0, true);
         Assert.All(result.Reels, reel => Assert.Equal(7, reel.Count));
         Assert.Equal(56, result.EngineAudit.EffectiveGame.Paylines.Count);
         Assert.Equal(7, result.FreeSpinsAwarded);
-        Assert.Equal(new NeonAwardedPlayState(13, 150, "car-rows"),
+        Assert.Equal(new NeonAwardedPlayState(13, 150, "car-rows") { MathVersion = LegacyFixtureVersion },
             NeonPlayPolicy.AdvanceAwardedPlays(6, true, state.FeatureMode,
-                result.FreeSpinsAwarded, 150, result.NeonArcade));
+                result.FreeSpinsAwarded, 150, result.NeonArcade, state.MathVersion, result.EngineAudit.EngineVersion));
         Assert.Empty(NeonOutcomeReplay.Check(result, result.Payout));
     }
 
@@ -214,8 +220,8 @@ public sealed class NeonPackageTests
             ["3", "SEAL_SYNC", "SEAL_SYNC", "SEAL_SYNC"],
             ["5", "SEAL_PAW", "SEAL_SYNC", "SEAL_SYNC"]
         ];
-        var game = NeonArcadeSlotDefinitions.CreateGame();
-        var definitions = new NeonDefinitionSource();
+        var game = NeonArcadeSlotDefinitions.CreateGame(LegacyFixtureVersion);
+        var definitions = new NeonDefinitionSource(LegacyFixtureVersion);
         var symbols = definitions.GetSymbolSet(game.Symbols.SymbolSetId)!;
         var paytable = definitions.GetPaytable(game.Math.PaytableId)!;
         var evaluator = new NeonCombinationEvaluator();
@@ -513,12 +519,11 @@ public sealed class NeonPackageTests
     public void CabinetIsAbsentFromCurrentRulesWhileCapturedBonusVersionsRetainTheirRoles()
     {
         Assert.DoesNotContain(NeonArcadeSlotDefinitions.CreateSymbolSet().Symbols, symbol => symbol.Id == "SEAL_RAND");
-        Assert.All(NeonArcadeSlotDefinitions.CreateReelSet().Reels, reel =>
+        Assert.All(NeonArcadeSlotDefinitions.CreatePreviousFrequencyReelSet().Reels, reel =>
         {
             Assert.Equal(4096, reel.Count);
             Assert.DoesNotContain("SEAL_RAND", reel);
-            Assert.Equal(2, reel.Count(symbol => symbol == "6"));
-            Assert.Equal(1, reel.Count(symbol => symbol == "POWER"));
+            Assert.Equal(7, reel.Count(symbol => symbol is "6" or "POWER"));
         });
         var removed = NeonArcadeBonus.Apply(new(0, []), [["SEAL_RAND"]]);
         Assert.Empty(removed.Evidence.Activators);
@@ -538,11 +543,11 @@ public sealed class NeonPackageTests
     [Fact]
     public void ArcadeGridAndDiscoCascadesExecuteUsingOnlyTheGamePackage()
     {
-        var definitions = new NeonDefinitionSource();
+        var definitions = new NeonDefinitionSource(LegacyFixtureVersion);
         var game = definitions.GetGame(NeonArcadeSlotDefinitions.GameId)!;
         var reels = definitions.GetReelSet(game.Math.ReelSetId)!.Reels;
         var stops = reels.Select(reel => reel.IndexOf("3")).ToArray();
-        var arcade = new NeonNightsEngine(new Draws(stops, 73)).Spin(150, "arcade", false,
+        var arcade = new NeonNightsEngine(new Draws(stops, 73), LegacyFixtureVersion).Spin(150, "arcade", false,
             0, "arcade-rows", 0, true);
         Assert.All(arcade.Reels, reel => Assert.Equal(7, reel.Count));
         Assert.Equal(26, arcade.EngineAudit.EffectiveGame.Paylines.Count);
@@ -551,7 +556,7 @@ public sealed class NeonPackageTests
         Assert.NotEmpty(NeonOutcomeReplay.Check(arcade, arcade.Payout with { TotalPoints = arcade.Payout.TotalPoints + 1 }));
 
         var discoStops = NeonDiscoDefinitions.CreateReelSet().Reels.Select(reel => reel.IndexOf("2")).ToArray();
-        var disco = new NeonNightsEngine(new Draws(discoStops, 73)).Spin(150, "disco", false,
+        var disco = new NeonNightsEngine(new Draws(discoStops, 73), LegacyFixtureVersion).Spin(150, "disco", false,
             0, null, 0, false, true, neonDiscoMultiplier: 2);
         Assert.NotNull(disco.NeonDiscoCascade);
         Assert.NotEmpty(disco.NeonDiscoCascade.Steps);
@@ -660,22 +665,22 @@ public sealed class NeonPackageTests
             Assert.Equal(step.Payout.TotalPoints, step.Payout.Paylines.Sum(line => line.AmountPoints));
             Assert.All(step.Reels.SelectMany(reel => reel), symbol => Assert.Contains(symbol, NeonDiscoDefinitions.AllSymbolIds));
         });
-        Assert.Throws<ArgumentException>(() => new NeonNightsEngine(new Draws(stops, 73))
+        Assert.Throws<ArgumentException>(() => new NeonNightsEngine(new Draws(stops, 73), LegacyFixtureVersion)
             .Spin(150, "invalid", false, 0, "arcade-rows", 0, true, true));
     }
 
     private static NeonSpinOutcome SpinCarWithReels(List<List<string>> reels) =>
-        new NeonNightsEngine(new CarFixtureDefinitions(reels), new Draws([0, 0, 0, 0, 0], 73))
+        new NeonNightsEngine(new CarFixtureDefinitions(reels), new Draws([0, 0, 0, 0, 0], 73), LegacyFixtureVersion)
             .Spin(100, "nitro", false, 0, NeonArcadeBonus.PaidCarFeatureMode, 0, true);
 
     private sealed class CarFixtureDefinitions(List<List<string>> reels) : ISlotDefinitionSource
     {
-        private readonly NeonDefinitionSource definitions = new();
+        private readonly NeonDefinitionSource definitions = new(LegacyFixtureVersion);
 
         public GameDefinition? GetGame(string id) => definitions.GetGame(id);
         public SymbolSetDefinition? GetSymbolSet(string id) => definitions.GetSymbolSet(id);
         public PaytableDefinition? GetPaytable(string id) => definitions.GetPaytable(id);
-        public ReelSetDefinition? GetReelSet(string id) => id == NeonArcadeSlotDefinitions.CarReelSetId
+        public ReelSetDefinition? GetReelSet(string id) => id == NeonArcadeSlotDefinitions.PreviousCarReelSetId
             ? new() { Id = id, SymbolSetId = NeonArcadeSlotDefinitions.CarSymbolSetId, Reels = reels }
             : definitions.GetReelSet(id);
     }

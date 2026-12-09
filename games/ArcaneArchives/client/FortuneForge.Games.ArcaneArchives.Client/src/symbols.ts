@@ -6,6 +6,7 @@ import guide from './assets/rules/symbol-guide.json' with { type: 'json' }
 import { ARCANE_ARCHIVES_VISUALS as art } from './visuals'
 
 export const ARCANE_ARCHIVES_GAME_ID = 'arcane-archives-v1'
+export const ARCANE_TOME_UNLOCK_INSTRUCTION = `Match ${guide.tomeGrimoireMatchLength}+ Grimoires consecutively on a payline`
 
 const paylineSymbols = {
   '2': { label: 'Ogham Right', image: art.oghamRight },
@@ -46,7 +47,8 @@ export const ARCANE_ARCHIVES_SYMBOLS: SlotSymbolSet = {
       firstLabel: '',
       firstValue: `${multiplier}×`,
     })),
-    { symbol: 'ACE', firstLabel: '', firstValue: `Unlocks a ${guide.tomeBoostedSpins}-spin Tome boost` },
+    { symbol: 'ACE', firstLabel: '', firstValue: ARCANE_TOME_UNLOCK_INSTRUCTION,
+      details: [{ label: 'Tome', text: `Unlocks a ${guide.tomeBoostedSpins}-spin boost. Scattered Grimoires do not unlock it.` }] },
     ...guide.potions.map(({ ingredientId, name, effect, secondaryPotency }) => ({
       symbol: ingredientId,
       firstLabel: '',

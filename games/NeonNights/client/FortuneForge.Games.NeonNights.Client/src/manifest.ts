@@ -4,7 +4,7 @@ import { NEON_NIGHTS_SOUNDS } from './audio.js'
 import { neonCarPlayMode, neonDiscoRoundSpins } from './roundState.js'
 import { NEON_GAME_ID } from './types.js'
 import wordmark from './assets/symbols/neon-nights-wordmark-v1.webp'
-import payoutSchedule from './assets/rules/payout-schedule-v20.json' with { type: 'json' }
+import { getNeonMathRules, neonCurrentMathVersion, neonJackpotLabel, type NeonMathVersion } from './mathRules.js'
 import wagering from './assets/rules/wagering.json' with { type: 'json' }
 
 const definitions = {
@@ -26,12 +26,14 @@ const definitions = {
 const animationWeights = { '2': 232, '3': 927, '4': 232, '5': 232, '6': 2, '7': 232, ACE: 160, FREE: 16, POWER: 1, BANANA: 202, SEAL_SYNC: 512, SEAL_ROWS: 836, SEAL_PAW: 512 }
 const animationPool = Object.entries(animationWeights).flatMap(([symbol, weight]) => Array.from({ length: weight }, () => symbol))
 const linePayouts = [['7', 3, 11], ['SEAL_PAW', 2, 8], ['4', 1, 7], ['5', 2, 6], ['SEAL_ROWS', 1, 5], ['2', 1, 4], ['SEAL_SYNC', 1, 4], ['3', 1, 2]] as const
+const payoutSchedule = getNeonMathRules(neonCurrentMathVersion)
 export const neonSymbols: SlotSymbolSet = {
   id: 'neon-nights-arcade-symbols-v3', serverSymbolSetId: 'neon-arcade-symbols-v3', definitions,
   animationSymbolIds: animationPool.map((_, index) => animationPool[(index * 811 + 331) % animationPool.length]),
   guidePayoutScale: payoutSchedule.base, guideSymbolGroups: [['2', '4', '5', '7']],
   guideEntries: [
-    { symbol: 'BANANA', compactInSidePanel: true, payoutScale: 1, firstLabel: '3 in a line', firstValue: '12×' },
+    { symbol: 'BANANA', compactInSidePanel: true, payoutScale: 1, firstLabel: '3 in a line', firstValue: `${payoutSchedule.sevenPatternMultiplier}×`,
+      secondLabel: 'Full board', secondValue: `${payoutSchedule.jackpot!.multiplier}×` },
     ...linePayouts.map(([symbol, three, five]) => ({ symbol, compactInSidePanel: true, firstLabel: '3', firstValue: `${three}×`, secondLabel: '5', secondValue: `${five}×` })),
     { symbol: 'ACE', compactInSidePanel: true, firstLabel: 'Wild', firstValue: 'Substitutes on paylines' },
     { symbol: 'FREE', compactInSidePanel: true, firstLabel: 'Each BONUS', firstValue: '+25% to payline wins' },
@@ -40,6 +42,15 @@ export const neonSymbols: SlotSymbolSet = {
   ],
 }
 export const neonCarSymbols: SlotSymbolSet = { ...neonSymbols, guidePayoutScale: payoutSchedule.car }
+export function getNeonSymbols(mathVersion?: NeonMathVersion | null, carPlay = false): SlotSymbolSet {
+  const rules = getNeonMathRules(mathVersion)
+  return { ...neonSymbols, guidePayoutScale: carPlay ? rules.car : rules.base,
+    guideEntries: neonSymbols.guideEntries!.map(entry => entry.symbol === 'BANANA' ? {
+      symbol: entry.symbol, compactInSidePanel: true, payoutScale: 1,
+      firstLabel: '3 in a line', firstValue: `${rules.sevenPatternMultiplier}×`,
+      ...(rules.jackpot ? { secondLabel: 'Full board', secondValue: `${rules.jackpot.multiplier}×` } : {}),
+    } : entry) }
+}
 export const neonCabinet: SlotCabinetTheme = {
   id: 'neon-nights-cabinet-v1', chrome: 'simple', accessibleName: 'Neon Nights themed slot machine',
   eyebrow: 'Fortune Forge presents', title: 'Neon Nights', subtitle: 'Light Up the Midnight Jackpot',
@@ -58,11 +69,21 @@ export const neonHelp: SlotHelpDefinition = {
   paylineCount: 23, paylinePatternIds: Array.from({ length: 23 }, (_, index) => index + 1),
   extraSections: [
     { badge: '+25%', title: 'BONUS boosts', body: 'Each BONUS sign anywhere on the board adds 25% to the spin’s payline wins. Two signs add 50%, three add 75%, and so on. The boost applies to paying lines only; it does not multiply triple-sevens pattern prizes or award free spins.' },
-    { badge: '777', title: 'Triple sevens', body: 'Three triple-sevens symbols in a row, column or diagonal pay 12× the wager per qualifying pattern.' },
+    { badge: '777', title: 'Triple sevens', body: `Three triple-sevens symbols in a row, column or diagonal pay ${payoutSchedule.sevenPatternMultiplier}× the wager per qualifying pattern.` },
+    { badge: '777', title: 'Full-board jackpot', body: `${neonJackpotLabel}. Fill all 20 base-game positions or all 35 Car Play positions with triple-sevens symbols. This single award replaces the overlapping triple-sevens pattern prizes. It is unavailable during Disco Plays.` },
+    { badge: '≈', title: 'Award rounding', body: `The combined payline and BONUS prize, and each Disco cascade step, are rounded to the nearest ${payoutSchedule.returnQuantum}× the wager.` },
     { badge: '7', title: 'Car Plays', body: 'A sports car starts 7 paid Car Plays at the triggering wager. The cabinet expands to seven rows, and base-game paylines repeat at every height where they fit. Landing a sports car during Car Plays adds 7 more plays. After each paid Car spin with no win, you can respin one reel for free.' },
     { badge: 'N₂O', title: 'Nitro Wild', body: 'During Car Plays, the first Nitro on reels 1–4 charges the reel to its right. If the charged reel also lands a Nitro, the reel after that turns Wild. When the pair lands on reels 4 and 5, choose any reel to turn Wild.' },
     { badge: String(neonDiscoRoundSpins), title: 'Disco Plays', body: `A disco ball starts ${neonDiscoRoundSpins} paid Disco spins at the triggering wager using seven paying symbols and a Disco WILD. The wager stays locked for the round. Match four or more identical symbols touching horizontally or vertically. WILD substitutes in one paying group per cascade. Each winning board raises the multiplier from ×1 through ×2, ×3 and ×5. The multiplier carries into the next spin and drops one tier on a spin with no wins.` },
   ],
+}
+export function getNeonHelp(mathVersion?: NeonMathVersion | null): SlotHelpDefinition {
+  const rules = getNeonMathRules(mathVersion)
+  return { ...neonHelp, extraSections: neonHelp.extraSections!
+    .filter(section => rules.jackpot !== null || section.title !== 'Full-board jackpot')
+    .filter(section => rules.returnQuantum !== null || section.title !== 'Award rounding')
+    .map(section => section.title === 'Triple sevens' ? { ...section,
+      body: `Three triple-sevens symbols in a row, column or diagonal pay ${rules.sevenPatternMultiplier}× the wager per qualifying pattern.` } : section) }
 }
 export const neonDefaultWagerIndex = (wagering.defaultPoints - wagering.minimumPoints) / wagering.incrementPoints
 export const neonRules = {

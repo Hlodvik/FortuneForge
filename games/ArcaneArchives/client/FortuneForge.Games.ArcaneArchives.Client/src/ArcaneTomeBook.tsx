@@ -1,8 +1,8 @@
 // Edited: 2026-11-18T19:05:53-06:00 | Computer: Vinnabok
 import { useEffect, useRef, useState } from 'react'
 import { getSlotSymbolDefinition } from '@fortuneforge/slot-client-core'
-import type { SlotTomePanelProps } from './arcaneFeatures'
-import { ARCANE_ARCHIVES_SYMBOLS } from './symbols'
+import type { SlotTomePanelProps, SlotTomeState } from './arcaneFeatures'
+import { ARCANE_ARCHIVES_SYMBOLS, ARCANE_TOME_UNLOCK_INSTRUCTION } from './symbols'
 import lectern from './assets/art/optimized/arcane-archives-lectern-blank-tome-layer-v1.webp'
 import pageTurnAtlas from './assets/art/tome/arcane-tome-page-flip-overlay-v1.png'
 import './tomeBook.css'
@@ -27,10 +27,40 @@ function pageTurnFrames(direction: Turn): Keyframe[] {
   })
 }
 
+export function getArcaneTomeSelection(state: SlotTomeState) {
+  const pageIndex = Math.max(0, state.pages.findIndex(page => page.id === (state.activePage ?? state.selectedPage)))
+  return { pageIndex, page: state.pages[pageIndex] }
+}
+
+export function ArcaneTomeSpread({ state, showIngredientTotals = false, turning = false, announce = false }: {
+  state: SlotTomeState
+  showIngredientTotals?: boolean
+  turning?: boolean
+  announce?: boolean
+}) {
+  const { pageIndex, page } = getArcaneTomeSelection(state)
+  if (!page) return null
+
+  return <article className="arcane-tome-book__spread" aria-live={announce ? 'polite' : undefined} data-turning={turning || undefined}>
+    <div className="arcane-tome-book__page-title">
+      <h3>{page.label}</h3>
+      <small>{pageIndex + 1} / {state.pages.length}</small>
+    </div>
+    <ul aria-label="Boosted ingredients">
+      {page.ingredients.map(id => {
+        const ingredient = getSlotSymbolDefinition(ARCANE_ARCHIVES_SYMBOLS, id)
+        return <li key={id}>
+          <img src={ingredient.image} alt="" />
+          <span>{ingredient.label}{showIngredientTotals && <small> · {state.ingredients[id] ?? 0}</small>}</span>
+        </li>
+      })}
+    </ul>
+  </article>
+}
+
 export function ArcaneTomeBook({ state, disabled, reducedMotion, onChangePage, showIngredientTotals }: TomeBookProps) {
   const { pages } = state
-  const pageIndex = Math.max(0, pages.findIndex(page => page.id === (state.activePage ?? state.selectedPage)))
-  const page = pages[pageIndex]
+  const { pageIndex, page } = getArcaneTomeSelection(state)
   const isActive = state.activePage !== null
   const [turn, setTurn] = useState<Turn | null>(null)
   const [atlasReady, setAtlasReady] = useState(false)
@@ -83,21 +113,7 @@ export function ArcaneTomeBook({ state, disabled, reducedMotion, onChangePage, s
         {playingTurn && <span className="arcane-tome-book__turn" ref={overlayRef} aria-hidden="true"
           data-turn-direction={playingTurn}
           style={{ backgroundImage: `url("${pageTurnAtlas}")`, backgroundSize: `${columns * 100}% ${rows * 100}%` }} />}
-        <article className="arcane-tome-book__spread" aria-live="polite" data-turning={playingTurn !== null || undefined}>
-          <div className="arcane-tome-book__page-title">
-            <h3>{page.label}</h3>
-            <small>{pageIndex + 1} / {pages.length}</small>
-          </div>
-          <ul aria-label="Boosted ingredients">
-            {page.ingredients.map(id => {
-              const ingredient = getSlotSymbolDefinition(ARCANE_ARCHIVES_SYMBOLS, id)
-              return <li key={id}>
-                <img src={ingredient.image} alt="" />
-                <span>{ingredient.label}{showIngredientTotals && <small> · {state.ingredients[id] ?? 0}</small>}</span>
-              </li>
-            })}
-          </ul>
-        </article>
+        <ArcaneTomeSpread state={state} showIngredientTotals={showIngredientTotals} turning={playingTurn !== null} announce />
       </div>
     </div>
     <div className="arcane-tome-book__controls">
@@ -115,7 +131,7 @@ export function ArcaneTomeBook({ state, disabled, reducedMotion, onChangePage, s
         ? `${page.label} · ${state.boostedSpinsRemaining} boosted ${state.boostedSpinsRemaining === 1 ? 'spin' : 'spins'} left`
         : state.grimoireReady
           ? 'Activate this page to spin again and collect two units per featured ingredient landing for five paid spins.'
-          : 'Land a Grand Grimoire to activate a page. Its featured ingredients give two units per landing for five paid spins.'}</p>
+          : `${ARCANE_TOME_UNLOCK_INSTRUCTION} to activate a page. Its featured ingredients give two units per landing for five paid spins.`}</p>
       {state.grimoireReady && !isActive && <button className="arcane-tome-activate" type="button"
         disabled={turnDisabled} onClick={() => onChangePage(page.id, true)}>Activate {page.label}</button>}
     </div>

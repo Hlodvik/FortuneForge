@@ -1,6 +1,7 @@
 import type { GridPosition } from '@fortuneforge/slot-client-core'
 import { createPreparedSlotSpinStore, isPreparedSlotSpin, preparedSlotSpinHeaders, preparedSlotSpinPath, type PreparedSlotSpin } from '@fortuneforge/slot-client-core/preparedSpin'
 import { stepDiscoMultiplier } from './roundState.js'
+import { getNeonMathRules, isNeonMathVersion, neonJackpot } from './mathRules.js'
 import { NEON_GAME_ID, NEON_CAR_SYMBOL_SET_ID, NEON_DISCO_SYMBOL_SET_ID, NEON_PREVIOUS_DISCO_SYMBOL_SET_ID, discoMultipliers, neonBaseSymbolIds, neonCarSymbolIds, neonDiscoPayingSymbolIds, neonDiscoSymbolIds, type NeonAuthenticatedFetch, type NeonCarRespinOffer, type NeonCarRespinResult, type NeonDiscoMultiplier, type NeonNitroChoice, type NeonPendingChoiceResponse, type NeonSpinRequest, type NeonSpinResult, type NeonState, type NeonSymbolId } from './types.js'
 
 type Problem = { error?: string; detail?: string; code?: string; available?: number; required?: number; freeSpinsRemaining?: number; retryAfterMilliseconds?: number; pendingOperation?: unknown; preparedOperationPending?: boolean }
@@ -98,13 +99,15 @@ function clusterCells(paid: ValidatedPayout, board: NeonSpinResult['reels'], wil
   return all.size > 0 && total === paid.totalPoints ? all : null
 }
 function isCarRespinOffer(value: unknown): value is NeonCarRespinOffer {
-  return record(value) && typeof value.spinId === 'string' && value.spinId.length > 0 &&
+  return record(value) && (value.mathVersion == null || isNeonMathVersion(value.mathVersion)) &&
+    typeof value.spinId === 'string' && value.spinId.length > 0 &&
     reels(value.reels, 7, neonCarSymbolIds) && natural(value.roundWinPoints) && Array.isArray(value.eligibleReels) &&
     value.eligibleReels.every(index => natural(index) && index < 5) &&
     new Set(value.eligibleReels).size === value.eligibleReels.length
 }
 export function isNeonState(value: unknown): value is NeonState {
-  return record(value) && natural(value.freeSpinsRemaining) && natural(value.neonDiscoSpinsRemaining) && discoMultiplier(value.neonDiscoMultiplier) &&
+  return record(value) && (value.mathVersion == null || isNeonMathVersion(value.mathVersion)) &&
+    natural(value.freeSpinsRemaining) && natural(value.neonDiscoSpinsRemaining) && discoMultiplier(value.neonDiscoMultiplier) &&
     (value.freeSpinWagerPoints === null || natural(value.freeSpinWagerPoints)) &&
     (value.neonDiscoWagerPoints == null || natural(value.neonDiscoWagerPoints) && value.neonDiscoWagerPoints > 0) &&
     (value.freeSpinFeatureMode === null || typeof value.freeSpinFeatureMode === 'string') &&
@@ -180,6 +183,9 @@ export function isNeonSpinResult(value: unknown): value is NeonSpinResult {
       ((activator.kind === 'car' && activator.symbolId === '6') || (activator.kind === 'disco-ball' && activator.symbolId === 'POWER')) &&
       Array.isArray(activator.positions) && activator.positions.every(cell => position(cell, (value.reels as NeonSpinResult['reels'])[0].length)))) return false
   if (car ? value.isFreeSpin !== true || !validNitroWild(value.neonNitroWild, value.reels) : value.neonNitroWild != null) return false
+  if (value.nextMathVersion != null && !isNeonMathVersion(value.nextMathVersion)) return false
+  if (!validJackpot(value.payout as ValidatedPayout, value.reels, value.wagerPoints as number,
+    value.mathVersion as NeonState['mathVersion'], value.bananaBonusPoints as number, disco, car, value.isFreeSpin as boolean)) return false
   if (state.pendingNeonNitroChoice != null) return false
   const offer = state.neonCarRespinOffer
   if (offer && (!car || offer.spinId !== value.spinId || !sameBoard(offer.reels, value.reels))) return false
@@ -206,6 +212,26 @@ export function isNeonSpinResult(value: unknown): value is NeonSpinResult {
     expectedMultiplier = stepDiscoMultiplier(step.multiplier, 1)
   }
   return total === cascade.totalPoints
+}
+
+function validJackpot(paid: ValidatedPayout, board: NeonSpinResult['reels'], wager: number,
+  version: NeonState['mathVersion'], sevenPoints: number, disco: boolean, car: boolean, awardedPlay: boolean) {
+  const awards = paid.paylines.filter(line => line.paylineId === neonJackpot.awardId)
+  const enabled = getNeonMathRules(version).jackpot !== null
+  const fullBoard = !disco && board.every(reel => reel.every(symbol => symbol === 'BANANA'))
+  if (awards.length === 0) return !enabled || !fullBoard
+  if (!enabled || !fullBoard || awards.length !== 1 || paid.paylines.length !== 1 ||
+    board[0].length !== (car ? 7 : 4) || !car && awardedPlay) return false
+  const line = awards[0]
+  if (line.matches.length !== 1) return false
+  const award = line.matches[0]
+  const match = award.match
+  const cells = new Set(match.positions.map(cellKey))
+  const amount = wager * neonJackpot.multiplier
+  return Number.isSafeInteger(amount) && paid.totalPoints === amount && line.amountPoints === amount &&
+    award.amountPoints === amount && sevenPoints === amount && award.multiplier === neonJackpot.multiplier &&
+    match.symbolId === 'BANANA' && match.matchLength === board.length * board[0].length &&
+    match.positions.length === match.matchLength && cells.size === match.matchLength && match.wildPositions.length === 0
 }
 function isCarRespinResult(value: unknown, spinId: string, selectedReel: number): value is NeonCarRespinResult {
   if (!record(value) || value.sourceSpinId !== spinId || value.reelIndex !== selectedReel || !natural(value.stopIndex) ||
@@ -328,10 +354,6 @@ export function createNeonApi(authenticatedFetch?: NeonAuthenticatedFetch, accou
       const response = await authenticated('/api/slots/neon/car-respin/dismiss', { method: 'POST', body: JSON.stringify({ spinId }) })
       if (!response.ok) await responseJson(response)
     },
-    async trigger(kind: 'car' | 'disco-ball', wagerPoints: number): Promise<NeonState> {
-      const response = await authenticated('/api/slots/admin/neon-trigger', { method: 'POST', body: JSON.stringify({ symbol: kind, wagerPoints }) })
-      if (!response.ok) await responseJson(response)
-      return this.state()
-    },
+
   }
 }

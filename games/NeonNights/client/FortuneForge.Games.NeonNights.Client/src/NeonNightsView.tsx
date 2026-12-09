@@ -6,7 +6,8 @@ import {
 } from '@fortuneforge/slot-client-core'
 import { WinningPaylines, type ActivePaidPath } from '@fortuneforge/client-presentation/slots/paylines'
 import { neonDiscoMusic } from './audio.js'
-import { neonCabinet, neonCarSymbols, neonRules, neonSymbols } from './manifest.js'
+import { getNeonSymbols, neonCabinet, neonCarSymbols, neonRules, neonSymbols } from './manifest.js'
+import { neonJackpot, neonJackpotLabel } from './mathRules.js'
 import { NeonDiscoFloor } from './components/NeonDiscoFloor.js'
 import { NeonDiscoClusters } from './components/NeonDiscoClusters.js'
 import { NeonDiscoHelp } from './components/NeonDiscoHelp.js'
@@ -22,7 +23,6 @@ import './styles.css'
 import './components/NeonDiscoIntroFlare.css'
 
 const money = (amount: number) => `R${new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount)}`
-const adminSymbols = [{ symbol: '6', label: 'Sports car' }, { symbol: 'POWER', label: 'Disco ball' }] as const
 const nitroBottleImage = getSlotSymbolDefinition(neonCarSymbols, 'NITRO').image
 const reelPickPulseMs = 1_000
 const paylineAppearance = { classPrefix: 'neon-winning-paylines', variant: 'neon', labelOffset: 22, labelMinimumY: 34,
@@ -36,7 +36,9 @@ export function NeonNightsView({ controller: c, renderShell }: { controller: Neo
   const carControlsActive = !discoVisible && (c.specialActive || c.arcadeExpanding)
   const specialSpinCount = discoVisible ? c.state.neonDiscoSpinsRemaining
     : carControlsActive && !c.specialIntro ? c.state.freeSpinsRemaining : null
-  const showSpinTotal = c.hasCompletedSpin && !c.isSpinning && c.winningPaylines.length > 1 && c.lastWin > 0
+  const jackpotAward = c.hasCompletedSpin ? c.winningPaylines.find(line => line.paylineId === neonJackpot.awardId) : undefined
+  const lineAwards = useMemo(() => c.winningPaylines.filter(line => line.paylineId !== neonJackpot.awardId), [c.winningPaylines])
+  const showSpinTotal = c.hasCompletedSpin && !c.isSpinning && (c.winningPaylines.length > 1 || jackpotAward !== undefined) && c.lastWin > 0
   const nitro = c.nitroPresentation
   const choice = c.nitroChoice
   const choosingNitro = Boolean(choice) || c.isChoosingNitro
@@ -59,31 +61,10 @@ export function NeonNightsView({ controller: c, renderShell }: { controller: Neo
     : c.hasCompletedSpin && activePath?.resultKey === c.resultKey ? activePath.positions : fallbackPositions
   const showCarValues = (carControlsActive && c.state.freeSpinFeatureMode === neonCarPlayMode) ||
     c.roundSummary?.mode === neonCarPlayMode
-  const symbolSet = discoVisible ? neonDiscoSymbols : showCarValues ? neonCarSymbols : neonSymbols
+  const symbolSet = discoVisible ? neonDiscoSymbols : getNeonSymbols(c.guideMathVersion, showCarValues)
   const special = c.specialActive || discoVisible || c.arcadeExpanding
   const openHelp = () => { c.setIsAutoSpinning(false); c.setIsHelpOpen(true) }
   const openSettings = () => { c.setIsAutoSpinning(false); c.setIsSettingsOpen(true) }
-  const canAdmin = c.demoMode ? import.meta.env.DEV : c.account?.role.toLowerCase() === 'admin'
-  const adminTriggersDisabled = c.spinAvailability !== 'available' || c.isSpinning || c.isAdminTriggering
-    || c.state.freeSpinsRemaining > 0 || c.state.neonDiscoSpinsRemaining > 0
-    || Boolean(c.roundSummary) || Boolean(c.specialIntro) || c.arcadeExpanding || choosingNitro
-  const renderAdminTriggers = (inSettings: boolean) => canAdmin && (
-    <div className={inSettings ? 'neon-admin-triggers neon-admin-triggers--settings' : 'neon-admin-triggers neon-admin-triggers--shortcut'}
-      role="group" aria-label="Admin Special Plays triggers">
-      {inSettings && <h3>Activate Special Plays</h3>}
-      {adminSymbols.map(({ symbol, label }) => (
-        <button key={symbol} className="neon-admin-triggers__button" type="button"
-          aria-label={`Trigger ${label} Special Plays`} disabled={adminTriggersDisabled}
-          onClick={async () => {
-            await c.triggerAdmin(symbol)
-            if (inSettings) c.setIsSettingsOpen(false)
-          }}>
-          <img src={getSlotSymbolDefinition(neonSymbols, symbol).image} alt="" />
-          {inSettings && <span>{label}</span>}
-        </button>
-      ))}
-    </div>
-  )
   const content = <div
     className={`slots-page slots-page--theme-backdrop${special ? ' slots-page--special-game' : ''}${c.isAutoSpinning || c.isStopRequested ? ' slots-page--fast-spin' : ''}`}
     style={c.pageStyle} data-slot-theme={neonCabinet.id} data-slot-controls="sidecar"
@@ -157,9 +138,13 @@ export function NeonNightsView({ controller: c, renderShell }: { controller: Neo
             reducedMotion={c.reducedMotion} formatAmount={points => `+${money(points / 100)}`} />
           : <WinningPaylines appearance={paylineAppearance} boardSelector=".slots-page__cabinet-spotlight"
             reelsSelector=".slot-machine__reels" cellSelector=".slot-symbol[data-reel-index][data-row-index]"
-            paylines={c.winningPaylines} resultKey={c.resultKey} visible={c.hasCompletedSpin && !reelPick}
+            paylines={lineAwards} resultKey={c.resultKey} visible={c.hasCompletedSpin && !reelPick}
             reducedMotion={c.reducedMotion} formatWinAmount={points => `+${money(points / 100)}`} onActivePathChange={setActivePath} />}
         </div>
+        {jackpotAward && !c.isSpinning && <div className="neon-full-board-jackpot" role="status">
+          <strong>{neonJackpotLabel}</strong>
+          <output aria-label="Full-board jackpot award">+{money(jackpotAward.amountPoints / 100)}</output>
+        </div>}
         {c.carCabinetExpanded || discoVisible ? <div className="neon-spin-total neon-round-subtotal">
           <output className="neon-win-amount" aria-label={discoVisible ? 'Disco Plays subtotal' : 'Car Plays subtotal'}>{money(c.roundWinnings)}</output>
         </div> : <div className="neon-spin-total">
@@ -191,7 +176,6 @@ export function NeonNightsView({ controller: c, renderShell }: { controller: Neo
           <path d="m9 4 .8-2h4.4L15 4l2 .9 2.1-.2 2.2 3.8-1.3 1.8v2.3l1.3 1.8-2.2 3.8-2.1-.2-2 .9-.8 2H9.8l-.8-2-2-.9-2.1.2L2.7 14.4 4 12.6v-2.3L2.7 8.5l2.2-3.8 2.1.2Z" /><circle cx="12" cy="11.5" r="3" />
         </svg>
       </button>
-      {renderAdminTriggers(false)}
     </div>
     {c.hasCompletedSpin && c.lastWin > 0 && <div key={c.resultKey} className="slots-page__result-atmosphere" data-celebration="neon-scan" data-outcome="win" aria-hidden="true">{Array.from({ length: 14 }, (_, index) => <i key={index} />)}</div>}
     {special && <div className="slots-page__special-game-dimmer" aria-hidden="true" />}
@@ -218,7 +202,7 @@ export function NeonNightsView({ controller: c, renderShell }: { controller: Neo
     {c.winAward && <div key={c.winAward.id}
       className={`slots-page__win-award slots-page__win-award--neon slots-page__win-award--${c.winAward.winTier} slots-page__win-award--${c.winAward.tier}${c.winAward.flight ? ' slots-page__win-award--flying' : ''}${c.winAward.flight === 'spin-total' ? ' neon-win-award--to-total' : ''}`}
       aria-hidden="true" style={{ left: c.winAward.left, top: c.winAward.top, animationDuration: `${c.winAward.durationMs}ms`, '--win-travel-x': `${c.winAward.travelX}px`, '--win-travel-y': `${c.winAward.travelY}px`, '--neon-win-total-scale': c.winAward.endScale } as CSSProperties}>
-      {c.winAward.flight !== 'spin-total' && <span>{c.winAward.tier !== 'win' || c.winAward.winTier === 'big' ? 'BIG WIN!' : c.winAward.winTier === 'great' ? 'GREAT WIN!' : 'NICE!'}</span>}
+      {c.winAward.flight !== 'spin-total' && <span>{jackpotAward ? 'FULL-BOARD JACKPOT!' : c.winAward.tier !== 'win' || c.winAward.winTier === 'big' ? 'BIG WIN!' : c.winAward.winTier === 'great' ? 'GREAT WIN!' : 'NICE!'}</span>}
       <strong className="neon-win-amount">+{money(c.winAward.displayAmount)}</strong>
     </div>}
     {c.spinError && !showRoundSummary && <div className="neon-spin-error" role="status">{c.spinError}</div>}
@@ -228,10 +212,9 @@ export function NeonNightsView({ controller: c, renderShell }: { controller: Neo
     </div>
     <AudioSettingsDialog theme="neon-nights" isOpen={c.isSettingsOpen} onClose={() => c.setIsSettingsOpen(false)} preferences={c.audio.preferences}
       onToggleMuted={c.audio.toggleMuted} onToggleResultsOnly={c.audio.toggleResultsOnly} onVolumeChange={c.audio.setVolume}>
-      {renderAdminTriggers(true)}
     </AudioSettingsDialog>
     <WinHelpDialog theme="neon-nights" isOpen={c.isHelpOpen} closeButtonRef={c.helpCloseButtonRef} onClose={() => c.setIsHelpOpen(false)} title="How to win" eyebrow="Neon Nights">
-      {c.discoActive ? <NeonDiscoHelp wager={c.activeWager} /> : <NeonHelp carPlay={carControlsActive} />}
+      {c.discoActive ? <NeonDiscoHelp wager={c.activeWager} mathVersion={c.guideMathVersion} /> : <NeonHelp carPlay={carControlsActive} mathVersion={c.guideMathVersion} />}
     </WinHelpDialog>
     <InsufficientBalanceDialog theme="neon-nights" isOpen={c.isReloadPromptOpen} closeButtonRef={c.reloadPromptCloseButtonRef}
       selectedWager={c.activeWager} balance={c.balance} recoveryHref={c.demoMode ? location.pathname : '/balance'} recoveryLabel={c.demoMode ? 'Reset balance' : 'Add Rand'} onClose={() => c.setIsReloadPromptOpen(false)} />

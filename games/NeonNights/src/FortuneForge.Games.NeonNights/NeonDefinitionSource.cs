@@ -2,10 +2,10 @@ using FortuneForge.Games.Slots;
 
 namespace FortuneForge.Games.NeonNights;
 
-public sealed class NeonDefinitionSource : ISlotDefinitionSource
+public sealed class NeonDefinitionSource(string engineVersion = NeonArcadeSlotDefinitions.EngineVersion) : ISlotDefinitionSource
 {
     public GameDefinition? GetGame(string id) => id == NeonArcadeSlotDefinitions.GameId
-        ? NeonArcadeSlotDefinitions.CreateGame() : null;
+        ? NeonArcadeSlotDefinitions.CreateGame(engineVersion) : null;
     public SymbolSetDefinition? GetSymbolSet(string id) => id switch
     {
         NeonArcadeSlotDefinitions.SymbolSetId => NeonArcadeSlotDefinitions.CreateSymbolSet(),
@@ -17,7 +17,10 @@ public sealed class NeonDefinitionSource : ISlotDefinitionSource
     public ReelSetDefinition? GetReelSet(string id) => id switch
     {
         NeonArcadeSlotDefinitions.ReelSetId => NeonArcadeSlotDefinitions.CreateReelSet(),
+        NeonArcadeSlotDefinitions.PreviousReelSetId => NeonArcadeSlotDefinitions.CreatePreviousReelSet(),
+        NeonArcadeSlotDefinitions.PreviousFrequencyReelSetId => NeonArcadeSlotDefinitions.CreatePreviousFrequencyReelSet(),
         NeonArcadeSlotDefinitions.CarReelSetId => NeonArcadeSlotDefinitions.CreateCarReelSet(),
+        NeonArcadeSlotDefinitions.PreviousCarReelSetId => NeonArcadeSlotDefinitions.CreatePreviousCarReelSet(),
         NeonDiscoDefinitions.ReelSetId => NeonDiscoDefinitions.CreateReelSet(),
         NeonDiscoDefinitions.PreviousSevenSymbolReelSetId => NeonDiscoDefinitions.CreatePreviousSevenSymbolReelSet(),
         NeonDiscoDefinitions.PreviousReelSetId => NeonDiscoDefinitions.CreatePreviousReelSet(),

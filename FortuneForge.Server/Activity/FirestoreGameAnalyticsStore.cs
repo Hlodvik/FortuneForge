@@ -72,6 +72,12 @@ internal sealed class FirestoreGameAnalyticsStore(FirestoreDb database, TimeProv
             var priorRound = await tx.GetSnapshotAsync(round, ct);
             var metadata = await tx.GetSnapshotAsync(Metadata, ct);
             var now = clock.GetUtcNow().UtcDateTime;
+            // Native packages own their settled-play contract and durable outbox.
+            // Project that identity through the same idempotent catalogue receipt as
+            // accepted HTTP actions, without parsing package-specific game responses.
+            if (settlement.Mode == "paid" && GameParticipationCatalog.NativeSlotIds.Values.Contains(settlement.GameId, StringComparer.Ordinal))
+                await FirestoreGameActivityStore.RecordInTransactionAsync(database, tx, settlement.UserId,
+                    new(settlement.GameId, settlement.RoundId, canonical.Id, true), settlement.CompletedAtUtc, ct);
             tx.Create(receipt, new Dictionary<string, object>
             {
                 ["userId"] = settlement.UserId, ["gameId"] = settlement.GameId, ["roundKey"] = round.Id,

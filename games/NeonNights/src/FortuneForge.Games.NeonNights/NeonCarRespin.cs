@@ -82,7 +82,16 @@ public sealed class NeonCarRespin(IGameRandomSource random)
         NeonArcadeSlotDefinitions.SupportsNitroWild(original.EngineAudit.EngineVersion) &&
         NeonCarRoundState.IsCarPlay(original.IsFreeSpin, original.EngineAudit.FreeSpinFeatureMode) &&
         original.NeonNitroWild?.RequiresChoice != true &&
-        original.ReelSetId == NeonArcadeSlotDefinitions.CarReelSetId;
+        original.ReelSetId == NeonArcadeSlotDefinitions.CarReelSetIdForEngine(original.EngineAudit.EngineVersion);
+
+    internal static NeonCarRespinOutcome ResolveAtStopForMath(NeonSpinOutcome original, int reelIndex,
+        int stopIndex, int? nitroChoice = null)
+    {
+        if (!EligibleReels(original).Contains(reelIndex)) throw new ArgumentOutOfRangeException(nameof(reelIndex));
+        var audit = original.EngineAudit;
+        var strip = NeonReelGenerator.GetPlayableStrip(audit.EffectiveGame, audit.ReelSet.Reels[reelIndex]);
+        return ResolveAtStop(original, reelIndex, strip, stopIndex, nitroChoice);
+    }
 
     private static IReadOnlyList<string> GetEligibleStrip(NeonSpinOutcome original, int reelIndex)
     {

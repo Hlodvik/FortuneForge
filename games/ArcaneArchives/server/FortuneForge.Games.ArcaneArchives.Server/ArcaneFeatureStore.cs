@@ -122,7 +122,8 @@ public sealed class ArcaneFeatureStore(FirestoreDb database)
             !ArcaneArchivesEngine.MatchesTomeState(outcome.ReelSetId, admitted))
             throw new InvalidOperationException("Arcane spin outcome differs from the admitted Tome state.");
         return ArcaneTome.CompleteSpin(admitted, outcome.Reels, isFreeSpin,
-            requireIngredient: outcome.EngineVersion == ArcaneArchivesEngine.PreviousWandEngineVersion);
+            requireIngredient: outcome.EngineVersion == ArcaneArchivesEngine.PreviousWandEngineVersion,
+            engineVersion: outcome.EngineVersion);
     }
 
     private static ArcanePotionState CompletePotions(ArcaneFeatureAdmission admission, ArcaneFeatureOutcome outcome,

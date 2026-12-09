@@ -10,7 +10,8 @@ internal static class NeonDiscoWildClusters
         GridPosition[] WildPositions, long Multiplier, long Amount);
 
     public static SpinPayout Evaluate(IReadOnlyList<IReadOnlyList<string>> board,
-        GameDefinition game, PaytableDefinition paytable, long wagerPoints, int multiplier)
+        GameDefinition game, PaytableDefinition paytable, long wagerPoints, int multiplier,
+        bool exactAwardRanking = false)
     {
         var rules = paytable.Rules.ToDictionary(rule => (rule.SymbolId, rule.MatchLength));
         var consumed = new HashSet<GridPosition>();
@@ -18,7 +19,7 @@ internal static class NeonDiscoWildClusters
         while (true)
         {
             var winner = Candidates(board, game, rules, wagerPoints, multiplier, consumed)
-                .OrderByDescending(candidate => candidate.Amount)
+                .OrderByDescending(candidate => exactAwardRanking ? candidate.Multiplier : candidate.Amount)
                 .ThenByDescending(candidate => candidate.Positions.Length)
                 .ThenBy(candidate => candidate.Symbol, StringComparer.Ordinal)
                 .ThenBy(candidate => candidate.Positions[0].Reel)

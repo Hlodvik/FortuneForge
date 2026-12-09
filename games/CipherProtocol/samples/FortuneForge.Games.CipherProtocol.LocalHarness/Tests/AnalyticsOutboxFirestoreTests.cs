@@ -114,7 +114,7 @@ public sealed class AnalyticsOutboxFirestoreTests
     {
         var database = Database(); var store = new FirestoreCipherProtocolRoundStore(database);
         var gadgets = Enumerable.Range(0, 5).Select(_ => new CipherProtocolGadgetState(null, 0, false)).ToImmutableArray();
-        var before = new CipherProtocolState(5, CipherProtocolDefinition.MathModelId, new(8, 8, 500, 0, gadgets, []));
+        var before = new CipherProtocolState(5, "cipher-protocol-math-v2", new(8, 8, 500, 0, gadgets, []));
         await store.ExecuteAsync(Account, null, _ => new CipherProtocolStoreMutation<bool>(true, new(before, null)), default);
         var wallet = new LocalTestWallet(); var request = new CipherProtocolSpinRequest(Guid.NewGuid().ToString("N"), 500);
         var result = await Service(store, wallet, wallet, enabled: false).SpinAsync(Account, request, default);

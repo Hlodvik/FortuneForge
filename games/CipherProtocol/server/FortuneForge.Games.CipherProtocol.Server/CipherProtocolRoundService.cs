@@ -55,7 +55,10 @@ public sealed class CipherProtocolRoundService(ICipherProtocolRoundStore store, 
                 // Only a newly admitted cash round adopts current math. Existing operations and
                 // active bonuses retain the version already committed to their saved Before state.
                 if (before.Bonus is null && before.MathModelId != CipherProtocolDefinition.MathModelId)
+                {
                     before = before with { MathModelId = CipherProtocolDefinition.MathModelId };
+                    ValidatePersistedState(before);
+                }
                 var spinId = Guid.NewGuid();
                 var preparedAt = clock.GetUtcNow();
                 var admission = CipherProtocolPaidContract.Hash(new

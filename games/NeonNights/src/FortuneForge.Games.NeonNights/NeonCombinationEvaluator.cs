@@ -36,7 +36,7 @@ public sealed class NeonCombinationEvaluator
                 nativeWildMatchLengths,
                 wildSubstitutionMatchLengths,
                 paylineSymbolIds,
-                allowFourSymbolRuns: engineVersion != NeonArcadeSlotDefinitions.EngineVersion))
+                allowFourSymbolRuns: !NeonArcadeSlotDefinitions.UsesThreeAndFiveSymbolRuns(engineVersion)))
             .ToArray();
     }
 

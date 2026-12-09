@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react'
-import { isGameActivityApiEnabled } from './gameActivityCapability'
 
 export type CataloguePopularityGame = { id: string; route: string; playCount: number | null }
 type CataloguePopularity = {
@@ -46,17 +45,12 @@ export function orderByCataloguePopularity<T extends { href: string; title: stri
 
 /** Server-recorded plays across accounts, refreshed without client-side increments. */
 export function useCataloguePopularity() {
-  const activityApiEnabled = isGameActivityApiEnabled()
   const [snapshot, setSnapshot] = useState<CataloguePopularity | null>(null)
-  const [isLoading, setIsLoading] = useState(activityApiEnabled)
+  const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
   const [revision, setRevision] = useState(0)
   const reload = useCallback(() => setRevision(value => value + 1), [])
   useEffect(() => {
-    if (!activityApiEnabled) {
-      setSnapshot(null); setIsLoading(false); setError('')
-      return undefined
-    }
     const abort = new AbortController()
     setIsLoading(true)
     void fetch('/api/catalog/popularity', {
@@ -72,13 +66,17 @@ export function useCataloguePopularity() {
       if (!abort.signal.aborted) setIsLoading(false)
     })
     return () => abort.abort()
-  }, [revision, activityApiEnabled])
+  }, [revision])
   useEffect(() => {
-    if (!activityApiEnabled) return undefined
     const refresh = () => { if (document.visibilityState !== 'hidden') reload() }
     const timer = window.setInterval(refresh, 60_000)
     window.addEventListener('focus', refresh)
-    return () => { window.clearInterval(timer); window.removeEventListener('focus', refresh) }
-  }, [reload, activityApiEnabled])
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener('focus', refresh)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [reload])
   return { games: snapshot?.games ?? null, trackingStartedAtUtc: snapshot?.trackingStartedAtUtc ?? null, isLoading, error, reload }
 }

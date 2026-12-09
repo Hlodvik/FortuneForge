@@ -37,13 +37,18 @@ public static class NeonArcadeSlotDefinitions
     internal const string ExpandedCarPaylinesEngineVersion = "neon-arcade-special-plays-v17";
     public const string PreviousDiscoWildEngineVersion = "neon-arcade-special-plays-v18";
     public const string PreviousCombinedRtpEngineVersion = "neon-arcade-special-plays-v19";
-    public const string EngineVersion = "neon-arcade-special-plays-v20";
+    public const string PreviousRareSpecialsEngineVersion = "neon-arcade-special-plays-v20";
+    public const string PreviousFrequencyEngineVersion = "neon-arcade-special-plays-v21";
+    public const string EngineVersion = "neon-arcade-special-plays-v22";
     public const string SymbolSetId = "neon-arcade-symbols-v3";
-    public const string ReelSetId = "neon-arcade-reels-v4";
+    public const string PreviousReelSetId = "neon-arcade-reels-v4";
+    public const string PreviousFrequencyReelSetId = "neon-arcade-reels-v5";
+    public const string ReelSetId = "neon-arcade-reels-v6";
     public const string PreviousPaytableId = "neon-arcade-paytable-v3";
     public const string PaytableId = "neon-arcade-paytable-v4";
     public const string CarSymbolSetId = "neon-car-symbols-v1";
-    public const string CarReelSetId = "neon-car-reels-v1";
+    public const string PreviousCarReelSetId = "neon-car-reels-v1";
+    public const string CarReelSetId = "neon-car-reels-v2";
     public const string CarPaytableId = "neon-car-paytable-v1";
     public const decimal BoostPercentPerBonusSymbol = 25m;
     public const int SpecialPlaySpins = 7;
@@ -55,7 +60,7 @@ public static class NeonArcadeSlotDefinitions
     private static readonly JsonElement Wagering = LoadWagering();
     private const int NitroStopsPerCarReel = 112;
 
-    public static GameDefinition CreateGame() => new()
+    public static GameDefinition CreateGame(string engineVersion = EngineVersion) => new()
     {
         Id = GameId,
         Layout = new() { ReelCount = 5, VisibleRows = 4, PaylineCount = 23 },
@@ -67,8 +72,9 @@ public static class NeonArcadeSlotDefinitions
         Matching = new() { MinimumRunLength = 3, AllowMultipleRunsPerPayline = true },
         Math = new()
         {
-            ReelSetId = ReelSetId, PaytableId = PaytableId,
-            PayoutMultiplier = PayoutMultiplier, FiveMatchPityMissLimit = 12,
+            ReelSetId = BaseReelSetIdForEngine(engineVersion), PaytableId = PaytableId,
+            PayoutMultiplier = BasePayoutMultiplierForEngine(engineVersion),
+            FiveMatchPityMissLimit = UsesOutcomeBook(engineVersion) ? null : 12,
             PaylinePayoutSteps = Enumerable.Repeat(0, 23).ToList(), Targets = new()
         },
         Wagering = CreateCentWagering(),
@@ -118,16 +124,36 @@ public static class NeonArcadeSlotDefinitions
 
     internal static bool UsesExpandedCarPaylines(string? engineVersion) =>
         engineVersion is ExpandedCarPaylinesEngineVersion or PreviousDiscoWildEngineVersion or
-            PreviousCombinedRtpEngineVersion or EngineVersion;
+            PreviousCombinedRtpEngineVersion or PreviousRareSpecialsEngineVersion or PreviousFrequencyEngineVersion or EngineVersion;
 
     internal static bool SupportsDiscoWild(string? engineVersion) =>
-        engineVersion is PreviousCombinedRtpEngineVersion or EngineVersion;
+        engineVersion is PreviousCombinedRtpEngineVersion or PreviousRareSpecialsEngineVersion or PreviousFrequencyEngineVersion or EngineVersion;
+
+    internal static bool UsesThreeAndFiveSymbolRuns(string? engineVersion) =>
+        engineVersion is PreviousRareSpecialsEngineVersion or PreviousFrequencyEngineVersion or EngineVersion;
+
+    public static bool UsesOutcomeBook(string? engineVersion) => engineVersion == EngineVersion;
+
+    public static bool IsSupportedMathVersion(string? engineVersion) =>
+        engineVersion is PreviousRareSpecialsEngineVersion or PreviousFrequencyEngineVersion or EngineVersion;
+
+    public static string BaseReelSetIdForEngine(string engineVersion) => engineVersion == EngineVersion ? ReelSetId :
+        engineVersion == PreviousFrequencyEngineVersion ? PreviousFrequencyReelSetId : PreviousReelSetId;
+
+    public static string CarReelSetIdForEngine(string engineVersion) =>
+        UsesOutcomeBook(engineVersion) ? CarReelSetId : PreviousCarReelSetId;
+
+    internal static decimal BasePayoutMultiplierForEngine(string engineVersion) => engineVersion == EngineVersion ? PayoutMultiplier :
+        engineVersion == PreviousFrequencyEngineVersion ? NeonPayoutSchedule.PreviousFrequencyBaseLineScale :
+        NeonPayoutSchedule.PreviousRareSpecialsBaseLineScale;
 
     internal static bool UsesCurrentPayoutSchedule(string? engineVersion) =>
         engineVersion == PreviousPayoutScheduleEngineVersion || SupportsNitroChoice(engineVersion);
 
     internal static decimal CarPayoutMultiplierForEngine(string engineVersion, decimal basePayoutMultiplier) =>
         engineVersion == EngineVersion ? CarPayoutMultiplier :
+        engineVersion == PreviousFrequencyEngineVersion ? NeonPayoutSchedule.PreviousFrequencyCarLineScale :
+        engineVersion == PreviousRareSpecialsEngineVersion ? NeonPayoutSchedule.PreviousRareSpecialsCarLineScale :
         UsesCurrentPayoutSchedule(engineVersion) ? NeonPayoutSchedule.PreviousCarLineScale : basePayoutMultiplier;
 
     public static bool SupportsPackageReplay(string? engineVersion) =>
@@ -150,6 +176,12 @@ public static class NeonArcadeSlotDefinitions
         ("BANANA", 202), ("ACE", 160), ("FREE", 16),
         ("6", 2), ("POWER", 1)
     ];
+
+    // Seven activator stops per base reel yield about one entry per thirty
+    // four-row spins. Alternate their split to retain approximately two Car
+    // entries per Disco entry without changing the established Car strips.
+    private static readonly (int Car, int Disco)[] BaseActivatorStops =
+        [(5, 2), (5, 2), (4, 3), (5, 2), (4, 3)];
 
     private static readonly (string Symbol, long Three, long Five)[] PreviousPayouts =
     [
@@ -236,6 +268,20 @@ public static class NeonArcadeSlotDefinitions
     {
         Id = ReelSetId,
         SymbolSetId = SymbolSetId,
+        Reels = Enumerable.Range(0, 5).Select(reel => CreateStrip(reel, 0, currentBase: true, jackpotRows: 4)).ToList()
+    };
+
+    public static ReelSetDefinition CreatePreviousFrequencyReelSet() => new()
+    {
+        Id = PreviousFrequencyReelSetId,
+        SymbolSetId = SymbolSetId,
+        Reels = Enumerable.Range(0, 5).Select(reel => CreateStrip(reel, 0, currentBase: true)).ToList()
+    };
+
+    public static ReelSetDefinition CreatePreviousReelSet() => new()
+    {
+        Id = PreviousReelSetId,
+        SymbolSetId = SymbolSetId,
         Reels = Enumerable.Range(0, 5).Select(reel => CreateStrip(reel, 0)).ToList()
     };
 
@@ -243,19 +289,30 @@ public static class NeonArcadeSlotDefinitions
     {
         Id = CarReelSetId,
         SymbolSetId = CarSymbolSetId,
+        Reels = Enumerable.Range(0, 5).Select(reel => CreateStrip(reel, NitroStopsPerCarReel, jackpotRows: 7)).ToList()
+    };
+
+    public static ReelSetDefinition CreatePreviousCarReelSet() => new()
+    {
+        Id = PreviousCarReelSetId,
+        SymbolSetId = CarSymbolSetId,
         Reels = Enumerable.Range(0, 5).Select(reel => CreateStrip(reel, NitroStopsPerCarReel)).ToList()
     };
 
-    private static List<string> CreateStrip(int reel, int nitroStops)
+    private static List<string> CreateStrip(int reel, int nitroStops, bool currentBase = false, int jackpotRows = 0)
     {
         var strip = Weights.SelectMany(row => Enumerable.Repeat(row.Symbol, row.Count)).ToList();
         if (strip.Count != StopsPerReel) throw new InvalidOperationException("Invalid Neon reel weights.");
+        if (currentBase)
+        {
+            var (car, disco) = BaseActivatorStops[reel];
+            ReplaceCassetteStops(strip, "6", car - Weights.Single(row => row.Symbol == "6").Count);
+            ReplaceCassetteStops(strip, "POWER", disco - Weights.Single(row => row.Symbol == "POWER").Count);
+        }
         if (nitroStops > 0)
         {
             // Replace Cassette stops before the shared shuffle to preserve every other symbol's stop.
-            var start = strip.IndexOf("3");
-            strip.RemoveRange(start, nitroStops);
-            strip.InsertRange(start, Enumerable.Repeat(NeonNitroWild.SymbolId, nitroStops));
+            ReplaceCassetteStops(strip, NeonNitroWild.SymbolId, nitroStops);
         }
         // Versioned, deterministic authoring permutation. Actual stop selection
         // still uses the engine's cryptographic random source.
@@ -268,6 +325,15 @@ public static class NeonArcadeSlotDefinitions
             var other = (int)(state % (uint)(index + 1));
             (strip[index], strip[other]) = (strip[other], strip[index]);
         }
+        // The weighted native book can select the real full-board jackpot stop.
+        // Historical strips bypass this authoring change and retain every stop.
+        for (var row = 0; row < jackpotRows; row++) strip[row] = "BANANA";
         return strip;
+    }
+
+    private static void ReplaceCassetteStops(List<string> strip, string symbol, int count)
+    {
+        var start = strip.IndexOf("3");
+        for (var index = 0; index < count; index++) strip[start + index] = symbol;
     }
 }

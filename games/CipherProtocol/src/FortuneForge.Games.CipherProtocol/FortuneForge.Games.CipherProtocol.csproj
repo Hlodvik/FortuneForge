@@ -9,5 +9,6 @@
   <ItemGroup>
     <ProjectReference Include="../../../shared/FortuneForge.Games.Slots.Contracts/FortuneForge.Games.Slots.Contracts.csproj" />
     <InternalsVisibleTo Include="FortuneForge.Games.CipherProtocol.Tests" />
+    <EmbeddedResource Include="Data/round-book-v1.json" LogicalName="FortuneForge.Games.CipherProtocol.round-book-v1.json" Condition="Exists('Data/round-book-v1.json')" />
   </ItemGroup>
 </Project>

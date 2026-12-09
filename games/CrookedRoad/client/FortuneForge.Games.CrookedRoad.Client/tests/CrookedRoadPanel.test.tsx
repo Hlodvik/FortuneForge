@@ -28,8 +28,11 @@ async function render(state = snapshot()) {
   props = { ...props, state }
   await act(async () => root.render(<CrookedRoadPanel {...props} />))
 }
-const cell = (index: number) => host.querySelectorAll<HTMLButtonElement>('.crooked-road__cell')[index]!
+const dialog = () => document.querySelector<HTMLElement>('.road-builder[role="dialog"]')
+const cell = (index: number) => dialog()!.querySelectorAll<HTMLButtonElement>('.crooked-road__cell')[index]!
+const builderButton = (label: string) => dialog()!.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!
 async function click(button: HTMLButtonElement) { await act(async () => button.click()) }
+async function openBuilder() { await click(host.querySelector<HTMLButtonElement>('.road-builder__summary button')!) }
 
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
@@ -51,6 +54,8 @@ describe('Crooked Road interaction boundaries', () => {
     props.onAction = vi.fn(() => new Promise<void>(resolve => { finish = resolve }))
     const state = snapshot()
     await render(state)
+    await openBuilder()
+    await click(builderButton('Select ready straight tile 1'))
     await click(cell(7))
     expect(props.onAction).toHaveBeenCalledExactlyOnceWith({ expectedRevision: 17, action: 'place', handIndex: 0, cellIndex: 7, rotation: 0 })
     expect(cell(7).getAttribute('aria-label')).toContain('empty')
@@ -70,6 +75,7 @@ describe('Crooked Road interaction boundaries', () => {
     const board = [...state.board]
     board[7] = { id: 'placed', kind: 'corner', rotation: 0 }
     await render({ ...state, board })
+    await openBuilder()
     cell(7).focus()
     await act(async () => cell(7).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true })))
     expect(document.activeElement).toBe(cell(4))
@@ -86,14 +92,36 @@ describe('Crooked Road interaction boundaries', () => {
     for (const index of [7, 4, 1]) board[index] = { id: `tile-${index}`, kind: 'straight', rotation: 0 }
     const connected = { ...state, board, reachableDestinations: ['fort'] as const }
     await render(connected)
-    const buttons = () => host.querySelectorAll<HTMLButtonElement>('.crooked-road__destinations button')
-    expect(buttons()[1]!.disabled).toBe(true)
+    await openBuilder()
+    await click(builderButton('Build toward Fairy Fort'))
+    expect(builderButton('Set off to Fairy Fort').disabled).toBe(true)
     await render({ ...connected, tickets: [{ id: 'ticket', fundedWagerPoints: 300 }] })
-    expect(buttons()[0]!.disabled).toBe(true)
-    expect(buttons()[1]!.disabled).toBe(false)
-    expect(buttons()[2]!.disabled).toBe(true)
-    await click(buttons()[1]!)
+    await click(builderButton('Build toward Wishing Well'))
+    expect(builderButton('Set off to Wishing Well').disabled).toBe(true)
+    await click(builderButton('Build toward Hollow Hill'))
+    expect(builderButton('Set off to Hollow Hill').disabled).toBe(true)
+    await click(builderButton('Build toward Fairy Fort'))
+    expect(builderButton('Set off to Fairy Fort').disabled).toBe(false)
+    await click(builderButton('Set off to Fairy Fort'))
     expect(props.onAction).toHaveBeenCalledExactlyOnceWith({ expectedRevision: 17, action: 'set-off', destination: 'fort' })
+  })
+
+  it('opens for a newly confirmed ticket and lets the player save it for later', async () => {
+    props.onPresentationBusyChange = vi.fn()
+    await render()
+    expect(dialog()).toBeNull()
+    const funded = { ...snapshot(), revision: 18, tickets: [{ id: 'confirmed-ticket', fundedWagerPoints: 300 }] }
+    await render(funded)
+    expect(dialog()?.getAttribute('aria-modal')).toBe('true')
+    expect(document.activeElement).toBe(builderButton('Back to reels'))
+    expect(props.onPresentationBusyChange).toHaveBeenLastCalledWith(true)
+    expect(builderButton('Back to reels').textContent).toContain('Save for later')
+    await click(builderButton('Back to reels'))
+    expect(dialog()).toBeNull()
+    expect(props.onPresentationBusyChange).toHaveBeenLastCalledWith(false)
+    await render({ ...funded, revision: 19 })
+    expect(dialog()).toBeNull()
+    expect(props.onAction).not.toHaveBeenCalled()
   })
 
   it('uses distinct spring, hold-and-respin, and door controls without revealing hidden prizes', async () => {

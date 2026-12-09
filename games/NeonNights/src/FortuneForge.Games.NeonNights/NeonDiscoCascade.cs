@@ -40,7 +40,8 @@ public static class NeonDiscoCascade
         NeonPayoutCalculator payoutCalculator,
         Func<int, int> draw,
         out long sevenPoints,
-        int startingMultiplier = InitialMultiplier)
+        int startingMultiplier = InitialMultiplier,
+        bool quantizedNativeAwards = false)
     {
         if (!NeonDiscoDefinitions.IsClusterSymbolSet(symbols.Id))
             return ResolveLegacy(initialReels, game, reelSet, symbols, paytable,
@@ -66,7 +67,8 @@ public static class NeonDiscoCascade
         for (var stepIndex = 0; stepIndex < MaximumWinningSteps; stepIndex++)
         {
             var multiplier = MultiplierForStep(startingTier + stepIndex);
-            var payout = EvaluateClusters(board, game, paytable, wagerPoints, multiplier);
+            var payout = EvaluateClusters(board, game, paytable, wagerPoints, multiplier, quantizedNativeAwards);
+            if (quantizedNativeAwards) payout = NeonNativeAwards.QuantizeDisco(payout, wagerPoints, game.Math.PayoutMultiplier);
             if (payout.TotalPoints == 0) break;
             var cleared = payout.Paylines.SelectMany(line => line.Matches)
                 .SelectMany(match => match.Match.Positions)
@@ -77,7 +79,7 @@ public static class NeonDiscoCascade
             board = next;
         }
         if (steps.Count == MaximumWinningSteps && EvaluateClusters(board, game, paytable,
-                wagerPoints, MultiplierForStep(startingTier + steps.Count)).TotalPoints > 0)
+                wagerPoints, MultiplierForStep(startingTier + steps.Count), quantizedNativeAwards).TotalPoints > 0)
             throw new InvalidOperationException("The Disco cascade exceeded its settlement limit.");
         return new(initialReels, steps, total);
     }
@@ -87,13 +89,14 @@ public static class NeonDiscoCascade
         GameDefinition game,
         PaytableDefinition paytable,
         long wagerPoints,
-        int multiplier)
+        int multiplier,
+        bool exactAwardRanking = false)
     {
         if (!IsValidMultiplier(multiplier))
             throw new ArgumentOutOfRangeException(nameof(multiplier));
         if (game.Symbols.WildSymbolId == NeonDiscoDefinitions.WildSymbolId &&
             board.Any(reel => reel.Contains(NeonDiscoDefinitions.WildSymbolId)))
-            return NeonDiscoWildClusters.Evaluate(board, game, paytable, wagerPoints, multiplier);
+            return NeonDiscoWildClusters.Evaluate(board, game, paytable, wagerPoints, multiplier, exactAwardRanking);
         var seen = new HashSet<GridPosition>();
         var paylines = new List<PaylinePayout>();
         var rules = paytable.Rules.ToDictionary(rule => (rule.SymbolId, rule.MatchLength));

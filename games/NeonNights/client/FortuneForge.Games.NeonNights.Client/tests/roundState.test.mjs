@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { emptyNeonState, getNeonCharge, getNeonRows, getNeonWager, previewRound } from '../dist/roundState.js'
+import { emptyNeonState, getNeonCharge, getNeonRows, getNeonWager } from '../dist/roundState.js'
 import { createNeonApi, isNeonSpinResult } from '../dist/api.js'
 
 test('Car plays expand the cabinet and charge the locked triggering wager', () => {
-  const car = previewRound('6', 150)
+  const car = { ...emptyNeonState, freeSpinsRemaining: 7, freeSpinFeatureMode: 'car-rows', freeSpinWagerPoints: 150 }
   assert.equal(car.freeSpinsRemaining, 7)
   assert.equal(car.freeSpinFeatureMode, 'car-rows')
   assert.equal(getNeonWager(car, 500), 150)
@@ -15,7 +15,7 @@ test('Car plays expand the cabinet and charge the locked triggering wager', () =
   assert.equal(getNeonRows(legacy), 7)
 })
 test('Disco charges its triggering wager throughout its twelve-spin state', () => {
-  const disco = previewRound('POWER', 150)
+  const disco = { ...emptyNeonState, neonDiscoSpinsRemaining: 12, neonDiscoWagerPoints: 150 }
   assert.equal(disco.neonDiscoSpinsRemaining, 12)
   assert.equal(disco.freeSpinsRemaining, 0)
   assert.equal(getNeonWager(disco, 500), 150)
@@ -24,7 +24,7 @@ test('Disco charges its triggering wager throughout its twelve-spin state', () =
   assert.equal(getNeonWager({ ...disco, neonDiscoSpinsRemaining: 0 }, 500), 500)
 })
 test('queued Disco retains its own wager while Car has priority', () => {
-  const queued = { ...previewRound('6', 300), neonDiscoSpinsRemaining: 12, neonDiscoWagerPoints: 150 }
+  const queued = { ...emptyNeonState, freeSpinsRemaining: 7, freeSpinFeatureMode: 'car-rows', freeSpinWagerPoints: 300, neonDiscoSpinsRemaining: 12, neonDiscoWagerPoints: 150 }
   assert.equal(getNeonCharge(queued, 500), 300)
   assert.equal(getNeonCharge({ ...queued, freeSpinsRemaining: 0 }, 500), 150)
   assert.equal(getNeonWager({ ...emptyNeonState, neonDiscoSpinsRemaining: 8 }, 500), 500)
@@ -59,13 +59,10 @@ test('Paid play uses the injected session transport and sends only Neon spin fie
   assert.equal(calls[0][0], '/api/slots/spins')
   assert.deepEqual(JSON.parse(calls[0][1].body), { gameId: 'neon-nights-v1', wagerPoints: 50, useFreeSpin: false, useSpecialBoost: false })
 })
-test('Admin triggers accept the empty success response before loading authoritative state', async () => {
+test('Paid state restores naturally awarded Car plays', async () => {
+  const expected = { ...emptyNeonState, freeSpinsRemaining: 7, freeSpinFeatureMode: 'car-rows', freeSpinWagerPoints: 150 }
   const calls = []
-  const expected = previewRound('6', 150)
-  const api = createNeonApi(async (path, init) => {
-    calls.push([path, init])
-    return path.endsWith('/neon-trigger') ? new Response(null, { status: 204 }) : Response.json(expected)
-  })
-  assert.deepEqual(await api.trigger('car', 150), expected)
-  assert.equal(calls[1][0], '/api/slots/state?gameId=neon-nights-v1')
+  const api = createNeonApi(async (path, init) => { calls.push([path, init]); return Response.json(expected) })
+  assert.deepEqual(await api.state(), expected)
+  assert.equal(calls[0][0], '/api/slots/state?gameId=neon-nights-v1')
 })

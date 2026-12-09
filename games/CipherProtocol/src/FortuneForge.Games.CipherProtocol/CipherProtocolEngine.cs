@@ -17,6 +17,8 @@ public sealed class CipherProtocolEngine(IGameRandomSource random)
             throw new ArgumentException("The bonus wager is locked.", nameof(wagerCents));
         var id = spinId ?? Guid.NewGuid();
         if (id == Guid.Empty) throw new ArgumentException("A spin identifier is required.", nameof(spinId));
+        if (state.MathModelId == CipherProtocolDefinition.BookMathModelId)
+            return CipherProtocolRoundBookEngine.Spin(random, wagerCents, state, id);
 
         var draw = new RecordedRandom(random);
         var bonus = state.Bonus;
@@ -135,7 +137,14 @@ public sealed class CipherProtocolEngine(IGameRandomSource random)
         ArgumentNullException.ThrowIfNull(state);
         if (state.Version is < 0 or int.MaxValue || !CipherProtocolDefinition.IsSupportedMathModel(state.MathModelId))
             throw new ArgumentException("The saved Nightwire state version is unsupported.", nameof(state));
-        if (state.Bonus is not { } bonus) return;
+        if (state.MathModelId != CipherProtocolDefinition.BookMathModelId && state.RoundPlan is not null)
+            throw new ArgumentException("Historical Nightwire math cannot contain a round-book plan.", nameof(state));
+        if (state.Bonus is not { } bonus)
+        {
+            if (state.MathModelId == CipherProtocolDefinition.BookMathModelId)
+                CipherProtocolRoundBookEngine.ValidateState(state);
+            return;
+        }
         CipherProtocolDefinition.ValidateWager(bonus.WagerCents);
         if (bonus.RemainingSpins <= 0 || bonus.TotalAwardedSpins < 8 || bonus.TotalAwardedSpins < bonus.RemainingSpins ||
             bonus.TotalAwardedSpins > CipherProtocolDefinition.MaximumBonusSpins || bonus.TotalWinCents < 0 ||
@@ -149,6 +158,8 @@ public sealed class CipherProtocolEngine(IGameRandomSource random)
                 gadget.Charge < 0 || gadget.Charge >= CipherProtocolDefinition.MaximumGadgetCharge ||
                 (gadget.Charge == 0 ? gadget.Kind is not null : gadget.Kind is null || !CipherProtocolDefinition.Gadgets.Contains(gadget.Kind)))
                 throw new ArgumentException("The saved Nightwire gadget is invalid.", nameof(state));
+        if (state.MathModelId == CipherProtocolDefinition.BookMathModelId)
+            CipherProtocolRoundBookEngine.ValidateState(state);
     }
 
     public static bool VerifyReplay(CipherProtocolState before, CipherProtocolSpinOutcome outcome)
@@ -159,6 +170,16 @@ public sealed class CipherProtocolEngine(IGameRandomSource random)
             if (!CipherProtocolDefinition.IsSupportedMathModel(before.MathModelId) ||
                 outcome.MathModelId != before.MathModelId || outcome.Receipt.MathModelId != before.MathModelId ||
                 outcome.Receipt.PriorStateVersion != before.Version) return false;
+            if (before.MathModelId == CipherProtocolDefinition.BookMathModelId)
+            {
+                if (outcome.Receipt.Book is not { } book || book.BookId != CipherProtocolRoundBook.BookId)
+                    return false;
+                var selections = book.Selection is { } selection ? ImmutableArray.Create(selection) : [];
+                var bookReplay = new ReplayRandom(selections);
+                var bookActual = new CipherProtocolEngine(bookReplay).Spin(outcome.WagerCents, before, outcome.SpinId);
+                return bookReplay.Exhausted && JsonSerializer.Serialize(bookActual) == JsonSerializer.Serialize(outcome);
+            }
+            if (outcome.Receipt.Book is not null) return false;
             var replay = new ReplayRandom(outcome.Receipt.Draws);
             var actual = new CipherProtocolEngine(replay).Spin(outcome.WagerCents, before, outcome.SpinId);
             if (outcome.Events.IsDefault || actual.Events.Length != outcome.Events.Length || outcome.Events.Any(item => item is null))

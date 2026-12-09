@@ -33,7 +33,11 @@ public sealed record NeonEngineAudit(
     int PityMissesBefore, long EnergyBalanceBefore, string? FreeSpinFeatureMode,
     int GenerationAttempts, IReadOnlyList<IReadOnlyList<string>> RawGeneratedReels,
     IReadOnlyList<IReadOnlyList<string>> ReelsAfterFreeGameFrequency,
-    NeonArcadeEvidence NeonArcade, NeonDiscoCascadeAudit? NeonDiscoCascade);
+    NeonArcadeEvidence NeonArcade, NeonDiscoCascadeAudit? NeonDiscoCascade)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NeonOutcomeBookEvidence? OutcomeBook { get; init; }
+}
 
 public sealed record NeonSpinOutcome(
     Guid SpinId, string GameId, string ReelSetId, string SymbolSetId, string PaytableId,

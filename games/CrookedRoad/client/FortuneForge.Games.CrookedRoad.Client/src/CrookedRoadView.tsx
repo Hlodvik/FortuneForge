@@ -102,7 +102,7 @@ export function CrookedRoadView({ controller: c, paymentAlerts, balanceRecoveryH
               {c.spinAvailability === 'unavailable' && <button type="button" onClick={() => { void c.retryConnection() }}>Reconnect</button>}</p>
               : status ? <p className="crooked-road-game__status">{status}</p>
               : settled && c.lastWin > 0 ? <output className="crooked-road-game__win" aria-label="Last spin win">A fortunate find <strong>+{money(c.lastWin)}</strong></output>
-              : <p className="crooked-road-game__status">Spin the reels. Shape the road. Follow your fortune.</p>}
+              : null}
           </div>
         </div>
         <CrookedRoadPanel state={c.state?.gameFeatureState ?? null} feature={c.lastFeature} spinKey={c.spinKey}

@@ -66,7 +66,7 @@ describe('package-owned Crooked Road screen', () => {
     await render()
     expect(host.querySelectorAll('.slot-reel')).toHaveLength(5)
     expect(host.querySelectorAll('.slot-symbol')).toHaveLength(15)
-    expect(host.querySelectorAll('.crooked-road__cell')).toHaveLength(9)
+    expect(host.querySelectorAll('.crooked-road__cell')).toHaveLength(0)
     const controls = host.querySelector('.sidecar-spin-controls')!
     expect([...controls.querySelectorAll('button')].map(element => element.getAttribute('aria-label')))
       .toEqual(['Start autospin', 'Change bet, currently R3', 'Spin the reels'])
@@ -75,6 +75,14 @@ describe('package-owned Crooked Road screen', () => {
     expect(c.setIsAutoSpinning).toHaveBeenCalledWith(true)
     expect(c.handleSpinButtonClick).toHaveBeenCalledTimes(1)
     expect(host.querySelector('.symbol-value-guide')).toBeNull()
+    const openMap = host.querySelector<HTMLButtonElement>('.road-builder__summary button')!
+    openMap.focus()
+    await click(openMap)
+    const map = document.querySelector('.road-builder[role="dialog"]')!
+    expect(map.querySelectorAll('.crooked-road__cell')).toHaveLength(9)
+    await act(async () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
+    expect(document.querySelector('.road-builder[role="dialog"]')).toBeNull()
+    expect(document.activeElement).toBe(openMap)
   })
 
   it('renders hydration and reconnect states without making a wager available', async () => {

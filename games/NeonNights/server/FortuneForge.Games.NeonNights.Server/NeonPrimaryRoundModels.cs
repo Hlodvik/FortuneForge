@@ -19,13 +19,22 @@ public sealed record NeonRoundStateReply(int FreeSpinsRemaining, long? FreeSpinW
     public long EnergyBalance => 0;
     public IReadOnlyList<object> SealCollections => [];
     public decimal? SlotsCreditsBalance { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? MathVersion { get; init; }
 
     internal static NeonRoundStateReply Create(NeonAwardedPlayState awarded, NeonDiscoRoundState disco,
         NeonCarRoundState car, NeonNitroChoiceOffer? nitro = null, NeonRoundRequest? pending = null,
-        bool consumedDisco = false, bool consumedCar = false) => new(checked((int)awarded.Remaining),
-        awarded.LockedWagerPoints, awarded.FeatureMode, disco.SpinsRemaining, disco.LockedWagerPoints,
-        disco.Multiplier, disco.ReceiptWinPoints(consumedDisco), nitro is null ? car.AvailableOffer() : null,
-        consumedCar ? car.WinPoints : car.ActiveWinPoints(awarded.FeatureMode), nitro, pending);
+        bool consumedDisco = false, bool consumedCar = false)
+    {
+        var carOffer = nitro is null ? car.AvailableOffer() : null;
+        return new(checked((int)awarded.Remaining), awarded.LockedWagerPoints, awarded.FeatureMode,
+            disco.SpinsRemaining, disco.LockedWagerPoints, disco.Multiplier, disco.ReceiptWinPoints(consumedDisco), carOffer,
+            consumedCar ? car.WinPoints : car.ActiveWinPoints(awarded.FeatureMode), nitro, pending)
+        {
+            MathVersion = carOffer?.MathVersion ?? (nitro is not null
+                ? NeonPlayPolicy.ResolveFeatureMathVersion(car.MathVersion) : NeonPlayPolicy.NextMathVersion(awarded, disco))
+        };
+    }
 }
 
 public sealed record NeonSpinReply(Guid SpinId, string GameId, string ReelSetId, string SymbolSetId, string PaytableId,
@@ -42,6 +51,10 @@ public sealed record NeonSpinReply(Guid SpinId, string GameId, string ReelSetId,
     public int SpecialPointsBalance => 0;
     public long EnergyBalance => 0;
     public decimal PayoutMultiplier => 1m;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? MathVersion { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? NextMathVersion { get; init; }
 
     internal static NeonSpinReply Create(NeonSpinOutcome outcome, long wagerCents, long balanceCents,
         NeonRoundStateReply state) => new(outcome.SpinId, outcome.GameId, outcome.ReelSetId, outcome.SymbolSetId,
@@ -51,7 +64,11 @@ public sealed record NeonSpinReply(Guid SpinId, string GameId, string ReelSetId,
         wagerCents, balanceCents / 100m, outcome.BananaBonusPoints, outcome.NeonArcade, outcome.NeonDiscoCascade,
         outcome.NeonNitroWild, state.FreeSpinsRemaining, state.FreeSpinWagerPoints, state.FreeSpinFeatureMode,
         state.NeonDiscoSpinsRemaining, state.NeonDiscoWagerPoints, state.NeonDiscoMultiplier,
-        state.NeonDiscoRoundWinPoints, state.NeonCarRespinOffer, state.NeonCarRoundWinPoints);
+        state.NeonDiscoRoundWinPoints, state.NeonCarRespinOffer, state.NeonCarRoundWinPoints)
+    {
+        MathVersion = outcome.EngineAudit.EngineVersion,
+        NextMathVersion = state.MathVersion
+    };
 }
 
 public sealed record NeonRoundResult(NeonSpinReply? Spin, NeonNitroChoiceOffer? PendingNeonNitroChoice,

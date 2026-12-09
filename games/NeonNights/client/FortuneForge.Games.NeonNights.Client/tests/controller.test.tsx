@@ -2,16 +2,18 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, expect, it, vi } from 'vitest'
 import { useNeonNights, type NeonNightsController } from '../src/useNeonNights'
+import { NeonNightsView } from '../src/NeonNightsView'
+import { neonCurrentMathVersion, neonJackpot, neonJackpotLabel, neonLegacyMathVersion } from '../src/mathRules'
 import { NeonRequestError } from '../src/api'
 import { neonBaseMusic, neonCarMusicCueId } from '../src/audio'
 import { emptyNeonState } from '../src/roundState'
 import { NEON_CAR_SYMBOL_SET_ID, NEON_DISCO_SYMBOL_SET_ID, NEON_GAME_ID, type NeonCarRespinOffer, type NeonCarRespinResult, type NeonNitroChoice, type NeonSpinResult } from '../src/types'
 
-const mocks = vi.hoisted(() => ({ state: vi.fn(), spin: vi.fn(), respin: vi.fn(), chooseNitro: vi.fn(), dismissRespin: vi.fn(), trigger: vi.fn(),
+const mocks = vi.hoisted(() => ({ state: vi.fn(), spin: vi.fn(), respin: vi.fn(), chooseNitro: vi.fn(), dismissRespin: vi.fn(),
   availability: vi.fn(), pendingSpin: vi.fn(), resumeSpin: vi.fn(), startSyncedLoop: vi.fn(), stopLoop: vi.fn(), noop: vi.fn() }))
 vi.mock('../src/api.js', async importOriginal => ({ ...await importOriginal<typeof import('../src/api')>(),
   createNeonApi: () => ({ state: mocks.state, spin: mocks.spin, respin: mocks.respin, chooseNitro: mocks.chooseNitro, dismissRespin: mocks.dismissRespin,
-    trigger: mocks.trigger, availability: mocks.availability, pendingSpin: mocks.pendingSpin, resumeSpin: mocks.resumeSpin }) }))
+    availability: mocks.availability, pendingSpin: mocks.pendingSpin, resumeSpin: mocks.resumeSpin }) }))
 vi.mock('@fortuneforge/slot-client-core', async importOriginal => ({ ...await importOriginal<typeof import('@fortuneforge/slot-client-core')>(),
   usePrefersReducedMotion: () => true,
   useSlotAudio: () => ({ preferences: { mode: 'all', volume: 50 }, getLoopPlaybackSeconds: mocks.noop,
@@ -21,6 +23,90 @@ vi.mock('@fortuneforge/slot-client-core', async importOriginal => ({ ...await im
 }))
 const account = { userId: 'neon-test', role: 'admin', balances: { slotsCredits: 20 } }
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.clearAllMocks() })
+
+it('restores an old final respin guide and refreshes current rules after dismissing it', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  const root = createRoot(document.createElement('div'))
+  let c!: NeonNightsController
+  function Harness() { c = useNeonNights({ account }); return null }
+  mocks.state.mockResolvedValueOnce({ ...emptyNeonState, mathVersion: neonCurrentMathVersion,
+    neonCarRespinOffer: { ...finishedCarOffer, mathVersion: neonLegacyMathVersion } })
+    .mockResolvedValueOnce({ ...emptyNeonState, mathVersion: neonCurrentMathVersion })
+  mocks.dismissRespin.mockResolvedValueOnce(undefined)
+  try {
+    await act(async () => root.render(<Harness />))
+    expect(c.guideMathVersion).toBe(neonLegacyMathVersion)
+    expect(c.roundSummary).not.toBeNull()
+    await act(async () => c.dismissRoundSummary())
+    expect(mocks.dismissRespin).toHaveBeenCalledWith(finishedCarOffer.spinId)
+    expect(mocks.state).toHaveBeenCalledTimes(2)
+    expect(c.guideMathVersion).toBe(neonCurrentMathVersion)
+  } finally { act(() => root.unmount()) }
+})
+
+it('keeps legacy Car result guides until the summary closes, then selects the next math', async () => {
+  vi.useFakeTimers()
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  const root = createRoot(document.createElement('div'))
+  let c!: NeonNightsController
+  function Harness() { c = useNeonNights({ account }); return null }
+  mocks.state.mockResolvedValueOnce({ ...emptyNeonState, mathVersion: neonLegacyMathVersion,
+    freeSpinsRemaining: 1, freeSpinWagerPoints: 300, freeSpinFeatureMode: 'car-rows' })
+  const result: NeonSpinResult = { ...emptyNeonState, mathVersion: neonLegacyMathVersion,
+    nextMathVersion: neonCurrentMathVersion, spinId: 'final-legacy-car', gameId: NEON_GAME_ID,
+    symbolSetId: NEON_CAR_SYMBOL_SET_ID, wagerPoints: 300, pointValueInCents: 1,
+    reels: Array.from({ length: 5 }, () => ['2', '4', '5', '7', 'SEAL_SYNC', 'SEAL_ROWS', 'SEAL_PAW']),
+    isFreeSpin: true, freeSpinsAwarded: 0, slotsCreditsBalance: 17, payout: { totalPoints: 0, paylines: [] },
+    bananaBonusPoints: 0, neonArcade: { featureGamesEnabled: true, bonusSymbolCount: 0, activators: [] } }
+  mocks.spin.mockResolvedValueOnce(result)
+  try {
+    await act(async () => root.render(<Harness />))
+    expect(c.guideMathVersion).toBe(neonLegacyMathVersion)
+    await act(async () => { c.handleSpinButtonClick(); await vi.runAllTimersAsync() })
+    expect(c.state.mathVersion).toBe(neonCurrentMathVersion)
+    expect(c.roundSummary).not.toBeNull()
+    expect(c.guideMathVersion).toBe(neonLegacyMathVersion)
+    await act(async () => c.dismissRoundSummary())
+    expect(c.guideMathVersion).toBe(neonCurrentMathVersion)
+  } finally { act(() => root.unmount()) }
+})
+
+it('presents a settled full-board jackpot as one award and highlights every symbol without a line path', async () => {
+  vi.useFakeTimers()
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  const container = document.createElement('div')
+  const root = createRoot(container)
+  let c!: NeonNightsController
+  function Harness() { c = useNeonNights({ account }); return <NeonNightsView controller={c} /> }
+  const amount = 300 * neonJackpot.multiplier
+  const positions = Array.from({ length: 5 }, (_, reel) => Array.from({ length: 4 }, (_, row) => ({ reel, row }))).flat()
+  const result: NeonSpinResult = { ...emptyNeonState, mathVersion: neonCurrentMathVersion,
+    nextMathVersion: neonCurrentMathVersion, spinId: 'jackpot-presentation', gameId: NEON_GAME_ID,
+    symbolSetId: 'neon-arcade-symbols-v3', wagerPoints: 300, pointValueInCents: 1,
+    reels: Array.from({ length: 5 }, () => Array.from({ length: 4 }, () => 'BANANA')),
+    isFreeSpin: false, freeSpinsAwarded: 0, slotsCreditsBalance: 17 + amount / 100,
+    bananaBonusPoints: amount, neonArcade: { featureGamesEnabled: true, bonusSymbolCount: 0, activators: [] },
+    payout: { totalPoints: amount, paylines: [{ paylineId: neonJackpot.awardId, amountPoints: amount,
+      matches: [{ amountPoints: amount, match: { positions } }] }] } }
+  mocks.state.mockResolvedValueOnce({ ...emptyNeonState, mathVersion: neonCurrentMathVersion })
+  mocks.spin.mockResolvedValueOnce(result)
+  try {
+    await act(async () => root.render(<Harness />))
+    expect(container.querySelector('[aria-label="Admin Special Plays triggers"]')).toBeNull()
+    act(() => c.setIsSettingsOpen(true))
+    expect(document.querySelector('[aria-label="Settings sections"]')).not.toBeNull()
+    expect(document.body.textContent).not.toContain('Activate Special Plays')
+    expect(document.querySelector('[aria-label="Trigger Sports car Special Plays"]')).toBeNull()
+    expect(document.querySelector('[aria-label="Trigger Disco ball Special Plays"]')).toBeNull()
+    act(() => c.setIsSettingsOpen(false))
+    await act(async () => { c.handleSpinButtonClick(); await vi.runAllTimersAsync() })
+    expect(container.textContent).toContain(neonJackpotLabel)
+    expect(container.querySelectorAll('.slot-symbol--winner')).toHaveLength(20)
+    expect(container.querySelector('.neon-winning-paylines')).toBeNull()
+    expect(container.querySelector('[aria-label="Full-board jackpot award"]')?.textContent).toBe('+R45,000.00')
+    expect(c.balance).toBe(result.slotsCreditsBalance)
+  } finally { act(() => root.unmount()) }
+})
 
 it('recovers the saved transaction on load and displays the current signed balance', async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
@@ -124,10 +210,17 @@ it('Car Plays expand the cabinet and wait for a manual spin', async () => {
   let c!: NeonNightsController
   function Harness() { c = useNeonNights({ account }); return null }
   mocks.state.mockResolvedValueOnce(emptyNeonState)
-  mocks.trigger.mockResolvedValueOnce({ ...emptyNeonState, freeSpinsRemaining: 7, freeSpinWagerPoints: 50, freeSpinFeatureMode: 'car-rows' })
+  mocks.spin.mockResolvedValueOnce({ ...emptyNeonState, freeSpinsRemaining: 7, freeSpinWagerPoints: 50, freeSpinFeatureMode: 'car-rows',
+    spinId: 'naturally-awarded-car', gameId: NEON_GAME_ID, symbolSetId: 'neon-arcade-symbols-v3',
+    wagerPoints: 50, pointValueInCents: 1, isFreeSpin: false, freeSpinsAwarded: 7, slotsCreditsBalance: 19.5,
+    reels: [['6', '4', '5', '7'], ...Array.from({ length: 4 }, () => ['2', '4', '5', '7'])],
+    payout: { totalPoints: 0, paylines: [] }, bananaBonusPoints: 0,
+    neonArcade: { featureGamesEnabled: true, bonusSymbolCount: 0,
+      activators: [{ kind: 'car', symbolId: '6', positions: [{ reel: 0, row: 0 }] }] } })
   try {
     await act(async () => root.render(<Harness />))
-    await act(async () => c.triggerAdmin('6'))
+    act(() => c.selectWager(0))
+    await act(async () => { c.handleSpinButtonClick(); await vi.runAllTimersAsync() })
     expect(c.specialIntro?.symbol).toBe('6')
     expect(c.carCabinetExpanded).toBe(false)
     expect(mocks.noop).not.toHaveBeenCalledWith('arcade-expansion')
@@ -144,7 +237,7 @@ it('Car Plays expand the cabinet and wait for a manual spin', async () => {
     expect(c.specialActive).toBe(true)
     act(() => { vi.advanceTimersByTime(6000) })
     expect(c.state.freeSpinsRemaining).toBe(7)
-    expect(mocks.spin).not.toHaveBeenCalled()
+    expect(mocks.spin).toHaveBeenCalledTimes(1)
   } finally { act(() => root.unmount()); visibility.mockRestore() }
 })
 

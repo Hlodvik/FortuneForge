@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import { createNeonApi, isNeonSpinResult, isNeonState } from '../src/api'
 import { NEON_CAR_SYMBOL_SET_ID, NEON_DISCO_SYMBOL_SET_ID, NEON_PREVIOUS_DISCO_SYMBOL_SET_ID, NEON_GAME_ID } from '../src/types'
+import { getNeonMathRules, neonCurrentMathVersion } from '../src/mathRules'
 
 const board = () => [
   ['2', '2', '4', '5'], ['2', '2', '5', '7'],
@@ -39,6 +40,26 @@ function discoResult() {
 it('accepts base results and a four-cell Disco cluster with exclusive Disco refills', () => {
   expect(isNeonSpinResult(baseResult())).toBe(true)
   expect(isNeonSpinResult(discoResult())).toBe(true)
+})
+
+it('accepts v22 rounded Disco awards while retaining group geometry and sum checks', () => {
+  const result = { ...discoResult(), mathVersion: neonCurrentMathVersion, nextMathVersion: neonCurrentMathVersion,
+    wagerPoints: 300 }
+  const rules = getNeonMathRules(neonCurrentMathVersion)
+  const unrounded = result.wagerPoints * rules.discoFourSymbolAwards['2'] / 100
+  const amount = Math.round(unrounded / (result.wagerPoints * rules.returnQuantum!)) * result.wagerPoints * rules.returnQuantum!
+  expect(amount).not.toBe(unrounded)
+  const step = result.neonDiscoCascade.steps[0]
+  result.payout.totalPoints = result.neonDiscoCascade.totalPoints = step.payout.totalPoints = amount
+  step.payout.paylines[0].amountPoints = step.payout.paylines[0].matches[0].amountPoints = amount
+  step.payout.paylines[0].matches[0].multiplier = rules.discoFourSymbolAwards['2']
+  expect(isNeonSpinResult(result)).toBe(true)
+  const badSum = structuredClone(result)
+  badSum.neonDiscoCascade.steps[0].payout.paylines[0].amountPoints++
+  expect(isNeonSpinResult(badSum)).toBe(false)
+  const badCells = structuredClone(result)
+  badCells.neonDiscoCascade.steps[0].cleared[0] = { reel: 4, row: 3 }
+  expect(isNeonSpinResult(badCells)).toBe(false)
 })
 
 it('restores a Disco wager independently from queued Car and accepts legacy rounds without one', async () => {

@@ -54,7 +54,6 @@ export const ARCANE_ARCHIVES_EXPERIENCE_SET: SlotExperienceSet = {
       title: 'Welcome to Arcane Archives',
       eyebrow: 'How to win',
       theme: 'arcane-archives',
-      firstOpenStorageKey: 'fortuneforge:arcane-archives:introduction:v1',
     },
     winPresentation: 'payline-popups',
     LightningCollectionOverlay: ArcaneLightningCollection,

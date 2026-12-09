@@ -92,12 +92,12 @@ public sealed partial class NeonPrimaryRoundStore(FirestoreDb database, IGameRan
         if (!request.UseFreeSpin && awarded.Remaining > 0)
             throw new NeonPrimaryFreeSpinsRequiredException();
 
-        var engine = new NeonNightsEngine(random);
+        var engine = new NeonNightsEngine(random, state.NextMathVersion);
         engine.ValidateRequest(request.WagerPoints, request.UseFreeSpin);
         var wager = request.UseFreeSpin ? awarded.LockedWagerPoints!.Value : request.WagerPoints;
         var (isDisco, disco) = state.Disco.Admit(request.UseFreeSpin, wager);
         var outcome = engine.Spin(wager, account, false, 0, awarded.FeatureMode, state.Pity, request.UseFreeSpin,
-            isDisco, isDisco ? disco.Multiplier : NeonDiscoCascade.InitialMultiplier);
+            isDisco, isDisco ? disco.Multiplier : NeonDiscoCascade.InitialMultiplier, disco.SpinsRemaining);
         var chargesWager = NeonPlayPolicy.ChargesWager(request.UseFreeSpin, awarded.FeatureMode);
         var outcomeDigest = OutcomeDigest(outcome);
         var round = new NeonPrimaryPreparedRound(Guid.NewGuid(), account, request, state, outcome,
@@ -114,6 +114,8 @@ public sealed partial class NeonPrimaryRoundStore(FirestoreDb database, IGameRan
         var expectedWager = round.Request.UseFreeSpin ? awarded.LockedWagerPoints : round.Request.WagerPoints;
         var (disco, admittedDisco) = round.Before.Disco.Admit(round.Request.UseFreeSpin, outcome.WagerPoints);
         var expectedCharge = NeonPlayPolicy.ChargesWager(round.Request.UseFreeSpin, awarded.FeatureMode) ? expectedWager : 0;
+        var expectedBookKey = NeonOutcomeBookEvidence.KeyForState(round.Request.UseFreeSpin, round.IsDisco,
+            round.Before.Disco.SpinsRemaining, admittedDisco.Multiplier);
         if (outcome.SpinId == Guid.Empty || outcome.GameId != GameId || outcome.WagerPoints != expectedWager ||
             outcome.IsFreeSpin != round.Request.UseFreeSpin || outcome.PointValueInCents != 1m ||
             round.Request.UseFreeSpin != (awarded.Remaining > 0) || round.WagerCents != expectedCharge ||
@@ -121,6 +123,8 @@ public sealed partial class NeonPrimaryRoundStore(FirestoreDb database, IGameRan
             outcome.EngineAudit.PityMissesBefore != round.Before.Pity || outcome.EngineAudit.FreeSpinFeatureMode != awarded.FeatureMode ||
             round.IsDisco != disco || disco != (outcome.NeonDiscoCascade is not null) ||
             disco && outcome.EngineAudit.NeonDiscoCascade?.StartingMultiplier != admittedDisco.Multiplier ||
+            NeonArcadeSlotDefinitions.UsesOutcomeBook(outcome.EngineAudit.EngineVersion) &&
+                outcome.EngineAudit.OutcomeBook?.Key != expectedBookKey ||
             (round.ReservationSha256 is not null) != (outcome.NeonNitroWild?.RequiresChoice == true || round.ChosenReel.HasValue) ||
             (round.ReservedOutcome is not null) != round.ChosenReel.HasValue ||
             outcome.NeonNitroWild?.RequiresChoice == true && round.ReservationSha256 != round.OutcomeSha256 ||
@@ -186,7 +190,7 @@ public sealed partial class NeonPrimaryRoundStore(FirestoreDb database, IGameRan
                 next.Write(guardFields);
                 reply = NeonSpinReply.Create(round.Outcome, round.WagerCents, wallet.BalanceAfterCents,
                     NeonRoundStateReply.Create(next.Awarded, next.Disco, next.Car, consumedDisco: round.IsDisco, consumedCar: isCar))
-                    with { NeonCarRoundWinPoints = isCar ? next.Car.WinPoints : null };
+                    with { NeonCarRoundWinPoints = isCar ? next.Car.WinPoints : null, NextMathVersion = next.NextMathVersion };
                 NeonPrimarySpinReport.Write(transaction, database, round, next, reply, wallet, completedAt);
             }
             if (round.Observation is not null)

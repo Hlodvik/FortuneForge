@@ -1,4 +1,4 @@
-import { discoMultipliers, type NeonDiscoMultiplier, type NeonState, type NeonTriggerSymbol } from './types.js'
+import { discoMultipliers, type NeonDiscoMultiplier, type NeonState } from './types.js'
 
 export const neonDiscoRoundSpins = 12
 export const neonCarPlayMode = 'car-rows'
@@ -23,10 +23,4 @@ export function getNeonCharge(state: NeonState, chosenWager: number) {
 }
 export function getNeonRows(state: NeonState) {
   return state.freeSpinsRemaining > 0 && isCarPlayMode(state.freeSpinFeatureMode) ? 7 : 4
-}
-export function previewRound(symbol: NeonTriggerSymbol, wager: number): NeonState {
-  return symbol === 'POWER' ? { ...emptyNeonState, neonDiscoSpinsRemaining: neonDiscoRoundSpins, neonDiscoWagerPoints: wager } : {
-    ...emptyNeonState, freeSpinsRemaining: 7, freeSpinWagerPoints: wager,
-    freeSpinFeatureMode: neonCarPlayMode,
-  }
 }

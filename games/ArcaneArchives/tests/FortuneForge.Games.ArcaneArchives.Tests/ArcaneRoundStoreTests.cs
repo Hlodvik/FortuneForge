@@ -16,6 +16,39 @@ public sealed class ArcaneRoundStoreTests
     private const string GameId = ArcaneArchivesEngine.GameId;
     private const long Wager = 12;
 
+    [FirestoreEmulatorTheory]
+    [InlineData(1, false)]
+    [InlineData(2, false)]
+    [InlineData(3, true)]
+    public async Task PaidSettlementAwardsATomeOnlyForThreeGrimoiresOnAPayline(int matchingReels, bool earnsTome)
+    {
+        var database = Connect();
+        var wallet = new IdempotentWallet();
+        var strips = ArcaneArchivesEngine.CreateReelSet().Reels;
+        var stops = strips.Select((strip, reel) => reel < matchingReels
+            ? strip.IndexOf(ArcaneTome.GrimoireSymbolId) : 0);
+        var service = new ArcaneRoundService(new ArcaneRoundStore(database, new FixedStops(stops)), wallet);
+        var request = new ArcaneRoundRequest("grimoire-rule-spin-123456789", Wager, false);
+
+        var result = await service.SpinAsync(Account, request, true, default);
+        Assert.Equal(ArcaneArchivesEngine.EngineVersion, result.Round!.Outcome.Audit.EngineVersion);
+        Assert.Equal(earnsTome, result.Features!.Tome!.State.GrimoireReady);
+        Assert.Equal(earnsTome, (await service.ReadStateAsync(Account, default)).Tome.GrimoireReady);
+        var replay = await service.SpinAsync(Account, request, false, default);
+        Assert.Equal(result.Round.OutcomeSha256, replay.Round!.OutcomeSha256);
+        Assert.Equal(earnsTome, replay.Features!.Tome!.State.GrimoireReady);
+        Assert.Equal(1, wallet.Commits);
+        Assert.Equal(1, wallet.Calls);
+
+        if (earnsTome)
+        {
+            var active = await new ArcaneFeatureStore(database).SelectTomePageAsync(Account, "herbalism", true, DateTime.UtcNow, default);
+            Assert.False(active.GrimoireReady);
+            Assert.Equal(ArcaneTome.BoostedSpinCount, active.BoostedSpinsRemaining);
+            Assert.Equal("herbalism", (await service.ReadStateAsync(Account, default)).Tome.ActivePage);
+        }
+    }
+
     [FirestoreEmulatorFact]
     public async Task CommittedWalletReplyLossResumesExactPreparedOutcomeAndPublishesOnce()
     {
@@ -204,6 +237,17 @@ public sealed class ArcaneRoundStoreTests
     private static DocumentReference Guard(FirestoreDb database) =>
         database.Collection(SlotSpinGuard.Collection).Document(SlotSpinGuard.DocumentId(Account, GameId));
 
+    private sealed class FixedStops(IEnumerable<int> stops) : IGameRandomSource
+    {
+        private readonly Queue<int> draws = new([0, .. stops]);
+        public int Next(int exclusiveUpperBound)
+        {
+            Assert.True(draws.TryDequeue(out var index), "The fixture must cover every production random draw.");
+            Assert.InRange(index, 0, exclusiveUpperBound - 1);
+            return index;
+        }
+    }
+
     private static DocumentReference Result(FirestoreDb database, string spinId) =>
         database.Collection("slotSpinResults").Document(spinId);
 
@@ -265,4 +309,9 @@ public sealed class FirestoreEmulatorFactAttribute : FactAttribute
         if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("FIRESTORE_EMULATOR_HOST")))
             Skip = "Run with the Firestore emulator to verify Arcane spin and wallet recovery.";
     }
+}
+
+public sealed class FirestoreEmulatorTheoryAttribute : TheoryAttribute
+{
+    public FirestoreEmulatorTheoryAttribute() => Skip = new FirestoreEmulatorFactAttribute().Skip;
 }

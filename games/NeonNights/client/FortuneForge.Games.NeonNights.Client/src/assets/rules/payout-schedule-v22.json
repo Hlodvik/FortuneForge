@@ -1,0 +1,35 @@
+{
+  "base": 0.1,
+  "car": 0.1,
+  "sevenPatternMultiplier": 130,
+  "returnQuantum": 0.1,
+  "jackpot": { "awardId": 900, "multiplier": 15000 },
+  "combinedRtpTarget": { "minimum": 0.9665, "maximum": 0.9675 },
+  "profileTarget": {
+    "rtp": 0.967,
+    "variance": 376.63675332,
+    "payingProbability": 0.2,
+    "profitableProbability": 0.10722153333333333,
+    "exactWagerProbability": 0.05838046666666667,
+    "maximumReturn": 15000,
+    "maximumProbability": 0.0000003,
+    "baseEntryProbability": 0.03333333333333333,
+    "quantiles": [
+      { "probability": 0.9, "return": 1.1 },
+      { "probability": 0.95, "return": 2.2 },
+      { "probability": 0.99, "return": 10.5 },
+      { "probability": 0.999, "return": 139 },
+      { "probability": 0.9999, "return": 532.5 },
+      { "probability": 0.99999, "return": 1512.6 }
+    ]
+  },
+  "discoFourSymbolAwards": {
+    "2": 137,
+    "4": 140,
+    "5": 143,
+    "7": 145,
+    "DISCO_MARTINI": 151,
+    "DISCO_SEVEN": 156,
+    "DISCO_BALL": 162
+  }
+}

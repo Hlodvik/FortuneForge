@@ -24,7 +24,6 @@ const money = (amount: number) => `R${new Intl.NumberFormat('en-US', {
 }).format(amount)}`
 const winHelp = ARCANE_ARCHIVES_EXPERIENCE_SET.presentation!.winHelp!
 const WinHelpContent = winHelp.Content
-const introductionStorageKey = winHelp.firstOpenStorageKey
 const pageStyle = {
   '--slot-page-backdrop': `url("${cabinet.pageBackdropImage}")`,
   '--slot-result-primary': cabinet.palette.trimBright,
@@ -69,11 +68,6 @@ export function ArcaneArchivesView({ controller: c, renderShell }: {
   const disabled = c.spinAvailability !== 'available' || c.isArcaneUpdating || c.isTomeActivationRequired
 
   useEffect(() => {
-    if (!introductionStorageKey) return
-    try {
-      if (window.localStorage.getItem(introductionStorageKey) === '1') return
-      window.localStorage.setItem(introductionStorageKey, '1')
-    } catch { /* The introduction remains available when device storage is unavailable. */ }
     c.setIsHelpOpen(true)
   }, [c.setIsHelpOpen])
 
@@ -124,6 +118,7 @@ export function ArcaneArchivesView({ controller: c, renderShell }: {
           awarded={c.tomeIngredientsAwarded} cabinetRef={cabinetRef}
           settledSpin={c.hasCompletedSpin ? { key: c.resultKey, reels: c.displayedReels } : null}
           reducedMotion={c.reducedMotion} disabled={c.isSpinning || c.isArcaneUpdating}
+          isDialogBlocked={c.spinAvailability !== 'available' || c.isHelpOpen || c.isSettingsOpen || c.isSymbolValuesOpen || c.isReloadPromptOpen}
           error={c.arcaneError} pointValueInCents={c.pointValueInCents}
           onOpen={() => c.setIsAutoSpinning(false)}
           onChangePage={(page, activate) => { void c.changeTomePage(page, activate) }}
@@ -153,6 +148,7 @@ export function ArcaneArchivesView({ controller: c, renderShell }: {
       </div></div>
     </main>
     <SymbolValueGuide symbolSet={symbols} showSidePanel sidePanelClassName="symbol-value-guide--arcane"
+      theme={winHelp.theme}
       wager={c.activeWagerDisplay} pointValueInCents={c.pointValueInCents}
       isOpen={c.isSymbolValuesOpen} onOpenChange={open => { if (open) c.setIsAutoSpinning(false); c.setIsSymbolValuesOpen(open) }} />
     <div className="slots-page__utility-buttons">

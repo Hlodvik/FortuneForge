@@ -30,14 +30,16 @@ export function CrookedRoadHelp({ onClose }: { onClose: () => void }) {
     </section>
     <section aria-labelledby="crooked-road-help-map">
       <h3 id="crooked-road-help-map">Build a road, then set off</h3>
+      <p>Your goal is one continuous gold road from the village gate at the bottom centre of the map to your chosen destination. A connected road unlocks its Otherworld journey. Placing tiles alone pays nothing.</p>
       <ol>
-        <li>Paid spins earn road tiles. Choose one of the two ready tiles, turn it, and place it in an empty map square.</li>
-        <li>Join matching road edges from Finbar’s southern entrance to the {ROAD_DESTINATIONS.well.label} in the west, {ROAD_DESTINATIONS.fort.label} in the north, or {ROAD_DESTINATIONS.hill.label} in the east.</li>
-        <li>Tap a placed tile to select it. Rotate or remove it using the map controls. On a keyboard, arrows move between squares; Enter selects or places; R rotates; Delete removes.</li>
-        <li>Every {rules.fundingSpins} paid spins earn a journey ticket funded by their average wager. {rules.scatterRequired} or more fairy doors also award a ticket funded by that spin.</li>
-        <li>Choose Set off beneath a connected destination. A ticket pays for the journey; its stored funded stake determines the awards. Journey spins have no additional wager.</li>
+        <li>Choose a goal: the {ROAD_DESTINATIONS.well.label} in the west, {ROAD_DESTINATIONS.fort.label} in the north, or {ROAD_DESTINATIONS.hill.label} in the east.</li>
+        <li>Select a ready tile. Use Rotate to turn that selected tile, then choose any map square to place it. Choosing an occupied square swaps its piece back into your available tiles. After placing, select another ready tile before placing again.</li>
+        <li>Join the gold road ends across neighbouring square edges, starting at the southern village gate and ending at your goal. Diagonal corners do not connect.</li>
+        <li>To adjust a placed piece, select it on the map. Rotate turns that piece; selecting the same piece again also rotates it. Return takes it off the map and puts it back among your available tiles. Cancel clears your selection without changing the road.</li>
+        <li>You also need a funded journey ticket. Every {rules.fundingSpins} paid spins earn one, funded by their average wager; {rules.scatterRequired} or more fairy doors on a paid spin award another at that spin’s wager.</li>
+        <li>When your chosen goal is connected and a ticket is available, choose Set off. This spends one banked ticket. Its saved funded stake determines the journey awards, rather than your current wager selection. Journey spins charge no additional wager.</li>
       </ol>
-      <p>Ready tiles, queued tiles, reserve tiles and tickets stay in your saved game state. Building or rearranging the road does not place a wager.</p>
+      <p>Paid spins earn road pieces. Your ready, queued and reserve pieces, placed road and tickets stay saved between visits. Building, rotating, swapping or returning pieces does not place a wager or award a win.</p>
       <p>When Finbar sets off, his route clears from the map and its pieces return to your ready hand or queue. Rearrange and reuse them for your next journey.</p>
     </section>
     <section aria-labelledby="crooked-road-help-journeys">

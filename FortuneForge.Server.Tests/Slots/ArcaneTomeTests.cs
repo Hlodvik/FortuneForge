@@ -19,7 +19,9 @@ public sealed class ArcaneTomeTests
     {
         var selected = ArcaneTome.SelectPage(ArcaneTome.Empty, page, activate: false);
         Assert.Throws<ArcaneTomeConflictException>(() => ArcaneTome.SelectPage(selected, page, activate: true));
-        var earned = ArcaneTome.CompleteSpin(selected, [[first, ArcaneTome.GrimoireSymbolId]], false);
+        var earned = ArcaneTome.CompleteSpin(selected,
+            [["ACE", first, "2", "2"], ["ACE", "2", "2", "2"], ["ACE", "2", "2", "2"],
+             ["2", "2", "2", "2"], ["2", "2", "2", "2"]], false);
         Assert.True(earned.State.GrimoireReady);
         Assert.Null(earned.State.ActivePage);
         Assert.Equal(1, earned.IngredientsAwarded[first]);
@@ -80,7 +82,9 @@ public sealed class ArcaneTomeTests
     [Fact]
     public void ZeroIngredientsCanLandOnConsecutiveSpinsAcrossTomeActivation()
     {
-        var dry = ArcaneTome.CompleteSpin(ArcaneTome.Empty, [["2", ArcaneTome.GrimoireSymbolId]], false);
+        var dry = ArcaneTome.CompleteSpin(ArcaneTome.Empty,
+            [["2", "ACE", "2", "2"], ["2", "ACE", "2", "2"], ["2", "ACE", "2", "2"],
+             ["2", "2", "2", "2"], ["2", "2", "2", "2"]], false);
         Assert.Empty(dry.IngredientsAwarded);
         Assert.Equal(ArcaneTome.Empty.Ingredients, dry.State.Ingredients);
 

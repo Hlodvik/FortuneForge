@@ -1,11 +1,17 @@
+using System.Text.Json.Serialization;
+
 namespace FortuneForge.Games.NeonNights;
 
 public readonly record struct NeonDiscoRoundState(int SpinsRemaining, long? LockedWagerPoints, int Multiplier, long WinPoints)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? MathVersion { get; init; }
+
     private const string SpinsField = "neonDiscoSpinsRemaining";
     private const string LockedWagerField = "neonDiscoWagerPoints";
     private const string MultiplierField = "neonDiscoMultiplier";
     private const string RoundWinField = "neonDiscoRoundWinPoints";
+    private const string MathVersionField = "neonDiscoMathVersion";
     private const string AdmittedPlayField = "isNeonDiscoPlay";
     private const string AdmittedSpinsField = "neonDiscoSpinsBefore";
     private const string AdmittedWagerField = "neonDiscoWagerPointsBefore";
@@ -13,21 +19,30 @@ public readonly record struct NeonDiscoRoundState(int SpinsRemaining, long? Lock
 
     public static NeonDiscoRoundState Inactive { get; } = new(0, null, NeonDiscoCascade.InitialMultiplier, 0);
 
-    public static NeonDiscoRoundState Grant(long wagerPoints)
+    public static NeonDiscoRoundState Grant(long wagerPoints, string? mathVersion = null)
     {
         NeonArcadeSlotDefinitions.ValidateCarryWager(wagerPoints);
-        return new(NeonArcadeSlotDefinitions.DiscoPlaySpins, wagerPoints, NeonDiscoCascade.InitialMultiplier, 0);
+        return new(NeonArcadeSlotDefinitions.DiscoPlaySpins, wagerPoints, NeonDiscoCascade.InitialMultiplier, 0)
+        {
+            MathVersion = mathVersion ?? NeonArcadeSlotDefinitions.EngineVersion
+        };
     }
 
     // The caller supplies primitive document fields from its current transaction.
-    public static NeonDiscoRoundState Read(Func<string, long?> read)
+    public static NeonDiscoRoundState Read(Func<string, long?> read, Func<string, string?>? readText = null)
     {
         var remaining = ReadSpinsRemaining(read);
         if (remaining == 0) return Inactive;
 
         var wager = read(LockedWagerField).GetValueOrDefault();
+        var mathVersion = readText?.Invoke(MathVersionField);
+        if (mathVersion is not null && !NeonArcadeSlotDefinitions.IsSupportedMathVersion(mathVersion))
+            throw new InvalidOperationException("The saved Neon Disco math version is invalid.");
         return new(remaining, NeonPlayPolicy.DiscoLockedWager(remaining, wager == 0 ? null : wager),
-            ReadMultiplier(read(MultiplierField)), read(RoundWinField).GetValueOrDefault());
+            ReadMultiplier(read(MultiplierField)), read(RoundWinField).GetValueOrDefault())
+        {
+            MathVersion = mathVersion
+        };
     }
 
     public static int ReadSpinsRemaining(Func<string, long?> read)
@@ -61,13 +76,18 @@ public readonly record struct NeonDiscoRoundState(int SpinsRemaining, long? Lock
     }
 
     public NeonDiscoRoundState Settle(bool consumedDiscoPlay, long wagerPoints, long payoutPoints,
-        NeonDiscoCascadeOutcome? cascade, NeonArcadeEvidence? evidence)
+        NeonDiscoCascadeOutcome? cascade, NeonArcadeEvidence? evidence, string? awardedMathVersion = null)
     {
         var remaining = NeonPlayPolicy.NextDiscoSpins(SpinsRemaining, consumedDiscoPlay, evidence);
         return new(remaining,
             NeonPlayPolicy.NextDiscoWager(SpinsRemaining, LockedWagerPoints, consumedDiscoPlay, wagerPoints, evidence),
             NeonPlayPolicy.NextDiscoMultiplier(Multiplier, remaining, cascade, evidence),
-            consumedDiscoPlay ? checked(WinPoints + payoutPoints) : WinPoints);
+            consumedDiscoPlay ? checked(WinPoints + payoutPoints) : WinPoints)
+        {
+            MathVersion = remaining == 0 ? null : SpinsRemaining > 0
+                ? NeonPlayPolicy.ResolveFeatureMathVersion(MathVersion)
+                : awardedMathVersion ?? NeonArcadeSlotDefinitions.EngineVersion
+        };
     }
 
     public long? ReceiptWinPoints(bool consumedDiscoPlay = false) => consumedDiscoPlay || SpinsRemaining > 0 ? WinPoints : null;
@@ -77,6 +97,8 @@ public readonly record struct NeonDiscoRoundState(int SpinsRemaining, long? Lock
         fields[SpinsField] = SpinsRemaining;
         fields[LockedWagerField] = LockedWagerPoints ?? 0L;
         fields[MultiplierField] = Multiplier;
+        fields[MathVersionField] = SpinsRemaining > 0
+            ? NeonPlayPolicy.ResolveFeatureMathVersion(MathVersion) : string.Empty;
         if (includeRoundWin)
             fields[RoundWinField] = WinPoints;
     }

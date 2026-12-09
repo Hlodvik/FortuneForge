@@ -64,6 +64,7 @@
     "verify:slot-client-entries": "node ./scripts/verify-slot-client-entries.mjs",
     "verify:slot-route-isolation": "node --test ./scripts/tests/slot-route-missing-sibling.test.mjs",
     "verify:neon-standalone": "node scripts/verify-neon-standalone.mjs",
+    "verify:neon-math": "dotnet run --project tools/FortuneForge.NeonMath/FortuneForge.NeonMath.csproj --configuration Release -- verify-native --book=games/NeonNights/src/FortuneForge.Games.NeonNights/Math/native-book-v22.json",
     "verify:neon-bundle": "node scripts/verify-neon-bundle.mjs",
     "verify:midnight-standalone": "node scripts/verify-midnight-standalone.mjs",
     "verify:midnight-bundle": "node scripts/verify-midnight-bundle.mjs",

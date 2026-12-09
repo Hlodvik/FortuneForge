@@ -39,6 +39,7 @@ public sealed class ArcaneTomeActivationRequiredException()
 public static class ArcaneTome
 {
     public const int BoostedSpinCount = 5;
+    public const int GrimoireMatchLength = 3;
     public const string GrimoireSymbolId = "ACE";
     public const string MandrakeRoot = "MANDRAKE_ROOT";
     internal const string NightshadeBerries = "NIGHTSHADE_BERRIES";
@@ -96,7 +97,7 @@ public static class ArcaneTome
         if (!activate)
             return before with { SelectedPage = page };
         if (!before.GrimoireReady)
-            throw new ArcaneTomeConflictException("Land a Grand Grimoire to awaken a Tome page.");
+            throw new ArcaneTomeConflictException("Land three consecutive Grand Grimoires on a payline to awaken a Tome page.");
         return before with
         {
             SelectedPage = page,
@@ -111,7 +112,8 @@ public static class ArcaneTome
         ArcaneTomeState before,
         IReadOnlyList<IReadOnlyList<string>> reels,
         bool isFreeSpin,
-        bool requireIngredient = false)
+        bool requireIngredient = false,
+        string? engineVersion = null)
     {
         ValidateState(before);
         var active = before.ActivePage;
@@ -132,10 +134,35 @@ public static class ArcaneTome
         {
             ActivePage = remaining > 0 ? active : null,
             BoostedSpinsRemaining = remaining,
-            GrimoireReady = before.GrimoireReady || grimoireLanded,
+            GrimoireReady = before.GrimoireReady || HasGrimoireTrigger(reels, engineVersion),
             RecipeVersion = remaining > 0 ? before.RecipeVersion : 0,
             Ingredients = ingredients
         }, awards);
+    }
+
+    private static bool HasGrimoireTrigger(IReadOnlyList<IReadOnlyList<string>> reels, string? engineVersion)
+    {
+        var version = engineVersion ?? ArcaneArchivesEngine.EngineVersion;
+        if (!ArcaneArchivesEngine.IsWandEngineVersion(version))
+            throw new ArgumentException("Unknown Arcane Tome engine version.", nameof(engineVersion));
+        if (version != ArcaneArchivesEngine.EngineVersion)
+            return reels.SelectMany(reel => reel).Contains(GrimoireSymbolId, StringComparer.Ordinal);
+
+        if (reels.Sum(reel => reel.Count(symbol => symbol == GrimoireSymbolId)) < GrimoireMatchLength)
+            return false;
+        var game = ArcaneArchivesEngine.CreateGame(version);
+        if (reels.Count != game.Layout.ReelCount || reels.Any(reel => reel.Count != game.Layout.VisibleRows))
+            return false;
+        foreach (var payline in game.Paylines)
+        {
+            var consecutive = 0;
+            for (var reel = 0; reel < payline.Count; reel++)
+            {
+                consecutive = reels[reel][payline[reel]] == GrimoireSymbolId ? consecutive + 1 : 0;
+                if (consecutive >= GrimoireMatchLength) return true;
+            }
+        }
+        return false;
     }
 
     // Consecutive copies from one boosted landing stay adjacent in the pot.

@@ -362,6 +362,7 @@ void ExportArcaneSymbolGuide(string filename)
         constellations = collection.Cells.Select(cell => new { cell.SymbolId, cell.Multiplier }),
         potions = ArcanePotions.Catalog,
         tomeBoostedSpins = ArcaneTome.BoostedSpinCount,
+        tomeGrimoireMatchLength = ArcaneTome.GrimoireMatchLength,
     };
     var path = Path.GetFullPath(filename);
     Directory.CreateDirectory(Path.GetDirectoryName(path)!);

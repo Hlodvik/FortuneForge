@@ -13,8 +13,9 @@ The 20 exports total 2,394,742 bytes. Reel symbols are 512 × 512; backgrounds a
 
 `src/symbols.ts` owns all imports. Paying symbols ascend from clover, horseshoe,
 lantern, fiddle and harp to fox. ACE is the hat, FREE is the fairy door and POWER
-is the trail. Only these nine server-defined symbols are reel symbols. Finbar,
-the black gold pot, road pieces and map are separate named artwork in
+uses the black gold pot as its non-paying artwork. Its stable wire identifier,
+weight and payout behavior remain unchanged. Road-tile artwork is reserved for
+the map. Finbar, the pot, road pieces and map are also named feature artwork in
 `CROOKED_ROAD_ARTWORK`; the game does not use shared-builder symbol aliases.
 
 Only straight and junction tile masters are available. The trail symbol supplies

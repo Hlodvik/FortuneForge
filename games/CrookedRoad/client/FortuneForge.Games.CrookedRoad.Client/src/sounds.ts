@@ -30,7 +30,7 @@ const results: SlotSoundSet['events']['results'] = {
 export const CROOKED_ROAD_SOUNDS: SlotSoundSet = {
   id: 'crooked-road-audio-v1',
   cues: {
-    ambience: { ...effect(harpLoop, 0.18), loop: true, gaplessLoop: true, loopDurationSeconds: 8 },
+    ambience: { ...effect(harpLoop, 0.18), enabled: false, loop: true, gaplessLoop: true, loopDurationSeconds: 8 },
     'stone-click': effect(click, 0.45),
     'stone-step': effect(step, 0.45),
     'coin-tick': result(coin, 0.52),

@@ -29,7 +29,7 @@ public sealed class CipherProtocolLaserMathTests
 
     [Theory]
     [InlineData(LegacyId, 0, 97_200)]
-    [InlineData(CipherProtocolDefinition.MathModelId, 1, 129_600)]
+    [InlineData(CipherProtocolDefinition.PreviousMathModelId, 1, 129_600)]
     public void LaserMovesWildBeforeDecoyOnlyForTheNewMath(string model, int wildRow, long expectedWin)
     {
         var before = Before(model);
@@ -56,7 +56,7 @@ public sealed class CipherProtocolLaserMathTests
         Assert.True(CipherProtocolEngine.VerifyReplay(before, outcome));
         Assert.False(CipherProtocolEngine.VerifyReplay(before with
         {
-            MathModelId = model == LegacyId ? CipherProtocolDefinition.MathModelId : LegacyId
+            MathModelId = model == LegacyId ? CipherProtocolDefinition.PreviousMathModelId : LegacyId
         }, outcome));
     }
 

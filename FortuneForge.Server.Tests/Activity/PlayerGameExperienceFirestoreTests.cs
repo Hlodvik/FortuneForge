@@ -278,12 +278,17 @@ public sealed class PlayerGameExperienceFirestoreTests(BlackjackTableFirestoreEm
     public async Task Creation_origin_is_committed_with_new_account_and_is_never_retrofitted_by_duplicate_registration()
     {
         var database = Database(); var accounts = new FirestoreAccountStore(database);
-        var requestStartedAt = DateTime.UtcNow.AddMilliseconds(-1); // Server transform precision may be milliseconds.
+        var document = database.Collection("users").Document("fresh");
+        var before = await document.GetSnapshotAsync();
+        Assert.False(before.Exists);
         var result = await accounts.CreateAsync("fresh", "Fresh", "FRESH", "fresh@example.test", "test-hash", "pending-email-verification", default);
         Assert.NotNull(result.Value);
-        var user = await database.Collection("users").Document("fresh").GetSnapshotAsync();
+        var user = await document.GetSnapshotAsync();
         Assert.Equal(GameExperienceOrigin.Contract, user.GetValue<string>("gameExperienceOrigin.originContract"));
-        Assert.InRange(user.GetValue<Timestamp>("gameExperienceOrigin.committedAtUtc").ToDateTime(), requestStartedAt, DateTime.UtcNow);
+        // Bound the server transform with reads on Firestore's clock at millisecond precision.
+        var committed = user.GetValue<Timestamp>("gameExperienceOrigin.committedAtUtc").ToDateTime();
+        Assert.InRange(committed, before.ReadTime.ToDateTime().AddMilliseconds(-1), user.ReadTime.ToDateTime());
+        Assert.Equal(user.CreateTime, user.UpdateTime);
         Assert.Equal("fresh", user.GetValue<string>("userId"));
         Assert.Equal("fresh", user.GetValue<string>("firebaseUid"));
         Assert.Equal("Fresh", user.GetValue<string>("playerName"));
@@ -292,7 +297,7 @@ public sealed class PlayerGameExperienceFirestoreTests(BlackjackTableFirestoreEm
         Assert.False(user.ContainsField("hasPlayed"));
         var repeated = await accounts.CreateAsync("fresh", "Fresh", "FRESH", "fresh@example.test", "other", "pending-email-verification", default);
         Assert.Null(repeated.Value);
-        var unchanged = await database.Collection("users").Document("fresh").GetSnapshotAsync();
+        var unchanged = await document.GetSnapshotAsync();
         Assert.Equal(originId, unchanged.GetValue<string>("gameExperienceOrigin.originId"));
         Assert.Equal(user.UpdateTime, unchanged.UpdateTime);
     }

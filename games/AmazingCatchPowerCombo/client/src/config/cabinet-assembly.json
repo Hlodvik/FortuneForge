@@ -1,0 +1,137 @@
+{
+  "imageKey": "cabinetAssembly",
+  "crankImageKey": "spinCrank",
+  "sourceX": [
+    0,
+    310,
+    465,
+    979,
+    1135,
+    1536
+  ],
+  "sourceY": [
+    0,
+    40,
+    130,
+    278,
+    587,
+    635,
+    818,
+    910,
+    1024
+  ],
+  "bodySource": {
+    "left": 310,
+    "top": 130,
+    "right": 1135,
+    "bottom": 818
+  },
+  "openingSource": {
+    "left": 465,
+    "top": 278,
+    "right": 979,
+    "bottom": 587
+  },
+  "native": {
+    "left": -666,
+    "right": 666,
+    "top": -435,
+    "bottom": 708,
+    "windowLeft": -540,
+    "windowRight": 540,
+    "windowTop": -320,
+    "windowBottom": 320,
+    "consoleTop": 360,
+    "expansionUp": 320
+  },
+  "controls": {
+    "turbo": {
+      "x": 651,
+      "y": 635,
+      "width": 155,
+      "height": 151
+    },
+    "auto": {
+      "x": 824,
+      "y": 635,
+      "width": 155,
+      "height": 151
+    },
+    "bet": {
+      "x": 491,
+      "y": 679,
+      "width": 103,
+      "height": 65
+    },
+    "betMinus": {
+      "x": 449,
+      "y": 687,
+      "width": 43,
+      "height": 53
+    },
+    "betPlus": {
+      "x": 594,
+      "y": 687,
+      "width": 43,
+      "height": 53
+    },
+    "wagerAmount": {
+      "x": 489,
+      "y": 699,
+      "width": 105,
+      "height": 42,
+      "blankStrip": { "x": 496, "width": 9 }
+    }
+  },
+  "crank": {
+    "textureId": "originalSpinCrank",
+    "pivot": {
+      "x": 1170,
+      "y": 430
+    },
+    "barFrame": {
+      "x": 1146,
+      "y": 220,
+      "width": 47,
+      "height": 425
+    },
+    "barRows": [
+      225,
+      278,
+      350,
+      430,
+      500,
+      587,
+      625
+    ],
+    "barCenters": [1163, 1165, 1178, 1180, 1176, 1163, 1163],
+    "barHalfWidth": 9,
+    "grips": [
+      {
+        "frame": {
+          "x": 1144,
+          "y": 178,
+          "width": 211,
+          "height": 99
+        },
+        "spindle": {
+          "x": 1164,
+          "y": 225
+        }
+      },
+      {
+        "frame": {
+          "x": 1144,
+          "y": 574,
+          "width": 213,
+          "height": 102
+        },
+        "spindle": {
+          "x": 1164,
+          "y": 625
+        }
+      }
+    ],
+    "turnMs": 900
+  }
+}

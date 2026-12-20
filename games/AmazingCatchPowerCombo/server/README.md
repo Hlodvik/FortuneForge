@@ -70,18 +70,30 @@ balance has subsequently changed. New requests are rejected while a prepared
 operation remains unresolved. Revisions and triggering bonus wagers are locked
 on the server.
 
-## Frozen model acpc-custom-v1
+## Frozen model acpc-custom-v2
 
 The user authorized an independently implemented backend. This model does not
 claim the provider's hidden reel weights, trigger probabilities or RTP.
-Parameters are deeply frozen in `profile.mjs`; changing them requires a new
-model identifier and an explicit compatibility strategy for persisted features
-and old rounds. Replays never recalculate awards with newer parameters.
+Parameters are deeply frozen in `profile.mjs`. The owner approved replacing the
+four named prizes with BIG 21.25×, HUGE 120× and GIANT 3,800×, and confirmed that
+no existing local rounds require migration. The local host therefore defaults
+to fresh isolated storage at `.local/platform-v2.json`; the v1 file is untouched.
+There is no v1 compatibility dispatch. Future parameter changes still require a
+new model identifier and a strategy for persisted features and frozen replies.
+Replays within this profile never recalculate awards.
 
-The original captured English help supplies the money denominations and feature
-rules: 1/2/3/4/5/7/10× cash, MINI 15×, MINOR 40×, MAJOR 200×, MEGA 5000×;
-ten initial Free Spins; three-spin activation/retrigger extensions; combinations
-of Giant Reels, Multi-Collect and Cash Reel. The retained client gets numeric
+The ordinary cash denominations remain 1/2/3/4/5/7/10×. The v2 named values use
+weights 5,424/2,397/79 in a 790,000-ticket money draw; ordinary cash weights are
+355,500/189,600/110,600/59,250/35,550/19,750/11,850. This retains a 1% combined
+named-prize frequency, 1/10,000 GIANT frequency per money draw and an uncapped
+3.09× mean per money symbol. It does not establish unchanged RTP: variance,
+cap clipping and bonus lifetime differ. Quarter multipliers settle by integer
+numerator division, without rounding; every supported wager is a multiple of
+20 minor units. See `../docs/PRIZE-TIER-REDISTRIBUTION.md` for the derivation.
+
+The original captured help supplied ten initial Free Spins, three-spin
+activation/retrigger extensions, and combinations of Giant Reels, Multi-Collect
+and Cash Reel; those rules are unchanged. The retained client gets numeric
 regular-symbol payouts from its unavailable server configuration response,
 `gameResponse.combinations` (captured game.js character offset 1284418), rather
 than a static captured paytable. The regular payouts here use the supplied

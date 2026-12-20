@@ -70,9 +70,9 @@ export const LOADING_PRESENTATIONS_B: readonly GameLoadingEntry[] = [
     image: jadeDragon, background: '#061b12', accent: '#e8c77d',
   },
   {
-    id: 'ocean-odyssey', title: 'Ocean Odyssey',
-    routes: ['/slots/ocean-odyssey', '/slots/ocean-odyssey/demo'],
-    image: oceanOdyssey, background: '#031629', accent: '#69eaff',
+    id: 'ocean-odyssey', title: 'Prismfall',
+    routes: ['/slots/ocean-odyssey'],
+    image: oceanOdyssey, background: '#110822', accent: '#ffd09d',
   },
   {
     id: 'crooked-road', title: 'The Crooked Road',

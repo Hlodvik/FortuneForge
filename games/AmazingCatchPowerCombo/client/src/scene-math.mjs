@@ -1,4 +1,10 @@
+import assembly from './config/cabinet-assembly.json' with { type: 'json' };
+import art from './config/original-art-assets.json' with { type: 'json' };
+
 export const SYMBOL_SIZE = 160;
+export const REEL_GRID_WIDTH = 6 * SYMBOL_SIZE;
+export const COLUMN_SPACING_SCALE = (assembly.native.windowRight - assembly.native.windowLeft) / REEL_GRID_WIDTH;
+export const CABINET_ART_SCALE = REEL_GRID_WIDTH / (assembly.openingSource.right - assembly.openingSource.left);
 export const FEATURE_ORDER = Object.freeze(['giantReels', 'multiCollect', 'cashReel']);
 export const FEATURE_SKINS = Object.freeze({giantReels: '01_reels_extension', multiCollect: '02_multiple_collects', cashReel: '03_golden_reel'});
 export const TOKEN_SKINS = Object.freeze({20: 'multipleCollects', 21: 'expandedReels', 22: 'goldenReel'});
@@ -118,67 +124,51 @@ export function formatMinor(value) {
   return `${Math.floor(value / 100)}.${String(value % 100).padStart(2, '0')}`;
 }
 
-// Native-resource bounds measured across the 4/6-row idle cabinet and piles.
-// Cabinet margins include frame breathing; the spin envelope includes its tracer.
-export const NATIVE_LAYOUT_BOUNDS = Object.freeze({
-  cabinet: Object.freeze({
-    landscape: Object.freeze({ left: -682, top: -650, right: 682, bottom: 540 }),
-    portrait: Object.freeze({ left: -682, top: -700, right: 682, bottom: 740 }),
-  }),
-  spin: Object.freeze({ left: -206, top: -185, right: 206, bottom: 185 }),
-  jackpot: Object.freeze({
-    landscape: Object.freeze({ left: -395, top: -431, right: 413, bottom: 366 }),
-    portrait: Object.freeze({ left: -526, top: -242, right: 527, bottom: 129 }),
-  }),
-});
+// Fit the glass, frame and attached controls together. The rod runs offscreen.
+const body = assembly.native;
+const axle = (assembly.crank.pivot.x - assembly.bodySource.right) * CABINET_ART_SCALE;
+const gripReach = Math.max(...assembly.crank.grips.map(({frame}) =>
+  (frame.x + frame.width - assembly.crank.pivot.x) * CABINET_ART_SCALE));
 
-export function computeLayout(width, height) {
+export function computeLayout(width, height, expansion = 0) {
   if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) throw new RangeError('Scene viewport must be positive');
   const portrait = height > width;
   const worldWidth = portrait ? 1440 : Math.max(2400, 1350 * width / height);
   const worldHeight = portrait ? Math.max(2350, 1440 * height / width) : 1350;
   const scale = Math.min(width / worldWidth, height / worldHeight);
   const cx = width / 2, cy = height / 2;
-  const orientation = portrait ? 'portrait' : 'landscape';
-  const padding = 40, gap = 56;
-  const point = (x,y) => ({x: cx+x*scale, y: cy-y*scale});
-  const rect = (x,y,w,h) => {const p=point(x,y);return {x:p.x-w*scale/2,y:p.y-h*scale/2,width:w*scale,height:h*scale}};
-  const transformed = (bounds, x, y, itemScale = 1) => ({ x: cx + (x + bounds.left * itemScale) * scale,
-    y: cy + (y + bounds.top * itemScale) * scale, width: (bounds.right - bounds.left) * itemScale * scale,
-    height: (bounds.bottom - bounds.top) * itemScale * scale });
-  const spin = portrait ? [0,-worldHeight/2+340] : [worldWidth/2-padding-NATIVE_LAYOUT_BOUNDS.spin.right,-20];
-  const toolbarGap = portrait ? 320 : 180;
-  const rects = {
-    spin: rect(...spin,298,298),
-    auto: rect(portrait ? -toolbarGap : spin[0],portrait ? spin[1] : spin[1]+280,150,150),
-    bet: rect(portrait ? toolbarGap : spin[0],portrait ? spin[1] : spin[1]+460,150,150),
-    turbo: rect(portrait ? 600 : spin[0],portrait ? spin[1] : spin[1]-280,150,150),
-    menu: rect(-worldWidth/2+70,-worldHeight/2+75,68,68),
-    sound: rect(-worldWidth/2+170,-worldHeight/2+75,68,68),
-  };
-  const controlVisuals = { ...rects, spin: transformed(NATIVE_LAYOUT_BOUNDS.spin, spin[0], -spin[1]) };
-  const jackpot = { x: portrait ? 0 : -850, y: portrait ? -930 : -60,
-    scale: portrait ? Math.max(.8, Math.min(1, 1.3 - height / width * .1)) : .76 };
-  const jackpotBounds = transformed(NATIVE_LAYOUT_BOUNDS.jackpot[orientation], jackpot.x, jackpot.y, jackpot.scale);
-  const bounds = NATIVE_LAYOUT_BOUNDS.cabinet[orientation];
-  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-  let reel;
-  if (portrait) {
-    const top = jackpot.y + NATIVE_LAYOUT_BOUNDS.jackpot.portrait.bottom * jackpot.scale + gap;
-    const bottom = -spin[1] + NATIVE_LAYOUT_BOUNDS.spin.top - gap;
-    const fittedScale = Math.min(1.3, (worldWidth - padding * 2) / (bounds.right - bounds.left),
-      (bottom - top) / (bounds.bottom - bounds.top));
-    reel = { x: 0, y: clamp(30, top - bounds.top * fittedScale, bottom - bounds.bottom * fittedScale), scale: fittedScale };
-  } else {
-    const left = jackpot.x + NATIVE_LAYOUT_BOUNDS.jackpot.landscape.right * jackpot.scale + gap;
-    const right = spin[0] + NATIVE_LAYOUT_BOUNDS.spin.left - gap;
-    const fittedScale = Math.min(1.1, (right - left) / (bounds.right - bounds.left),
-      (worldHeight / 2 - padding) / -bounds.top, (worldHeight / 2 - 140) / bounds.bottom);
-    reel = { x: clamp(250, left - bounds.left * fittedScale, right - bounds.right * fittedScale), y: 0, scale: fittedScale };
-  }
-  const cabinet = transformed(bounds, reel.x, reel.y, reel.scale);
-  const anchor = (x,y) => ({...point(x,y),fontSize:32*scale,width:360*scale});
-  const anchors = {balance:anchor(portrait?-430:-800,-worldHeight/2+80),wager:anchor(portrait?400:730,-worldHeight/2+80),win:anchor(portrait?0:100,-worldHeight/2+80)};
-  return {width,height,portrait,orientation,worldWidth,worldHeight,scale,cx,cy,reel,rects,anchors,
-    cabinet,controlVisuals,jackpot,jackpotBounds,cabinetGap:gap*scale};
+  const gap = Math.max(5, Math.min(12, width * .012, height * .012));
+  const headerPixelHeight = Math.min(98, height * .1, width * .58 * art.gameLogo.height / art.gameLogo.width);
+  const rowHeight = Math.max(48, Math.min(100, width * .136, height * .12));
+  const rowWidth = Math.min(1120, width - 24, rowHeight * 11.5);
+  const guideWidth = rowHeight * 2, prizeWidth = (rowWidth - guideWidth - gap * 3) / 3;
+  const systemSize = width < 600 ? 28 : 32;
+  const topLimit = 8 + headerPixelHeight + gap;
+  const bottomLimit = height - systemSize - 16 - rowHeight - gap;
+  const bodyTop = body.top - body.expansionUp * Math.max(0, Math.min(1, expansion));
+  const bodyWidth = body.right - body.left, bodyHeight = body.bottom - bodyTop;
+
+  // Reserve the axle and the winding grips on the right. Only narrow screens
+  // need shorter grips. Keep the reel centered until the crank needs room.
+  const reach = axle + gripReach * Math.min(1, Math.max(.6, width / 820));
+  // Leave some rod and shoreline visible instead of filling every available pixel.
+  const preferredScale = Math.max(width * .445, height * .43) / REEL_GRID_WIDTH;
+  const fit = Math.max(.0001, Math.min(preferredScale,
+    (width - 20) / (bodyWidth + reach), (bottomLimit - topLimit) * .94 / bodyHeight));
+  const x = Math.min(cx, width - 10 - (body.right + reach) * fit);
+  const y = Math.min(bottomLimit - body.bottom * fit, Math.max(cy, topLimit - bodyTop * fit));
+  const reel = { x: (x - cx) / scale, y: (y - cy) / scale, scale: fit / scale };
+  const cabinet = { x: x + body.left * fit, y: y + bodyTop * fit, width: bodyWidth * fit, height: bodyHeight * fit };
+  const left = (width - rowWidth) / 2, rowY = cabinet.y + cabinet.height + gap;
+  const cards = Array.from({length: 3}, (_, i) => ({
+    x: left + prizeWidth / 2 + i * (prizeWidth + gap), y: rowY + rowHeight / 2, width: prizeWidth, height: rowHeight,
+  }));
+  const guide = { x: left + rowWidth - guideWidth, y: rowY, width: guideWidth, height: rowHeight };
+  const lowerRow = { x: left, y: rowY, width: rowWidth, height: rowHeight, cards, guide };
+  const systemButton = x => ({ x, y: height - systemSize - 7, width: systemSize, height: systemSize });
+  const rects = { menu: systemButton(8), sound: systemButton(16 + systemSize) };
+  const anchor = x => ({ x, y: height - 18, fontSize: Math.max(10, Math.min(18, scale * 32)), width: width * .3 });
+  const anchors = { balance: anchor(width * .3), win: anchor(width * .7) };
+  return { width, height, portrait, orientation: portrait ? 'portrait' : 'landscape', worldWidth, worldHeight,
+    scale, cx, cy, expansion, reel, rects, anchors, cabinet, lowerRow, headerPixelHeight };
 }

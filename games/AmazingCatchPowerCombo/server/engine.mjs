@@ -17,7 +17,11 @@ function choose(entries, rng) {
 }
 function moneyCell(wagerMinor, rng) {
   const multiplier = choose(PROFILE.moneyWeights, rng);
-  return { symbol: SYMBOLS.MONEY, moneyMinor: wagerMinor * multiplier, ...(prizeNames[multiplier] ? { prize: prizeNames[multiplier] } : {}) };
+  // All denominations are exact quarter multipliers. Supported 20-minor wager
+  // steps divide this integer numerator without rounding away player funds.
+  const numerator = wagerMinor * (multiplier * 4);
+  if (!Number.isSafeInteger(numerator) || numerator % 4 !== 0) throw new TypeError('Money denomination does not settle to integer minor units');
+  return { symbol: SYMBOLS.MONEY, moneyMinor: numerator / 4, ...(prizeNames[multiplier] ? { prize: prizeNames[multiplier] } : {}) };
 }
 
 export function initialBoard() {
@@ -40,11 +44,11 @@ export function generateBoard({ wagerMinor, feature }, rng = randomInt) {
   }));
 }
 
-/** Authoritative regular ways evaluator. Model v1 has no wilds on reel one,
+/** Authoritative regular ways evaluator. This model has no wilds on reel one,
  * so every physical winning way has one unambiguous natural symbol owner. */
 export function evaluateBoard(board, wagerMinor) {
   validateBoard(board);
-  if (board[0].some(cell => cell.symbol === SYMBOLS.WILD)) throw new TypeError('Model v1 excludes wilds from reel one');
+  if (board[0].some(cell => cell.symbol === SYMBOLS.WILD)) throw new TypeError('This model excludes wilds from reel one');
   const wins = [];
   for (let symbol = 3; symbol <= 12; symbol++) {
     const columns = [];

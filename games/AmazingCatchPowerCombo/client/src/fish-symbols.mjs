@@ -18,7 +18,7 @@ export function withFishSymbols(manifest, originalBase) {
   const overrides = { ...manifest.regionOverrides?.winAnimations };
   for (const item of FISH_SYMBOLS) {
     const descriptor = { group: 'fishArtwork', url: new URL(`../art/fish/${item.file}`, originalBase).href,
-      width: 1254, height: 1254, logicalSize, bytes: item.bytes, sha256: item.sha256 };
+      width: 1254, height: 1254, logicalSize, minification: 'trilinear', bytes: item.bytes, sha256: item.sha256 };
     const bitmapId = `sym_${String(item.id).padStart(2, '0')}`;
     textures[bitmapId] = textures[`sym${item.id}`] = paytableTextures[`sym${item.id}`] = descriptor;
     symbolNames[item.id] = item.name;

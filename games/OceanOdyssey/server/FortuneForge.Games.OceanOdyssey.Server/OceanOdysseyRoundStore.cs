@@ -14,7 +14,8 @@ public sealed class OceanOdysseyRoundStore(FirestoreDb database, IGameRandomSour
     internal async Task<OceanOdysseyRoundStateReply> ReadStateAsync(string account, GameWalletAccountState wallet, CancellationToken token)
     {
         var (before, pendingRequest) = await persistence.ReadStateAsync(account, wallet.LegacyFreeGamesRemaining, token);
-        return OceanOdysseyRoundStateReply.From(before, pendingRequest, wallet.SlotsCreditsBalanceCents);
+        return OceanOdysseyRoundStateReply.From(before, pendingRequest, wallet.SlotsCreditsBalanceCents)
+            with { Rules = PrismfallEngine.Rules };
     }
 
     internal Task<OceanOdysseyRoundResult> SpinAsync(string account, OceanOdysseyRoundRequest request, bool allowStart,
@@ -24,19 +25,27 @@ public sealed class OceanOdysseyRoundStore(FirestoreDb database, IGameRandomSour
     private sealed class Persistence(FirestoreDb database, IGameRandomSource random, TimeProvider clock)
         : ClassicSlotPaidRoundStore<OceanOdysseyRoundRequest, OceanOdysseyPreparedRound, OceanOdysseyRoundResult>(
             database, clock, OceanOdysseyRoundStateCodec.Storage, new(OceanOdysseyEngine.GameId, OceanOdysseyPaidRouteContract.AuditGameId,
-                OceanOdysseyEngine.GameId, "Ocean Odyssey", RawCollectionName, OceanOdysseyRoundStateCodec.OwnerField))
+                OceanOdysseyEngine.GameId, "Prismfall", RawCollectionName, OceanOdysseyRoundStateCodec.OwnerField))
     {
         protected override OceanOdysseyPreparedRound PrepareRound(string account, OceanOdysseyRoundRequest request,
             ClassicSlotRoundState before, DateTime now, GameRequestObservation? observation, bool importing) =>
-            OceanOdysseyRoundPolicy.Prepare(account, request, before, now, observation, random)
+            (request.EngineVersion is null
+                ? OceanOdysseyRoundPolicy.Prepare(account, request, before, now, observation, random)
+                : PrismfallRoundPolicy.Prepare(account, request, before, now, observation, random))
                 with { ImportedLegacyState = importing };
 
-        protected override void ValidateRound(OceanOdysseyPreparedRound round) => OceanOdysseyRoundPolicy.Validate(round);
+        protected override void ValidateRound(OceanOdysseyPreparedRound round)
+        {
+            if (round.Prismfall is not null || round.Request.EngineVersion is not null)
+                PrismfallRoundPolicy.Validate(round);
+            else
+                OceanOdysseyRoundPolicy.Validate(round);
+        }
 
         protected override OceanOdysseyPreparedRound RemoveObservation(OceanOdysseyPreparedRound round) => round with { Observation = null };
 
         protected override OceanOdysseyRoundResult CreateResult(OceanOdysseyPreparedRound round, GameWalletSettlementReceipt receipt, bool settled) =>
-            new(settled ? OceanOdysseyRoundStateReply.From(round.Progress.After, balanceCents: receipt.BalanceAfterCents) : null, receipt)
+            new(settled ? OceanOdysseyRoundStateReply.From(round.After, balanceCents: receipt.BalanceAfterCents) : null, receipt)
             {
                 Round = settled ? round : null,
                 ChargedWagerCents = round.WagerCents
@@ -46,7 +55,13 @@ public sealed class OceanOdysseyRoundStore(FirestoreDb database, IGameRandomSour
             result with { Round = round };
 
         protected override void Report(Transaction transaction, FirestoreDb database, OceanOdysseyPreparedRound round, OceanOdysseyRoundResult result,
-            DateTime completed) => OceanOdysseySpinReport.Write(transaction, database, round, result, completed);
+            DateTime completed)
+        {
+            if (round.Prismfall is not null)
+                ClassicSlotReportWriter.Write(transaction, database, PrismfallReport.Capture(round, result, completed));
+            else
+                OceanOdysseySpinReport.Write(transaction, database, round, result, completed);
+        }
 
         protected override Exception Conflict(string message, OceanOdysseyRoundRequest? pending = null) =>
             new OceanOdysseyRoundConflictException(message, pending);

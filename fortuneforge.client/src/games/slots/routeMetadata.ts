@@ -62,8 +62,8 @@ export const SLOT_ROUTE_METADATA = [
     playPath: '/slots/neon-nights', demoPath: '/slots/neon-nights/demo', serverGameIds: ['neon-nights-v1'], shellBackdrop: 'theme',
   },
   {
-    id: 'ocean-odyssey', title: 'Ocean Odyssey', shortTitle: 'Ocean Odyssey',
-    playPath: '/slots/ocean-odyssey', demoPath: '/slots/ocean-odyssey/demo', serverGameIds: ['ocean-odyssey-v1'], shellBackdrop: 'theme',
+    id: 'ocean-odyssey', title: 'Prismfall', shortTitle: 'Prismfall',
+    playPath: '/slots/ocean-odyssey', demoPath: null, serverGameIds: ['ocean-odyssey-v1'], shellBackdrop: 'theme',
   },
   {
     id: 'crooked-road', title: 'The Crooked Road', shortTitle: 'The Crooked Road',

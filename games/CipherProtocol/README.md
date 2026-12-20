@@ -67,9 +67,14 @@ following gadget events start after the last reel settles. Moving filler art
 has no effect on results, awards or persisted state.
 
 The client resolves one shared presentation plan for the event queue, visual
-effects and sound score. Individual Intel papers launch, arrive and charge
-their bay in order. The shutter opens in 260 ms, closes in 380 ms, and keeps
-its gadget visible until closing finishes. An optional server-owned
+effects and sound score. Individual Intel papers launch, arrive and decode
+the three cipher keys on their reel's encrypted mission terminal. The
+terminal identifies a dim gadget projection at partial charge, scans on
+Intel arrival, deploys the fully decoded gadget, then fades and re-keys.
+Elite terminals use amber accents. The terminal presentation replaces the
+earlier garage shutters and their shared upper metal frame; recovered charge
+and the retiring gadget still follow the existing event commit boundaries.
+An optional server-owned
 `beforeGadgets` snapshot supplies the exact starting charge when an already
 settled operation is recovered. Legacy replies remain readable without
 inventing missing prior charge. Extra-spin labels use the optional server

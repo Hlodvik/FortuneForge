@@ -27,6 +27,10 @@ vi.mock('./SunstoneEclipseHost', () => ({ SunstoneEclipseHost: (props: unknown) 
   state.pages.push(props)
   return <main data-owned-slot="robot-revolution">Owned Sunstone Eclipse</main>
 } }))
+vi.mock('./PrismfallHost', () => ({ PrismfallHost: (props: unknown) => {
+  state.pages.push(props)
+  return <main data-owned-slot="ocean-odyssey">Prismfall</main>
+} }))
 import { SlotGameRoute } from './SlotGameRoute'
 
 const account: AccountSummary = {
@@ -78,9 +82,23 @@ it('mounts Sunstone through its package host after authentication, without the r
   expect(state.pages.at(-1)).toMatchObject({ account })
 })
 
+it('opens Prismfall only after authentication on the existing paid path', async () => {
+  const path = '/slots/ocean-odyssey'
+  const loading = await renderRoute(path)
+  expect(state.auth).toHaveBeenCalledWith(path)
+  expect(state.pages).toHaveLength(0)
+  expect(loading).not.toHaveBeenCalled()
+  state.account = account
+  state.loading = false
+  const loaded = await renderRoute(path)
+  expect(host.querySelector('[data-owned-slot="ocean-odyssey"]')?.textContent).toBe('Prismfall')
+  expect(state.pages.at(-1)).toMatchObject({ account })
+  expect(loaded).not.toHaveBeenCalled()
+})
+
 it('blocks a maintenance title before loading a manifest, authentication or a game runtime', async () => {
   const paused = SLOT_ROUTE_DEFINITIONS.filter(isGameUnderMaintenance)
-  expect(paused).toHaveLength(9)
+  expect(paused).toHaveLength(8)
   expect(paused.some(game => game.id === 'robot-revolution')).toBe(false)
   expect(paused.some(game => game.id === 'gods-of-olympus')).toBe(false)
   for (const definition of paused) {

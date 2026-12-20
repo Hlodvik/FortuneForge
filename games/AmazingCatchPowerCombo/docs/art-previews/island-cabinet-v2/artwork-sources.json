@@ -1,0 +1,53 @@
+{
+  "purpose": "Historical first-pass artwork prompts. Current environment is documented in installed-environment-sources.json; cabinet remains preview-only.",
+  "tool": "Built-in image_gen",
+  "createdLocalDate": "2026-12-17",
+  "files": [
+    {
+      "file": "background.png",
+      "sha256": "0513d29a2b1efc95df4dc2fa50d307ec194c63daa5d51ec35389170f03bf1c00",
+      "dimensions": [
+        1672,
+        941
+      ],
+      "prompt": "Use case: precise-object-edit. Edit target: the attached tropical island lagoon background. Preserve the palms, tropical islands, clear cloudless blue sky, turquoise water, warm sunlight and polished painterly 2.5D game style. Change ONLY the foreground shoreline composition so a gentle wash of water can visibly animate onto the sand: add a broader continuous pale-gold sandy beach across the entire bottom of the picture. The water/sand edge is a very soft symmetrical U-shaped curve: at image center the water edge sits around 81 percent down from the top; at far left and right it sits around 69 percent down. The bottom 18 percent at center should clearly be uninterrupted warm sand, with only short grassy clumps at lower outer corners. Water above the edge is shallow transparent aquamarine with soft caustic light; the sand just below the water edge is slightly darker wet sand. A restrained narrow broken foam edge follows the U-shaped beach contour. Keep the central 65 percent of scene quiet for a reel cabinet overlay. This must remain an island scene, no mountains or conifers. No clouds, no people, no boats, no buildings, no cabinet, no UI, no logo, no text or watermark. Landscape 16:9, full bleed. The image is source artwork for a separate animation preview, so do not bake motion blur into it.",
+      "generationOutput": "Generated images are saved to C:\\Users\\Lctiv\\.codex\\generated_images\\01a2396c-8108-7dc1-8869-d2ab51a6c801 as C:\\Users\\Lctiv\\.codex\\generated_images\\01a2396c-8108-7dc1-8869-d2ab51a6c801\\exec-eba247e9-e920-4c00-9914-cef2547ca0e2.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+      "status": "Superseded unused prototype; not loaded"
+    },
+    {
+      "file": "cabinet.png",
+      "sha256": "b59049e216985f3bf0a1c67dc6a9382da60aa93d9cf0b1e85ca14a359ee23a2c",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "prompt": "Use case: precise-object-edit. Edit target: the attached teal-and-brass fishing reel cabinet. The owner rejects the protruding crank/spinner and ALL the controls and panels under the central opening. Rebuild this as a simple clean reel-shaped frame. REMOVE the entire external crank arm, its rubber handle, the protruding right-hand spinner assembly, the large lower-right circular button, ALL five small lower circular buttons, ALL three rectangular lower information windows, and the entire bulky lower control console that held them. These items must be completely gone, with transparent space where they used to be, not blanked out or replaced by other controls. Keep only the central rounded rectangular teal-and-brass reel frame, the two balanced cylindrical reel cheek housings at its left and right, and a slim upper rail. The bottom should terminate immediately below the reel opening in one narrow smoothly curved uninterrupted teal/brass rim, with absolutely NO appendages, circles, panels or rectangles below it. Keep premium original brushed brass and deep petrol-teal dimensional game-art rendering, warm tropical highlights, symmetrical simple mechanical silhouette. The reel opening remains a completely transparent empty hole with width:height exactly 3:2 so six columns by four square rows can fit. Make the empty opening larger within the housing and keep its edges clean with no colored pixel debris. Genuine alpha transparency outside and inside the opening. No background, scene, shadow plane, checkerboard, symbols, text, fish, gems, buttons or control console. Center and tightly frame the final simplified cabinet with a modest transparent margin. This is a new art proposal, no controls will be installed yet.",
+      "generationOutput": "Generated images are saved to C:\\Users\\Lctiv\\.codex\\generated_images\\01a2396c-8108-7dc1-8869-d2ab51a6c801 as C:\\Users\\Lctiv\\.codex\\generated_images\\01a2396c-8108-7dc1-8869-d2ab51a6c801\\exec-ab383480-0a74-4ea6-9b9c-5631fcbcd9a9.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+      "status": "Current cabinet proposal, not installed"
+    },
+    {
+      "file": "grass.png",
+      "sha256": "3699c3c0ecc5f2cabeee280fc9bb66f82935a8fce15b5504756a6375501fc98e",
+      "dimensions": [
+        2172,
+        724
+      ],
+      "prompt": "Use case: stylized-concept. Asset type: original animated-foreground source artwork for a tropical island fishing game, genuine transparent background, wide low horizontal composition about 3:1. A single continuous strip of lush green coastal dune GRASS along the very bottom edge, individual tapered long grass blades with golden sunlit edges and fresh deeper green shadows, swept lightly in a sea breeze. Polished dimensional hand-painted 2.5D game art, compatible with turquoise lagoon, palms and warm sand. The clumps at the far left and right are slightly taller, the middle low and unobtrusive for game controls, grass roots sit on a clean narrow dark-green grassy base along the bottom. The upper 55 percent of the canvas is completely empty transparent space above irregular blade silhouettes. Full-width composition with no tall reed/cattail spikes, no flowers, palm trees, rocks, sand, scene, water, sky, snow, ice, fish, particles, interface, letters, logo or watermarks. TRUE alpha transparency outside the grass, not a painted checkerboard. This artwork will be deformed smoothly by a small bone rig to wave frame by frame.",
+      "generationOutput": "Generated images are saved to C:\\Users\\Lctiv\\.codex\\generated_images\\01a2396c-8108-7dc1-8869-d2ab51a6c801 as C:\\Users\\Lctiv\\.codex\\generated_images\\01a2396c-8108-7dc1-8869-d2ab51a6c801\\exec-9142fb94-49c0-4f8a-bf41-b71787ace496.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+      "status": "Superseded unused prototype; not loaded"
+    }
+  ],
+  "rejected": [
+    "Freshwater lake background v1",
+    "Cabinet with external crank and lower control console v1",
+    "Cloud layer (requirement removed by user)"
+  ],
+  "currentDirections": [
+    "Tropical island lagoon",
+    "Clear sky, no clouds or grass",
+    "Gentle beach wash and palm sway",
+    "Simple reel-shaped cabinet without external crank or lower console",
+    "Runtime cabinet geometry remains unchanged"
+  ],
+  "runtimeInstalled": false
+}

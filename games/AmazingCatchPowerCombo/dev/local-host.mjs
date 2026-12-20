@@ -18,7 +18,7 @@ const contentTypes = new Map([
 
 /** Local composition only: paid production game service, isolated accounts and funds. */
 export async function createLocalHost({ port = 5194, release = false,
-  dataFile = path.join(packageRoot, '.local/platform.json'), initialBalanceMinor = 1000000 } = {}) {
+  dataFile = path.join(packageRoot, '.local/platform-v2.json'), initialBalanceMinor = 1000000 } = {}) {
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new TypeError('Invalid local port.');
   const { createGameService, createGameHttpHandler } = release
     ? await import('../dist/server/power-combo.mjs') : await import('../server/index.mjs');

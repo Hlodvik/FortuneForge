@@ -1,0 +1,197 @@
+.acpc-interface[data-startup] > :is(.acpc-hit-areas, .acpc-cabinet-wager, .acpc-value, .acpc-auto-count) {
+  visibility: hidden;
+}
+
+.rr-opening {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+  color: #fff8e3;
+  text-align: center;
+  text-shadow: 0 1px 2px #001723, 0 2px 5px #00131f;
+}
+.rr-opening-dimmer {
+  position: absolute;
+  inset: 0;
+  opacity: .84;
+  background:
+    radial-gradient(ellipse at 50% 45%, transparent 35%, #00132188 100%),
+    linear-gradient(#03274655, #002743d9 28%, #002336ef 55%, #002438f2 80%, #001a2cce);
+}
+.rr-opening-content {
+  --art: min(10cqw, 9.5cqh);
+  --shine: #ffe18b;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  width: min(94cqw, 146cqh);
+  height: 100%;
+  margin: auto;
+  font: 400 min(2.25cqw, 2.4cqh)/1.2 var(--rr-body-font);
+  text-wrap: balance;
+}
+.rr-opening :where(p, h1, h2, h3) { margin: 0; font: inherit; }
+.rr-opening :where(h2, h3, .rr-opening-cap, .rr-opening-prompt, .rr-opening-plus, .rr-opening-prize b) {
+  color: var(--shine);
+  font: italic 900 1.15em/1.12 var(--rr-display-font);
+  text-transform: uppercase;
+  letter-spacing: .02em;
+  text-shadow: 0 1px #62301a, 0 2px #241923, 0 3px 6px #00131f;
+}
+.rr-opening-header, .rr-opening-bonus { width: 100%; }
+.rr-opening-title img {
+  display: block;
+  width: min(68cqw, 50cqh);
+  height: min(22cqw, 16cqh);
+  margin: 0 auto -.6cqh;
+  object-fit: contain;
+  filter: drop-shadow(0 .45cqh .3cqh #00172dab);
+}
+.rr-opening .rr-opening-rule {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .36em;
+  color: #fff3bc;
+  font-size: 1.45em;
+  white-space: nowrap;
+}
+.rr-opening .rr-opening-cap { font-size: 1.18em; }
+.rr-opening-cap strong { font-size: 1.4em; color: #ffdb68; }
+.rr-opening-rule::before, .rr-opening-rule::after {
+  content: '';
+  width: min(19cqw, 19cqh);
+  height: .36em;
+  background: linear-gradient(transparent, #ffeaa2 40%, #f7b752 60%, #934013);
+  clip-path: polygon(0 50%, 86% 32%, 92% 50%, 96% 0, 100% 50%, 96% 100%, 92% 50%, 86% 68%);
+}
+.rr-opening-rule::after { transform: scaleX(-1); }
+.rr-opening-basics, .rr-opening-fish {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 2%;
+  width: 100%;
+}
+.rr-opening-basics { width: 94%; }
+.rr-opening-bonus p { margin: .22em auto 0; color: #fff3d2; }
+.rr-opening-fish { --art: min(14cqw, 12cqh); }
+.rr-opening-lesson[data-material="platinum"] { --shine: #e4eeff; }
+.rr-opening-lesson[data-material="diamond"] { --shine: #81f4ff; }
+.rr-opening-text :is(h2, h3) { margin-bottom: .22em; }
+.rr-opening-example {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--art);
+  margin: 0 auto .3em;
+}
+.rr-opening-example img {
+  display: block;
+  object-fit: contain;
+  width: var(--art);
+  height: var(--art);
+  filter: drop-shadow(0 .2em .15em #001b32cc);
+}
+.rr-opening-plus + img { filter: drop-shadow(0 0 .15em #fdf9c8ae); }
+.rr-opening-prize { position: relative; }
+.rr-opening-prize b {
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0;
+  font-size: calc(.34 * var(--art));
+  color: #fff4be;
+  -webkit-text-stroke: .12em #67290d;
+  paint-order: stroke fill;
+}
+.rr-opening .rr-opening-plus { margin: 0 .24em; font-size: 1.8em; }
+.rr-opening-fish .rr-opening-example {
+  width: var(--art);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--shine) 44%, transparent), transparent);
+}
+.rr-opening-fish .rr-opening-example::after {
+  content: '';
+  position: absolute;
+  top: 6%;
+  right: 13%;
+  width: 20%;
+  aspect-ratio: 1;
+  background: white;
+  clip-path: polygon(50% 0, 58% 40%, 100% 50%, 58% 60%, 50% 100%, 42% 60%, 0 50%, 42% 40%);
+  animation: rr-glint 4.5s ease-in-out infinite;
+}
+[data-material="platinum"] .rr-opening-example::after { animation-delay: -3s; }
+[data-material="diamond"] .rr-opening-example::after { animation-delay: -1.5s; }
+@keyframes rr-glint {
+  0%, 22%, 100% { transform: scale(0) rotate(0); opacity: 0; }
+  11% { transform: scale(1) rotate(90deg); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rr-opening-fish .rr-opening-example::after { animation: none; }
+}
+.rr-opening-footer .rr-opening-extra { color: #fff1b8; font-style: italic; font-weight: 700; }
+.rr-opening .rr-opening-prompt {
+  display: inline-block;
+  margin: .43em 0;
+  padding: .33em 1.7em .38em;
+  font-size: 1.3em;
+  color: #fff7c8;
+  background: linear-gradient(#24a99f, #086866 48%, #005052 51%, #007a72) padding-box,
+              linear-gradient(#fff5bb, #d08a27 60%, #ffdf83) border-box;
+  border: .12em solid transparent;
+  border-radius: 3em;
+  box-shadow: inset 0 0 0 .08em #033135, inset 0 .15em .15em #96ffe594,
+    0 .12em #803e19, 0 .28em .44em #00101d8c;
+}
+.rr-opening-footer .rr-opening-spin { font-size: .95em; }
+
+/* Narrow screens keep the symbols beside their explanations. */
+@container (aspect-ratio < 4/5) {
+  .rr-opening-content { font-size: min(4.05cqw, 2.18cqh); }
+  .rr-opening-title img { width: min(76cqw, 38cqh); height: min(25cqw, 12cqh); }
+  .rr-opening-basics, .rr-opening-fish {
+    grid-auto-flow: row;
+    width: 100%;
+    gap: 1.1cqh;
+    text-align: left;
+    text-wrap: pretty;
+  }
+  .rr-opening-lesson {
+    display: grid;
+    grid-template-columns: 29% 1fr;
+    gap: 2%;
+    align-items: center;
+  }
+  .rr-opening-basics { --art: min(9.3cqw, 6.5cqh); }
+  .rr-opening-fish { --art: min(21cqw, 9cqh); }
+  .rr-opening-example { margin-block: 0; }
+  .rr-opening .rr-opening-plus { margin: 0 .1em; font-size: 1.2em; }
+  .rr-opening-text :is(h2, h3) { margin-bottom: .1em; }
+  .rr-opening .rr-opening-rule { font-size: 1.37em; }
+  .rr-opening .rr-opening-cap { font-size: 1.1em; }
+  .rr-opening-footer { width: 96%; }
+}
+
+/* On a landscape phone use the width for the masthead and next action. */
+@container (aspect-ratio >= 7/5) and (height < 540px) {
+  .rr-opening-content {
+    width: min(96cqw, 171cqh);
+    font-size: min(1.86cqw, 3.08cqh);
+    line-height: 1.14;
+  }
+  .rr-opening-header, .rr-opening-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3cqw;
+  }
+  .rr-opening-title img { margin: 0; }
+  .rr-opening-basics { width: 100%; }
+  .rr-opening-footer p { flex: 1; }
+  .rr-opening .rr-opening-prompt { margin: 0; padding-inline: 1.3em; }
+}

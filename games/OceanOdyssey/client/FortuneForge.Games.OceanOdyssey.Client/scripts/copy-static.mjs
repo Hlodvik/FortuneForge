@@ -1,15 +1,9 @@
-import { cpSync, mkdirSync, readdirSync } from 'node:fs'
+import { cpSync } from 'node:fs'
+import build from '../tsconfig.build.json' with { type: 'json' }
 
-const source = new URL('../src/', import.meta.url)
-const destination = new URL('../dist/', import.meta.url)
-mkdirSync(destination, { recursive: true })
-cpSync(new URL('assets/', source), new URL('assets/', destination), { recursive: true })
-
-for (const path of readdirSync(source, { recursive: true })) {
-  if (!path.endsWith('.css')) continue
-  const relative = path.replaceAll('\\', '/')
-  const target = new URL(relative, destination)
-  mkdirSync(new URL('.', target), { recursive: true })
-  cpSync(new URL(relative, source), target)
+const { compilerOptions } = build
+const source = new URL('../' + compilerOptions.rootDir + '/', import.meta.url)
+const target = new URL('../' + compilerOptions.outDir + '/', import.meta.url)
+for (const path of ['assets/prismfall', 'prismfall.css', 'lights.css', 'overlay.css', 'reels.css']) {
+  cpSync(new URL(path, source), new URL(path, target), { recursive: true })
 }
-

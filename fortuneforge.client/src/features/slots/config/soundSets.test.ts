@@ -8,7 +8,6 @@ import { PHARAOHS_ASCENT_SOUNDS } from '@fortuneforge/games-pharaohs-ascent/soun
 import { GODS_OF_OLYMPUS_SOUNDS } from '@fortuneforge/games-gods-of-olympus/sounds'
 import { GOLD_FOUNDRY_SOUNDS } from '@fortuneforge/games-gold-foundry/manifest'
 import { NORDIC_LEGENDS_SOUNDS } from '@fortuneforge/games-nordic-legends/sounds'
-import { OCEAN_ODYSSEY_SOUNDS } from '@fortuneforge/games-ocean-odyssey/sounds'
 import { PHANTOM_MANOR_SOUNDS } from '@fortuneforge/games-phantom-manor/sounds'
 import { PIRATES_FORTUNE_SOUNDS } from '@fortuneforge/games-pirates-fortune/sounds'
 import { RAINBOW_REALM_SOUNDS } from '@fortuneforge/games-rainbow-realm/sounds'
@@ -146,7 +145,6 @@ describe('catalogue audio provenance and allocation', () => {
     'arcane-archives': ARCANE_ARCHIVES_SOUNDS,
     'pharaohs-ascent': PHARAOHS_ASCENT_SOUNDS,
     'gold-foundry': GOLD_FOUNDRY_SOUNDS,
-    'ocean-odyssey': OCEAN_ODYSSEY_SOUNDS,
     'crooked-road': CROOKED_ROAD_SOUNDS,
     'candy-carnival': CANDY_CARNIVAL_SOUNDS,
     'phantom-manor': PHANTOM_MANOR_SOUNDS,
@@ -160,9 +158,9 @@ describe('catalogue audio provenance and allocation', () => {
   it('uses package-owned audio contracts for every legacy audio descriptor', async () => {
     const manifests = (await loadAllSlotGameManifests()).filter(isLegacySlotGameManifest)
       .filter(game => !['neon-nights', 'dragon-hoard', 'high-noon-fortune'].includes(game.id))
-    expect(manifests).toHaveLength(15)
-    expect(packageSoundSets).toHaveLength(15)
-    expect(allSoundSets).toHaveLength(16)
+    expect(manifests).toHaveLength(14)
+    expect(packageSoundSets).toHaveLength(14)
+    expect(allSoundSets).toHaveLength(15)
     for (const game of manifests) {
       const sounds = game.experience.sounds
       expect(sounds).toBe(packageSoundSetsByGameId[game.id as keyof typeof packageSoundSetsByGameId])

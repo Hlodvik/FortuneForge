@@ -48,7 +48,7 @@ internal static class AdminManagementCatalog
         new("gold-foundry", "Gold Foundry", "slots", "/slots/gold-foundry"),
         new("neon-nights", "Neon Nights", "slots", "/slots/neon-nights"),
         new("empty-slots-game", "Jade Dragon: The Golden Pearl", "slots", "/slots/jade-dragon"),
-        new("ocean-odyssey", "Ocean Odyssey", "slots", "/slots/ocean-odyssey"),
+        new("ocean-odyssey", "Prismfall", "slots", "/slots/ocean-odyssey"),
         new("crooked-road", "The Crooked Road", "slots", "/slots/crooked-road"),
         new("candy-carnival", "Candy Carnival", "slots", "/slots/candy-carnival"),
         new("phantom-manor", "Phantom Manor", "slots", "/slots/phantom-manor"),

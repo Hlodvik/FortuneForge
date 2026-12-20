@@ -1,74 +1,124 @@
 # REEL RICHES — original-art replacement roadmap
 
-Recorded from the user's instructions on 2026-12-07.
+The user accepted the latest wide V9 cabinet/rod assembly after “nvm” and
+“its fine.” The selected original-art revision is installed locally. This is
+not authorization to deploy, and broad gameplay/RTP checks remain paused.
 
-**Status: reference notes only. Do not start this work yet.** The user wants
-to see replacement designs and animation previews before installation. Existing
-verification checks remain stopped until the user requests otherwise.
+## Accepted current presentation
 
-## Direction
+- Tropical island lagoon with clear sky, no clouds or grass. Gentle shore wash,
+  subtle palm sway and modest background dimming share one environment owner.
+- Gem-free REEL RICHES wordmark centered above the reel at the top, without a banner
+  or trademark.
+- Unified teal/brass casting-reel cabinet, straight vertical rod and right-hand
+  two-paddle crank. The installed assembly is
+  `art/cabinet/reel-riches-cabinet-rod-v4.png`; the derived accepted grips are
+  `art/cabinet/reel-riches-spin-crank-v3.png`. One
+  `client/src/config/cabinet-assembly.json` owns projection and control geometry.
+- The wider reel window uses 180-unit column spacing and 160-unit row spacing.
+  The frame fits the available space above the four panels and reserves room
+  for the right crank. The rod continues offscreen.
+- The right crank triggers SPIN. Its upright paddles complete one 900 ms wind
+  on spin/busy rise, with top-down front/back occlusion. It is not the earlier
+  normal/fast lever or thin-arm prototype.
+- Attached controls: WAGER left, black cabinet-matched FAST SPIN center,
+  AUTOSPIN right. BIG / HUGE / GIANT and Catch Guide sit in one horizontal row
+  below the console; the former left stack is removed.
+- No pouches or creels are displayed, described in guide/help, or loaded as
+  textures. Invisible collection clocks and header flight anchors preserve
+  choreography without a replacement container.
+- Original bass, red snapper, mahi, rainbow trout and queen triggerfish;
+  gold/platinum/diamond material fish; fishing rod collector; starfish wild;
+  A / K / Q / J / 10 ranks; and matching dimensional number artwork.
+- Illustrated prize/guide frames and sculpted menus use the ivory/gold/teal
+  lettering. Dynamic amounts display without currency signs.
+- Approved existing **Bassa Island Game Loop** by Kevin MacLeod, with CC BY 4.0
+  attribution. Original short effects replace captured audio; no music was
+  generated.
 
-Keep the current play style as the starting point. Replace the remaining
-Amazing Catch artwork with original REEL RICHES artwork, one asset or related
-asset set at a time. Keep a clear record of what still comes from Amazing Catch.
-The current spin control buttons may stay.
+## Completed implementation and scoped review
 
-## To do when authorized
+- [x] Original environment, symbols, title, interface, help copy and sound effects
+  replace captured presentation assets in the active package.
+- [x] Accepted assembled cabinet/rod and working control anchors installed;
+  regular and expanded reel geometry retained.
+- [x] Four-panel lower row, mirrored control positions and final crank roles
+  installed. Earlier speed-crank prototypes are superseded.
+- [x] All visible creels removed. `collection-clock.mjs` retains only invisible
+  timing/state/events; unused `collection-sacks.mjs` and `speed-crank.mjs` were
+  removed, and creel textures are absent from the active manifest.
+- [x] Three-tier server model implemented: BIG 21.25×, HUGE 120×, GIANT 3,800×.
+  The explicitly selected profile is `acpc-custom-v2`; focused server/HTTP
+  checks passed 20/20, including exact quarter-multiplier settlement.
+- [x] Prize contents measured inside padded internal bronze safe areas,
+  including the maximum 1,062.50 / 6,000.00 / 190,000.00 values. Wager selection,
+  sculpted dialogs, numeral style and portrait HUD clearance reviewed locally.
+- [x] Selected-art asset register regenerated and package build/release
+  verification passed after the final assembly changes.
+- [x] The illustrated opening guide uses the reel artwork and the dimmed island
+  scene. The old opening splash rig and its atlas are excluded from the build.
+  Bonus introductions retain their own animations.
+- [x] Final visual scope recorded without claiming full bonus or RTP coverage.
 
-- [ ] **Asset inventory and marking:** identify every Amazing Catch asset
-  actually used by the current game, including textures, atlas regions,
-  animation frames, UI artwork, symbols and audio. Mark their origin and
-  replacement status so we can double-check what remains. Do not treat an asset
-  merely present on disk as proof it is used.
-- [ ] **Casting-reel cabinet:** create a different, original cabinet design
-  that still looks like a casting reel. Account for the regular and expanded
-  reel layouts, transitions, glass opening, symbol clearance and control spacing.
-- [ ] **Background:** replace the winter setting with a non-winter environment.
-  Retain moving clouds and the waving animation along the bottom, replacing the
-  bottom vegetation with grass. Study and edit the animation frame by frame to
-  preserve the motion accurately; a static background replacement is insufficient.
-- [ ] **Gem colors:** choose a new palette. Apply it consistently to gem
-  symbols, collection flights, trails, highlights and every other occurrence,
-  including the logo's gems where applicable. Colors have not been chosen yet.
-- [ ] **Gem piles:** change the pile artwork so it is original and visibly
-  different, matching the new gem colors. Review and edit frame by frame across
-  growth, collection, triggering, activation, active-mode effects, retriggers
-  and reset transitions. Preserve the intended animation flow and timing.
-- [ ] **Jackpot display:** redesign the MEGA, MAJOR, MINOR and MINI presentation
-  so it has its own look. This is an artwork task; changing prize values was
-  not requested.
-- [ ] **Description box:** keep the description/information box and its role,
-  but give it a different original design, including its displayed states.
-- [ ] **Sound and menu buttons:** redesign the sound button and the ellipsis
-  (`...`) menu button. The spin control buttons are the explicit exception and
-  can remain.
-- [ ] **Remaining symbols:** make original versions of the remaining symbols.
-  Keep the existing number and letter characters, but redraw their treatment
-  rather than keeping the Amazing Catch artwork. Include special symbols in
-  the inventory. Track the already-created fish and logo separately from
-  remaining borrowed artwork.
-- [ ] **Music:** remove/replace the existing music completely. The new music
-  direction is still to be decided. Include sound effects in the origin
-  inventory so remaining borrowed audio is visible for later decisions.
+## Opening guide and local package evidence, 2026-12-19
 
-## Proposed gameplay addition — not implemented
+The package build and selected-art release verification passed with 67
+hash-matched static assets, 71 client files and 37 retained JSON/atlas metadata
+files. The register resolves 75 bitmap IDs, 387 atlas regions and 45 audio IDs,
+with zero unresolved replacements, zero loaded creel textures and zero captured
+image/font/audio files. Build-input inspection found 37 package client source
+files and seven package server source files, with no outside-package game
+implementation inputs.
 
-- [ ] Add a **fishing rod symbol required to catch the paying fish symbols**.
-  This is a requested mechanic to define later, separate from the artwork
-  replacement. Its exact collection, payout and feature interactions still
-  need to be specified before implementation. Any eventual paid-game rule must
-  be owned and enforced by the server.
+The guide explains left-to-right wins, the starfish wild, fishing rods,
+prize fish, combined catch features, extra spins and the right-hand crank.
+At 16 local viewport sizes from 320×480 to 1280×720, the guide content fit
+inside the game area. All illustrations loaded. Continue was the only visible
+button during startup and revealed the cabinet without starting a spin.
+The review covered the local client and package build. It did not exercise
+paid settlement, bonus outcomes or the production host.
 
-## Tracking and review process
+## Cabinet review, 2026-12-17
 
-When work is authorized, create an active-asset register with the resource ID,
-file/atlas/frame location, where it appears, origin, replacement status and
-preview/install status. Distinguish untouched Amazing Catch artwork,
-edited/derived artwork, new original artwork, and assets retained by choice.
-Include shared aliases and animation states so replacing an idle image does
-not leave the original art in a win or transition frame.
+The final actual game view was observed at 826×782 and 900×1100 with the accepted
+assembly, lower row and control roles. An isolated art-only review captured the
+crank at rest and mid-wind and checked the 6×6 opening. The final review reported
+zero browser console errors. No API spin or autoplay request was placed by the
+reviewer; the user's preceding isolated balance of 9,999.20 remained unchanged,
+and the existing FAST preference stayed enabled.
 
-Proceed one item at a time. Show the user the proposed result, including
-animation or frame-sequence previews where motion is involved, **before
-installing it into the game**. Do not interpret this note as authorization to
-generate concepts, audit assets, change code, replace music or install artwork.
+Earlier normal-screen, menu, wager and maximum-value reviews provide their
+specific UI evidence. They do not certify naturally triggered bonus sequences,
+every animation frame, private provider probabilities or complete paid return.
+Nothing was deployed.
+
+## Rules and ownership boundaries
+
+The Fishing Rod collects prize-fish amounts on the same server outcome under
+the existing collector rule. Regular-symbol ways pays and authoritative feature
+rules stay with the production implementation. The three-tier prize
+redistribution is the separately authorized math change. The server owns
+outcomes, awards, feature progression and settlement; client motion and hidden
+collection clocks cannot grant a feature or change a payout.
+
+The custom model does not claim the provider's private weights, trigger odds or
+RTP. Sessions continue to expose `rtp: null`. The package remains local without
+Fortune Forge production authentication, wallet/storage or routing integration.
+
+## Asset record and design history
+
+See [the asset register](ORIGINAL-ASSET-REGISTER.md) and its JSON counterpart for
+active aliases, atlas regions, audio cues and retained source references.
+Original pixels, interface drawing, effects and licensed music are distinguished
+from captured animation keys, durations, curves, mesh/UV metadata and hidden
+anchors. Retained choreography is not presented as newly authored motion.
+
+Current image paths and hashes belong to
+`client/src/config/original-art-assets.json`. Saved image-generation prompts are
+recorded in
+[ORIGINAL-ART-PROMPTS-2026-12-17.json](ORIGINAL-ART-PROMPTS-2026-12-17.json), with
+the selected assembled reference retained under
+`art-previews/crank-rod-2026-12-17/`.
+Earlier files under `art-previews/` are design history, including rejected grass,
+pouches, separate rods and speed-crank proposals; they are excluded from the
+selected release and are not permission to restore those designs.

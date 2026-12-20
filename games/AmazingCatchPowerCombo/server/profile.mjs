@@ -26,7 +26,9 @@ export const PROFILE = freeze({
   symbolWeights: [[3, 5], [4, 7], [5, 9], [6, 10], [7, 11], [8, 12], [9, 13], [10, 14], [11, 15], [12, 16], [30, 9], [20, 1], [21, 1], [22, 1]],
   wildWeight: 2,
   collectWeight: 2,
-  moneyWeights: MONEY_MULTIPLIERS.map((multiplier, index) => [multiplier, [4500, 2400, 1400, 750, 450, 250, 150, 60, 30, 9, 1][index]]),
+  // 790,000 tickets: ordinary denominations retain their probabilities, named
+  // prizes retain 1% combined frequency and the uncapped 3.09x money-cell mean.
+  moneyWeights: MONEY_MULTIPLIERS.map((multiplier, index) => [multiplier, [355500, 189600, 110600, 59250, 35550, 19750, 11850, 5424, 2397, 79][index]]),
   baseTriggerDenominator: 60,
   featureActivationDenominator: 24,
   featureRetriggerDenominator: 50,

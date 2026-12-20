@@ -1,8 +1,17 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "noEmit": false, "declaration": true, "declarationMap": true,
-    "rootDir": "src", "outDir": "dist"
+    "noEmit": false,
+    "declaration": true,
+    "declarationMap": true,
+    "rootDir": "src",
+    "outDir": "dist/prismfall"
   },
-  "exclude": ["src/**/*.test.*"]
+  "exclude": [
+    "src/**/*.test.*"
+  ],
+  "include": [
+    "src/index.ts",
+    "src/manifest.ts"
+  ]
 }

@@ -16,6 +16,7 @@ export const standaloneSlotHosts: Readonly<Partial<Record<SlotRouteDefinition['i
   'dragon-hoard': lazy(() => import('./MidnightVaultHost').then(module => ({ default: module.MidnightVaultHost }))),
   'gold-foundry': lazy(() => import('./GoldFoundryHost').then(module => ({ default: module.GoldFoundryHost }))),
   'high-noon-fortune': lazy(() => import('./FrontierFortuneHost').then(module => ({ default: module.FrontierFortuneHost }))),
+  'ocean-odyssey': lazy(() => import('./PrismfallHost').then(module => ({ default: module.PrismfallHost }))),
   'crooked-road': lazy(() => import('./CrookedRoadHost').then(module => ({ default: module.CrookedRoadHost }))),
   'arcane-archives': lazy(() => import('./ArcaneArchivesHost').then(module => ({ default: module.ArcaneArchivesHost }))),
   'pharaohs-ascent': lazy(() => import('./PharaohsAscentHost').then(module => ({ default: module.PharaohsAscentHost }))),

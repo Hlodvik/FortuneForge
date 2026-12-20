@@ -14,7 +14,8 @@ internal sealed record OceanOdysseyNativeProgressEvidence(string OperationId, Cl
 public static partial class OceanOdysseySpinEvidence
 {
     /// <summary>Identifies the protected package proof while preserving the historical replay path.</summary>
-    public static bool IsNative(JsonElement data) => data.TryGetProperty("oceanOdysseyDraws", out _) ||
+    public static bool IsNative(JsonElement data) => data.TryGetProperty("prismfall", out _) ||
+        data.TryGetProperty("oceanOdysseyDraws", out _) ||
         data.TryGetProperty("oceanOdysseyProgress", out _) || data.TryGetProperty("engineOutcomeSha256", out _);
 
     /// <summary>Replays Ocean Odyssey’ recorded draws and verifies the game and signed wallet progression.</summary>
@@ -23,6 +24,7 @@ public static partial class OceanOdysseySpinEvidence
         try
         {
             if (!IsNative(data)) return [];
+            if (data.TryGetProperty("prismfall", out _)) return PrismfallReport.Inspect(summary, data);
 
             var legacyAudit = Read<ClassicSlotRecordedAudit>(data, "engineAudit");
             var audit = legacyAudit.ToEngineAudit();

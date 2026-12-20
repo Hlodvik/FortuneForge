@@ -40,7 +40,6 @@ const slotDemoPaths = [
   '/slots/pharaohs-ascent/demo',
   '/slots/gold-foundry/demo',
   '/slots/neon-nights/demo',
-  '/slots/ocean-odyssey/demo',
   '/slots/candy-carnival/demo',
   '/slots/phantom-manor/demo',
   '/slots/nordic-legends/demo',
@@ -546,7 +545,7 @@ test('themed cabinets show their title and trace paid symbols with their own pal
   await mockDemoApi(page, { kind: 'win' })
   const themedGames = [
     'candy-carnival', 'high-noon-fortune', 'robot-revolution', 'nordic-legends',
-    'pharaohs-ascent', 'desert-treasures', 'ocean-odyssey', 'phantom-manor', 'royal-draw',
+    'pharaohs-ascent', 'desert-treasures', 'phantom-manor', 'royal-draw',
     'reel-riches',
   ]
   const tracer = page.locator('.midnight-winning-paylines[data-palette="cabinet"]')

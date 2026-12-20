@@ -12,7 +12,8 @@ public static class OceanOdysseyPaidRouteContract
     public const string AuditGameId = "ocean-odyssey";
 }
 
-public sealed record OceanOdysseyPaidSpinCommand(string GameId, long WagerPoints, bool UseFreeSpin, bool UseSpecialBoost);
+public sealed record OceanOdysseyPaidSpinCommand(string GameId, long WagerPoints, bool UseFreeSpin, bool UseSpecialBoost,
+    string? EngineVersion = null);
 
 public static class OceanOdysseyPaidEndpoints
 {
@@ -24,14 +25,15 @@ public static class OceanOdysseyPaidEndpoints
         {
             if (resolveAccount(context) is not { } account) return Results.Unauthorized();
             if (request.GameId != OceanOdysseyEngine.GameId)
-                return Results.BadRequest(new { error = "This endpoint accepts Ocean Odyssey spins." });
+                return Results.BadRequest(new { error = "This endpoint accepts Prismfall spins." });
             var ids = context.Request.Headers["Idempotency-Key"];
             if (ids.Count != 1 || !OceanOdysseyRoundRequest.IsValidOperationId(ids[0]))
-                return Results.BadRequest(new { code = "invalid-spin-operation", error = "Include one valid Ocean Odyssey spin operation ID." });
+                return Results.BadRequest(new { code = "invalid-spin-operation", error = "Include one valid Prismfall spin operation ID." });
 
             try
             {
-                var terms = new OceanOdysseyRoundRequest(ids[0]!, request.WagerPoints, request.UseFreeSpin, request.UseSpecialBoost);
+                var terms = new OceanOdysseyRoundRequest(ids[0]!, request.WagerPoints, request.UseFreeSpin,
+                    request.UseSpecialBoost, request.EngineVersion);
                 var result = await rounds.SpinAsync(account, terms, configuration.GetValue<bool>("OceanOdyssey:AllowNewPaidRounds"), token);
                 if (result.Wallet.LegacyFreeGamesCountMismatch)
                     return Results.Conflict(new { code = "ocean-odyssey-legacy-free-spins-changed", error = "The available Ocean Odyssey free games changed. Refresh the game state." });
@@ -41,6 +43,8 @@ public static class OceanOdysseyPaidEndpoints
                     return Results.Conflict(new { code = "insufficient-slot-credits", error = "There are insufficient slot credits for that wager.",
                         available = result.Wallet.BalanceBeforeCents / 100m, required = result.ChargedWagerCents / 100m,
                         preparedOperationPending = false });
+                if (result.Round?.Prismfall is not null)
+                    return Results.Ok(PrismfallSpinResponse.From(result));
                 return Results.Ok(OceanOdysseySpinResponse.From(result));
             }
             catch (OceanOdysseyFreeSpinsRequiredException exception)

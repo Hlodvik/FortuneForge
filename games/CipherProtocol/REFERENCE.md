@@ -104,8 +104,11 @@ Normal/Super/Epic initialization remains unverified and is not invented here.
 ## Visual specification
 
 The user's approved mockups define the room, visible human operative, left-hand
-monitors, amber-and-cyan cabinet, separate upper gadget bays and compact bottom
-controls. They are the implementation reference, not a discarded concept.
+monitors, amber-and-cyan cabinet and compact bottom controls. The upper
+garage compartments were replaced on 2026-12-17 with original encrypted
+mission terminals: clipped screen bezels, three cipher keys, projected gadget
+identity, a digital deployment pulse and re-keying. The original room and
+symbol art remain the implementation reference.
 Symbols keep the reference's subjects: card ranks, cash, radio, grenade, bomb,
 device, human Wild, scatter button, Intel dossier and upgrade chip. All artwork
 is original in the selected graphic novel style. A floating Drone is an event

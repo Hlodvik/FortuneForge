@@ -4,6 +4,12 @@ import { createControls } from './controls.mjs';
 import { createScene } from './scene.mjs';
 import { GAME_ID } from '../../shared/contract.mjs';
 import { GAME_DISPLAY_NAME, withGameBranding } from './branding.mjs';
+import { withGameMusic } from './music.mjs';
+import { withGameEnvironment } from './environment.mjs';
+import { withGameCabinet } from './cabinet.mjs';
+import { withOriginalArtwork } from './original-art.mjs';
+import { withOriginalSounds } from './original-sounds.mjs';
+import { ENGLISH } from './language.mjs';
 import './styles.css';
 
 function originalUrls(manifest, assetBase) {
@@ -60,11 +66,13 @@ export async function mountPowerCombo({ element, transport, assetBase = '/origin
   try {
     const response = await fetch(new URL(`${assetBase.replace(/\/$/, '')}/manifest.json`, document.baseURI), { signal: abort.signal });
     if (!response.ok) throw new Error('Original game resources could not be loaded.');
-    const manifest = withGameBranding(originalUrls(await response.json(), assetBase), assetBase, document.baseURI);
+    let manifest = originalUrls(await response.json(), assetBase);
+    for (const decorate of [withGameBranding, withGameMusic, withOriginalSounds,
+      withGameEnvironment, withGameCabinet, withOriginalArtwork]) {
+      manifest = decorate(manifest, assetBase, document.baseURI);
+    }
     if (manifest.originalBuild !== 'amazingCatchPowerCombo_JFTW_1_2_4_10') throw new Error('The original game resource version differs.');
-    const languageResponse = await fetch(manifest.configs.helpEnglish.url, { signal: abort.signal });
-    if (!languageResponse.ok) throw new Error('The game information could not be loaded.');
-    const english = { ...await languageResponse.json(), gameName: GAME_DISPLAY_NAME };
+    const english = { ...ENGLISH, gameName: GAME_DISPLAY_NAME };
     controls = createControls(element, { mediaManifest: manifest, english,
       onAction(action, detail = {}) {
         if (disposed) return;

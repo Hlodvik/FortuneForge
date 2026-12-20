@@ -41,7 +41,9 @@ afterEach(() => { act(() => root.unmount()); host.remove(); vi.clearAllTimers();
 
 describe('player-game knowledge during universal shared loading', () => {
   it('covers the paid inventory and declared demo aliases, including hidden games, with one batch', async () => {
-    expect(paid).toHaveLength(44); expect(demo).toHaveLength(14)
+    expect(paid).toHaveLength(44); expect(demo).toHaveLength(13)
+    expect(paid).toContain('/slots/ocean-odyssey')
+    expect(demo).not.toContain('/slots/ocean-odyssey/demo')
     expect(paid).toContain('/slots/cipher-protocol')
     expect(paid).not.toContain('/slots/desert-treasures')
     expect(demo).not.toContain('/slots/desert-treasures/demo')

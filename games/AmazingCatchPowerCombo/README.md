@@ -1,9 +1,12 @@
 # REEL RICHES
 
-An independently buildable game based on the **Amazing Catch Power Combo** recreation, using
-captured Spine animation data, audio, interface fonts and supporting artwork from
-`amazingCatchPowerCombo_JFTW_1_2_4_10`. This is the 6×4 Power Combo game, with a
-6×6 Giant Reels feature. It is separate from the original 5×3 Amazing Catch.
+An independently buildable six-reel fishing game with an original island
+environment, assembled teal/brass casting reel and vertical fishing rod,
+collectible fish, symbols, interface and sound effects. The approved
+Bassa Island Game Loop is licensed
+with attribution. Captured animation timing and geometry are retained explicitly;
+[the asset register](docs/ORIGINAL-ASSET-REGISTER.md) separates that choreography
+from replacement artwork. The base board is 6×4, with a 6×6 Giant Reels feature.
 
 The package owns its client screen, controller, inputs, controls, help,
 animation, audio, API validation and recovery. Its server owns admission,
@@ -11,8 +14,9 @@ cryptographic outcome generation, awards, combined feature progression,
 durable round intents, replay and settlement orchestration. It imports no
 Fortune Forge host implementation or another game's implementation.
 
-The backend uses the explicitly selected **`acpc-custom-v1`** probability model
-and published-reference regular paytable. It does not claim to reproduce the
+The backend uses the explicitly selected **`acpc-custom-v2`** probability model
+and published-reference regular paytable. Named prizes are BIG 21.25×,
+HUGE 120× and GIANT 3,800×. It does not claim to reproduce the
 provider's private weights, trigger odds or RTP. Sessions expose `rtp: null`.
 The anticipation annotations are a deterministic cosmetic policy derived from
 settled outcomes. [Server documentation](server/README.md) describes the model
@@ -39,7 +43,9 @@ locally. There is no public free-play route or alternate local game engine.
 Local balances are test funds and do not access real accounts or funds.
 
 The local host defaults to `POWER_COMBO_PORT=5194`; `POWER_COMBO_LOCAL_DATA`
-selects a different isolated storage file. Keep data files between restarts to
+selects a different isolated storage file. The current default is
+`.local/platform-v2.json`; the earlier local data was not production history.
+Keep current data files between restarts to
 exercise persisted bonuses, pending operations and historical replay.
 
 ## Verify
@@ -59,14 +65,26 @@ a lost settlement confirmation and a presentation reload. It does not force
 outcomes or change the engine. Reports and screenshots are written beneath
 `test-results/browser/`; test wallet data remains under `.local/browser-tests/`.
 
-[Verification details](docs/VERIFICATION.md) distinguish unit checks, original
-media integrity, renderer fixtures, observed local paid execution and the
-compiled-release browser run. Final checks passed: 71 unit/integration tests,
-33 native presentation cases and 10 compiled-release browser checks. The
-release check reconciled four actual paid requests against isolated durable
-funds, including lost-response recovery and a presentation reload without a
-duplicate debit. Its random run awarded no bonuses; feature animation coverage
-comes from the separate automated presentation fixtures.
+[Verification details](docs/VERIFICATION.md) cover historical work. The current
+package build and release verification passed with 67 hash-matched static assets,
+71 client files, 37 retained JSON/atlas metadata files, 75 bitmap IDs, 387 atlas
+regions and 45 audio IDs, with zero unresolved replacements or captured
+image/font/audio files. Build-input inspection found 37 package client source
+files and seven package server source files, with no outside-package game
+implementation inputs. These counts describe packaging and source ownership.
+
+The opening guide uses the game's reel symbols to explain matching, prize
+collection and the three free-spin features. The controller stays paused behind
+the guide until Continue reveals the cabinet. The opening guide, rotating
+information panel and feature cards share the catch definitions in
+`client/src/language.mjs`.
+
+Focused server/HTTP, presentation geometry and local UI checks are documented
+in the [roadmap](docs/ORIGINAL-ART-ROADMAP.md). The final assembled cabinet was
+observed at 826×782 and 900×1100, including an art-only crank wind and expanded
+6×6 opening, with no console errors. This final visual pass placed no API spin
+or autoplay request. Broad gameplay/RTP checks remain paused; historical test
+totals do not certify new code or complete feature coverage.
 
 ## Embed in a host
 
@@ -102,46 +120,52 @@ wallet, durable store and authentication ports. See
 trusted-origin and recovery requirements. Browser replies never authorize a
 wallet change or bonus entitlement.
 
-## Original media and remaining boundaries
+## Original art and retained choreography
 
-The media inventory contains 290 files, including 152 bitmap files, 25 Spine
-assets with 163 authored animation clips, 57 original sound recordings and 22
-font files. The manifest records source references, byte lengths and hashes;
-the asset verifier checks the retained media and atlas dependencies.
+The active presentation uses original island, assembled cabinet/rod, fish,
+starfish, rank and number artwork; original interface/FX drawing; original
+short sound effects; and the approved licensed background loop. Captured
+bitmap, font and audio files remain on source disk as evidence but are excluded
+from the release whitelist. In original-art mode the loader synthesizes atlas
+pages instead of requesting those captured PNG pages.
 
-The user-requested **REEL RICHES** wordmark keeps the lettering treatment and
-three gems, with the ribbon, trademark and Power Combo plaque removed. This
-explicit logo edit is saved in `client/public/branding/reel-riches-logo-v2.png`;
-the original captured media, including the old logo, remains untouched under
-`client/public/original/`. All other game artwork, animation and audio use the
-captured originals except for the five explicitly requested fish replacements:
-bass, red snapper, mahi, rainbow trout and queen triggerfish. Their transparent
-artwork lives in `client/public/art/fish/`, and one canonical mapping supplies
-moving reels, landed base/additive animations and paytable images/names. The
-original native animation timelines are retained. The final artwork-edit prompts are recorded in root
-`workhistory.md`. The two uncaptured original animated-logo sidecars remain
-outside the required recreation scope.
+Captured animation keys, durations, curves, mesh/UV geometry and hidden anchors
+are retained to preserve motion. They are explicitly marked as retained source
+data, not newly authored animation. The generated asset register records every
+active bitmap alias, atlas region and audio cue and distinguishes source
+resolution from observed feature coverage. Original English help replaces the
+captured prose.
 
-The opening splash dims the background while keeping its cards and logo bright.
-Responsive cabinet fitting reserves space for the measured control halos.
-Moving reels use the original 160-pixel bitmap cells in continuously recycled
-strips, with landed animations and collection flights presented separately.
-Normal spins use the requested slower and shorter presentation profile;
-fast-spin cadence retains its previous profile. These are presentation choices
-and do not determine paid outcomes.
+Current image paths and hashes have one owner in
+`client/src/config/original-art-assets.json`; saved image-generation prompts are in
+`docs/ORIGINAL-ART-PROMPTS-2026-12-17.json`. Rendering, controls and transient
+state remain package-owned. Release copying and the asset register share the
+same resolver, preventing unused captured media from entering the bundle.
 
-Gem collection uses the original colored gems, particle trails and chest clips.
-Each color collects once per round even when several matching tokens appear;
-ordinary piles grow after four collection rounds, from level 1 through level 4.
-Activation then uses the authored level-5 trigger and level-6 active feature
-animations around the feature intro and onboarding. Cosmetic pile progress is
-stored per authenticated account scope; finishing a feature preserves inactive
-piles. Cached progress cannot grant a feature, alter an outcome or award money.
-Gem flights use a separate 1.0–1.3 second presentation duration in both reel
-speed modes; explicit quick-stop and reduced-motion preferences remain available.
+The accepted wide V9 assembly is installed as
+`art/cabinet/reel-riches-cabinet-rod-v4.png`, with its derived two-paddle crank
+in `art/cabinet/reel-riches-spin-crank-v3.png`.
+`client/src/config/cabinet-assembly.json` owns the shared projection, control
+anchors and crank geometry. The 1,332-unit body frames a 1,080×640 opening
+that expands to 1,080×960. The six columns have 180-unit spacing with the
+original 160-unit symbol size. The rod extends beyond the viewport.
 
-This package has not been connected to Fortune Forge catalogue/routing or its
-production authentication, wallet and storage services; that integration was
-postponed. Nothing has been deployed. A successful build, local paid round or
-fixture run does not establish complete visual equivalence to a working vendor
-session, the vendor's private math, or completion of other catalogue games.
+The right crank is SPIN. Its upright paddles make one 900 ms wind on spin/busy
+rise, using top-down front/back occlusion. The attached deck has WAGER left,
+FAST SPIN center and AUTOSPIN right. BIG / HUGE / GIANT and Catch Guide form one
+horizontal row below it. Wager and prize values are dynamic and display without
+currency signs. Background dimming, shore wash, palm sway and crank motion are
+cosmetic; they do not determine outcomes.
+
+There are no visible pouches or creels, and no creel textures are loaded. Hidden
+collection clocks and cabinet-header anchors retain the established collection,
+activation, retrigger and reset choreography without rendering a container.
+Presentation progress is scoped to the authenticated account and cannot grant
+a feature, change a payout or authorize a wallet operation. The rod collects
+prize-fish amounts under the existing server collector rule; ordinary ways pays
+retain their engine rules.
+
+This package remains local and has not been connected to Fortune Forge
+production authentication, wallet/storage or routing. Nothing in this art pass
+authorizes deployment. A build, normal-game screenshot or source inventory does
+not establish complete bonus-frame coverage or a complete paid-return analysis.

@@ -35,9 +35,9 @@ function Help({ onClose, rules }: { onClose: () => void; rules?: GameRules }) {
     <header><p className="cp-eyebrow">{GAME_TITLE} field manual</p><h2 id="cp-help-title">Read the operation</h2><button ref={close} type="button" onClick={onClose} aria-label="Close field manual">×</button></header>
     <p>Match symbols from the leftmost reel across at least three consecutive reels. Wilds substitute for paying symbols. After special symbols are collected, the remaining symbols drop and empty spaces refill before gadgets resolve.</p>
     <dl>
-      <dt>Intel</dt><dd>Reveals a gadget in its reel’s empty bay and charges it in three steps. Intel can arrive as a stack of one, two or three papers. Full gadgets activate before wins are evaluated, then their bays close.</dd>
+      <dt>Intel</dt><dd>Identifies a gadget on its reel’s mission terminal and decodes three cipher keys to charge it. Intel can arrive as a stack of one, two or three papers. Fully decoded gadgets deploy before wins are evaluated, then the terminal re-keys.</dd>
       <dt>EMP</dt><dd>Turns its reel Wild. Elite affects two reels.</dd>
-      <dt>Drone</dt><dd>Fires from its upper bay at two cells, turning them Wild. Elite targets four cells.</dd>
+      <dt>Drone</dt><dd>Deploys from its mission terminal and targets two cells, turning them Wild. Elite targets four cells.</dd>
       <dt>Hacker</dt><dd>Doubles that reel’s ways. Elite triples them; stacked symbols show the additional ways.</dd>
       <dt>Laser</dt><dd>Removes the lowest available paying symbol and refills those cells. During a bonus it stays removed. Elite removes two types.</dd>
       <dt>Decoy</dt><dd>Copies Wilds sideways. Elite copies to both sides.</dd>
@@ -83,7 +83,7 @@ export function CipherProtocolView({ controller: c, renderShell, paymentAlerts }
       <div className="cp-stage-layout">
         <section className="cp-stage" aria-label={`${GAME_TITLE} game board`} aria-busy={c.busy}>
           <div className="cp-playfield" ref={playfieldRef}>
-            <div className="cp-gadget-bar" aria-label="Gadget charge bays"><CabinetFrame bays />{c.gadgets.map((gadget, reel) => <GadgetBay key={reel} gadget={gadget} reel={reel} frame={c.frame} reducedMotion={c.reducedMotion} />)}</div>
+            <div className="cp-gadget-bar" aria-label="Encrypted mission terminals">{c.gadgets.map((gadget, reel) => <GadgetBay key={reel} gadget={gadget} reel={reel} frame={c.frame} reducedMotion={c.reducedMotion} />)}</div>
             <div className={`cp-board${event?.type === 'win-evaluated' && !!event.amountCents ? ' cp-board--winning' : ''}`} role="group" aria-label="Five reels, four rows">{c.board.map((reel, reelIndex) => <div className="cp-reel" key={reelIndex} style={{ '--reel': reelIndex } as CSSProperties}>
               {c.reelMotion && <ReelStrip motion={c.reelMotion} reel={reelIndex} reducedMotion={c.reducedMotion} />}
               {reel.map((symbol, row) => {

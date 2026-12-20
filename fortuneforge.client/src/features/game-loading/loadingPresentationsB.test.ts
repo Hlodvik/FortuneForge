@@ -24,10 +24,10 @@ const appRouteComponents: Readonly<Record<string, string>> = {
 }
 
 describe('B game loading presentations', () => {
-  it('covers its fourteen assigned games and eighteen unique existing paths', () => {
+  it('covers its fourteen assigned games and seventeen unique existing paths', () => {
     expect(LOADING_PRESENTATIONS_B.map((entry) => entry.id)).toEqual(assignedIds)
     const routes = LOADING_PRESENTATIONS_B.flatMap((entry) => entry.routes)
-    expect(routes).toHaveLength(18)
+    expect(routes).toHaveLength(17)
     expect(new Set(routes).size).toBe(routes.length)
 
     const appRoutes = readFileSync(new URL('../../app/AppRoutes.tsx', import.meta.url), 'utf8')

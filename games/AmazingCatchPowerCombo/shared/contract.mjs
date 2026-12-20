@@ -1,11 +1,11 @@
 export const GAME_ID = 'AmazingCatchPowerCombo';
 export const SCHEMA_VERSION = 1;
-export const MATH_PROFILE_ID = 'acpc-custom-v1';
+export const MATH_PROFILE_ID = 'acpc-custom-v2';
 export const FEATURE_IDS = Object.freeze(['giantReels', 'multiCollect', 'cashReel']);
 export const SYMBOLS = Object.freeze({ WILD: 1, COLLECT: 2, MULTI_COLLECT: 20, GIANT_REELS: 21, CASH_REEL: 22, MONEY: 30 });
 export const TOKEN_FEATURES = Object.freeze({ 20: 'multiCollect', 21: 'giantReels', 22: 'cashReel' });
 export const MONEY_VALUES = Object.freeze([1, 2, 3, 4, 5, 7, 10]);
-export const NAMED_PRIZES = Object.freeze({ mini: 15, minor: 40, major: 200, mega: 5000 });
+export const NAMED_PRIZES = Object.freeze({ big: 21.25, huge: 120, giant: 3800 });
 export const MONEY_MULTIPLIERS = Object.freeze([...MONEY_VALUES, ...Object.values(NAMED_PRIZES)]);
 export const WAGER_OPTIONS = Object.freeze([20, 40, 60, 80, 100, 200, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000, 2500, 3000, 4000, 5000]);
 export const MAX_WIN_MULTIPLIER = 5000;
@@ -24,7 +24,7 @@ export function validateBoard(board) {
       check(cell && (cell.symbol >= 1 && cell.symbol <= 12 || [20, 21, 22, 30].includes(cell.symbol)) && Number.isInteger(cell.symbol), 'Unknown symbol');
       if (cell.symbol === 30) check(integer(cell.moneyMinor) && cell.moneyMinor > 0, 'Money symbol requires a positive value');
       else check(cell.moneyMinor === undefined && cell.prize === undefined, 'Value attached to a non-money symbol');
-      check(cell.prize === undefined || ['mini', 'minor', 'major', 'mega'].includes(cell.prize), 'Unknown prize');
+      check(cell.prize === undefined || Object.hasOwn(NAMED_PRIZES, cell.prize), 'Unknown prize');
     }
   }
   return board;
@@ -131,7 +131,9 @@ export function validateSession(session) {
   check(session.paytable && Object.keys(session.paytable).length === 10, 'Invalid paytable');
   for (let symbol = 3; symbol <= 12; symbol++) for (let count = 3; count <= 6; count++) check(Number.isFinite(session.paytable[symbol]?.[count]) && session.paytable[symbol][count] > 0, 'Invalid symbol payout');
   check(session.moneyPrizes && Array.isArray(session.moneyPrizes.values) && session.moneyPrizes.values.every(value => MONEY_MULTIPLIERS.includes(value)), 'Invalid money prize values');
-  for (const prize of ['mini', 'minor', 'major', 'mega']) check(integer(session.moneyPrizes[prize]) && session.moneyPrizes[prize] > 0, 'Invalid named prize');
+  const prizeKeys = Object.keys(session.moneyPrizes).filter(key => key !== 'values');
+  check(prizeKeys.length === Object.keys(NAMED_PRIZES).length && prizeKeys.every(key => Object.hasOwn(NAMED_PRIZES, key)), 'Invalid named prize identifiers');
+  for (const [prize, multiplier] of Object.entries(NAMED_PRIZES)) check(session.moneyPrizes[prize] === multiplier, 'Invalid named prize');
   check(session.rtp === null, 'Unverified return must not be advertised');
   if (session.lastRound !== null) validateRound(session.lastRound);
   check(session.lastRound === null || session.lastRound.accountScope === session.accountScope && session.lastRound.revision === session.revision, 'Session recovery state differs');

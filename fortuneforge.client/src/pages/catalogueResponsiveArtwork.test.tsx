@@ -81,7 +81,10 @@ describe.each(surfaces)('$name responsive title artwork', (surface) => {
       expect(paused.querySelector('a')).toBeNull()
       expect(paused.tagName).toBe('ARTICLE')
     }
+    expect(container.querySelector('a[href="/slots/ocean-odyssey/demo"]')).toBeNull()
     if (!surface.demo) {
+      expect(card(container, 'ocean-odyssey', surface).textContent).not.toContain('Under Maintenance')
+      expect(container.querySelector('a[href="/slots/ocean-odyssey"]')).not.toBeNull()
       expect(card(container, 'gods-of-olympus', surface).textContent).not.toContain('Under Maintenance')
       expect(container.querySelector('a[href="/slots/gods-of-olympus"]')).not.toBeNull()
     }

@@ -1,0 +1,273 @@
+@import './reels.css';
+@import './lights.css';
+@import './overlay.css';
+
+.pf-game, .pf-game *, .pf-game *::before, .pf-game *::after { box-sizing: content-box; }
+.pf-game {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  color: #fff8e6;
+  font-family: "Trebuchet MS", Arial, sans-serif;
+  line-height: 1.12;
+  font-variant-numeric: tabular-nums;
+  background: #13051d url('./assets/prismfall/orbit.webp') center / 100% 100% no-repeat;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pf-game::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 60%, #19041b13 73%, #100217aa 87%, #0e0119e8 100%);
+}
+:where(.pf-game) button {
+  font: inherit;
+  padding: 0;
+  color: inherit;
+  margin: 0;
+  background: none;
+  box-shadow: none;
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pf-game button:disabled { cursor: default; }
+.pf-game button:focus-visible { outline: 2px solid #fff5b2; outline-offset: 3px; }
+.pf-sky, .pf-sky::before {
+  position: absolute;
+  content: "";
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 2px 2px at 35% 30%, #fff8dbbf, #ffbfee40 70%, transparent),
+    radial-gradient(ellipse 4px 1px at 66% 65%, #ffcaffbf, transparent),
+    radial-gradient(ellipse 1px 4px at 66% 65%, #ffdbf6bf, transparent),
+    radial-gradient(ellipse 1px 1px at 18% 52%, #e3e6fc, transparent);
+  background-size: 233px 197px, 421px 316px, 421px 316px, 151px 79px;
+  animation: pf-starlight 4.3s ease-in-out infinite alternate;
+}
+.pf-sky::before { transform: rotate(160deg); animation-delay: -4.3s; }
+.pf-stage {
+  position: relative;
+  width: min(100cqw, 177.78cqh);
+  height: min(100cqh, 63cqw);
+  container-type: size;
+}
+.pf-logo {
+  position: absolute;
+  z-index: 2;
+  width: 27%;
+  height: 14.2%;
+  top: .35%;
+  left: 36.5%;
+  object-fit: contain;
+  filter: drop-shadow(0 .32cqw .28cqw #0c0219d9) drop-shadow(0 0 1.45cqw #e54b9c64);
+}
+.pf-message {
+  position: absolute;
+  inset: 78.2% 11% 16.8%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .85cqw;
+  font-weight: 900;
+  font-size: 1.22cqw;
+  letter-spacing: .115em;
+  text-align: center;
+  text-transform: uppercase;
+  color: #ffe69f;
+  text-shadow: 0 .11cqw .22cqw #20041b, 0 0 .5cqw #ec6f54;
+  white-space: pre-wrap;
+}
+.pf-message:not(:has(span:empty))::before, .pf-message:not(:has(span:empty))::after {
+  content: "";
+  width: 11cqw;
+  height: .12cqw;
+  background: linear-gradient(90deg, transparent, #f4727c77 45%, #ffdc92 96%, #fffcdc);
+  filter: drop-shadow(0 0 .3cqw #fa6574);
+}
+.pf-message::after { transform: scaleX(-1); }
+.pf-game .pf-message button { color: #fff; text-decoration: underline; }
+.pf-error { font-size: 1.05cqw; text-transform: none; letter-spacing: .02em; }
+.pf-controls {
+  position: absolute;
+  inset: 82.8% 0 1.2%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pf-game .pf-dial {
+  --pf-diameter: 4.65cqw;
+  width: var(--pf-diameter);
+  height: var(--pf-diameter);
+  flex: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #ffe5aa;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 64%, #521d10 65%, transparent 68%),
+    linear-gradient(140deg, #a85d22, #fff6b2 16%, #efa83c 33%, #743511 54%, #ffe597 75%, #ffa636 90%);
+  box-shadow: 0 .25cqw .48cqw #09000bbd;
+  font: 900 1.3cqw/1 Arial, sans-serif;
+  transition: transform .14s, filter .14s;
+  isolation: isolate;
+}
+.pf-dial::before {
+  position: absolute;
+  content: "";
+  inset: 5%;
+  z-index: -1;
+  background: radial-gradient(ellipse at 44% 0, #ab578c, #5f154c 32%, #260826 72%, #471033);
+  box-shadow: inset 0 .2cqw .2cqw #ffd6c364, inset 0 -.25cqw .32cqw #0a000a8c;
+  border-radius: 50%;
+}
+.pf-dial svg { width: 64%; height: 64%; filter: drop-shadow(0 .12cqw .08cqw #38021899); }
+.pf-game .pf-dial[aria-pressed="true"] { color: #fff; filter: drop-shadow(0 0 .55cqw #ffa700); }
+.pf-game .pf-dial[aria-pressed="true"]::before { background: radial-gradient(ellipse at 50% 10%, #ffae35, #ce4a06 52%, #522317); }
+.pf-game .pf-dial:disabled { filter: saturate(.62) brightness(.69); }
+@media (hover: hover) {
+  .pf-game .pf-dial:enabled:hover { transform: scale(1.065); filter: brightness(1.19); }
+}
+.pf-game .pf-dial:enabled:active { transform: scale(.94); }
+.pf-actions, .pf-bet, .pf-totals, .pf-tools { display: flex; align-items: center; justify-content: center; }
+.pf-actions { gap: 1.4cqw; }
+.pf-game .pf-spin {
+  --pf-diameter: min(9.35cqw, 16.5cqh);
+  background: url('./assets/prismfall/spin.webp') center / contain no-repeat;
+  box-shadow: none;
+  color: #fffddd;
+  filter: drop-shadow(0 0 .58cqw #ffbd3c73);
+}
+.pf-game .pf-spin::before { display: none; }
+.pf-game .pf-spin svg { width: 63%; height: 63%; filter: drop-shadow(0 .23cqw .14cqw #023509b0); }
+.pf-game[data-phase=rolling] .pf-spin:disabled svg, .pf-game[data-phase=landing] .pf-spin:disabled svg { animation: pf-turn .9s ease-in-out infinite; }
+.pf-bet { position: absolute; left: 10%; width: 23%; }
+.pf-bet .pf-dial, .pf-tools .pf-dial { --pf-diameter: 3.3cqw; }
+.pf-tools { position: absolute; top: 2%; right: 1.3%; gap: .72cqw; }
+.pf-tools .pf-dial { --pf-diameter: clamp(31px, 3.2cqw, 56px); }
+.pf-tools .pf-dial::before { background: radial-gradient(ellipse at 44% 0, #702e5f, #320b28 46%, #1b0519 99%); }
+.pf-totals { position: absolute; right: 6.5%; width: 29%; justify-content: space-around; }
+.pf-meter {
+  min-width: 10cqw;
+  display: grid;
+  justify-items: center;
+  gap: .35cqw;
+  font-weight: 900;
+  text-shadow: 0 .1cqw .24cqw #0d000e;
+}
+.pf-meter span { font-size: 1.02cqw; color: #ffe9ad; text-transform: uppercase; letter-spacing: .16em; }
+.pf-meter strong { font: 800 1.8cqw/1.08 Arial, sans-serif; letter-spacing: -.035em; color: #fff9f4; }
+.pf-win strong { color: #ffda76; }
+.pf-prize {
+  position: absolute;
+  pointer-events: none;
+  z-index: 4;
+  inset: 15% 12% 21%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-transform: uppercase;
+  font: 1000 italic 7cqw/.97 "Arial Black", Arial, sans-serif;
+  letter-spacing: -.04em;
+  background: radial-gradient(ellipse closest-side, #2c0737f7, #44104fd9 50%, transparent);
+  animation: pf-award 2s both;
+}
+.pf-prize .pf-sparks { width: 70%; height: 92%; margin: auto; }
+.pf-prize .pf-sparks i::before { width: 1.6cqw; }
+.pf-prize span, .pf-prize strong {
+  background: linear-gradient(#fff2c2, white 32%, #ffd862 50%, #f99404 53%, #fff3a6 94%);
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 .3cqw #6a2404) drop-shadow(0 .4cqw .8cqw #210210);
+  padding: .5cqw 1.6cqw;
+}
+.pf-prize strong { font-size: 5cqw; }
+@keyframes pf-starlight { from { opacity: .12; } to { opacity: .88; } }
+@keyframes pf-turn { to { transform: rotate(360deg); } }
+@keyframes pf-award {
+  0% { opacity: 0; transform: scale(.68); }
+  17% { opacity: 1; transform: scale(1.05); }
+  28%, 82% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.13); visibility: hidden; }
+}
+
+@container (aspect-ratio < 1.58) {
+  .pf-board { inset-inline: 11%; }
+  .pf-stage { height: min(100cqh, 73cqw); }
+  .pf-logo { width: 34%; left: 33%; }
+  .pf-controls { inset-block: 83% 1%; }
+  .pf-game .pf-spin { --pf-diameter: 10.8cqw; }
+  .pf-paylines button { font-size: 1.55cqw; }
+  .pf-match span { font-size: 1.15cqw; }
+  .pf-meter span { font-size: 1.33cqw; }
+  .pf-meter strong { font-size: 2.2cqw; }
+  .pf-message { font-size: 1.55cqw; }
+}
+@container (aspect-ratio < 1.15) {
+  .pf-stage { height: min(100cqh, 153cqw); }
+  .pf-tools { top: 1.3%; gap: 1.3cqw; }
+}
+@container (aspect-ratio < 1.15) and (height > 64cqw) {
+  .pf-board { inset: 24% 4% 34%; }
+  .pf-paylines { height: 17.5%; gap: 5%; }
+  .pf-match span { font-size: min(2.7cqw, 2.18cqh); }
+  .pf-logo { top: .7%; left: 18%; width: 64%; height: 15.4%; }
+  .pf-paylines button { font-size: min(3.5cqw, 2.95cqh); }
+  .pf-paylines[data-lines="14"] {
+    display: grid;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 0;
+  }
+  .pf-paylines[data-lines="14"] .pf-match { flex-direction: row; }
+  .pf-paylines[data-lines="14"] span {
+    flex: 0 0 18%;
+    height: auto;
+    gap: .45em;
+    letter-spacing: .07em;
+    font-size: min(2.45cqw, 2.15cqh);
+  }
+  .pf-paylines[data-lines="14"] span::before { display: none; }
+  .pf-paylines[data-lines="14"] button { font-size: min(3.25cqw, 2.55cqh); }
+  .pf-message { inset: 66% 3% 27.5%; font-size: 2.65cqw; }
+  .pf-controls { inset: 73% 0 0; }
+  .pf-totals { right: 2%; width: 53%; top: 3%; }
+  .pf-bet { top: 3%; width: 40%; left: 3%; justify-content: space-around; }
+  .pf-actions { position: absolute; inset: 31% 0 0; gap: 5.5cqw; }
+  .pf-game .pf-actions .pf-dial { --pf-diameter: min(11cqw, 12cqh); font-size: 3.7cqw; }
+  .pf-game .pf-actions .pf-spin { --pf-diameter: min(23cqw, 17.8cqh); }
+  .pf-bet .pf-dial { --pf-diameter: min(8cqw, 7.5cqh); }
+  .pf-meter { gap: .7cqw; min-width: 18cqw; }
+  .pf-meter strong { font-size: min(4.1cqw, 3.55cqh); }
+  .pf-meter span { font-size: min(2.55cqw, 2.25cqh); }
+  .pf-prize { inset: 20% 0 34%; font-size: 11cqw; }
+  .pf-prize strong { font-size: 8cqw; }
+}
+@container (height < 500px) and (aspect-ratio > 1.58) {
+  .pf-game .pf-tools .pf-dial { --pf-diameter: 34px; }
+  .pf-controls .pf-dial:not(.pf-spin) { --pf-diameter: min(6.3cqw, 10.6cqh); }
+  .pf-bet { left: 6%; width: 26%; }
+  .pf-meter { min-width: 11cqw; }
+  .pf-meter span { font-size: 1.55cqw; }
+  .pf-meter strong { font-size: 2.18cqw; }
+  .pf-message { font-size: 1.6cqw; }
+  .pf-paylines button { font-size: 1.85cqw; }
+  .pf-paylines[data-lines="14"] button { font-size: 1.54cqw; }
+  .pf-match span { font-size: 1.38cqw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-game *, .pf-game *::before, .pf-game *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+  .pf-game .pf-motion { opacity: .2; }
+}

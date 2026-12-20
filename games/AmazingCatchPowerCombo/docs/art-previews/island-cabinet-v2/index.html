@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>REEL RICHES · Island art review</title>
+  <link rel="stylesheet" href="./preview.css">
+</head>
+<body>
+  <main class="review">
+    <header class="review-header">
+      <div><span class="eyebrow">REEL RICHES / ART REVIEW</span><h1>An island, a reel, a little sea air.</h1></div>
+      <span class="status-pill">LOCAL ART REVIEW</span>
+    </header>
+    <section class="preview-shell" aria-label="Original island environment and cabinet preview">
+      <div id="art-stage" role="img" aria-label="Island lagoon with gentle shore wash, swaying palms and optional casting-reel cabinet"><p id="loading">Loading the original artwork…</p></div>
+      <div class="scene-caption"><span id="view-caption">Regular cabinet · blank 6 × 4 opening</span><span>Original artwork study</span></div>
+    </section>
+    <section class="review-controls" aria-label="Art preview controls">
+      <div class="control-group">
+        <button id="background-only" type="button">Background only</button>
+        <label class="check"><input id="cabinet-toggle" type="checkbox" checked> Cabinet</label>
+        <label class="check"><input id="dim-toggle" type="checkbox" checked> Dim environment</label>
+      </div>
+      <div class="control-group">
+        <label class="mode-label" for="orientation-mode">View</label>
+        <select id="orientation-mode"><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select>
+        <label class="mode-label" for="opening-mode">Opening</label>
+        <select id="opening-mode"><option value="regular">Regular · 6 × 4</option><option value="expanded">Expanded · 6 × 6 mockup</option></select>
+        <button id="crank-toggle" type="button">Wind crank</button>
+      </div>
+      <div class="timeline">
+        <button id="play-toggle" type="button" aria-pressed="false">Pause</button>
+        <input id="frame-scrub" type="range" min="0" max="159" step="1" value="0" aria-label="Animation frame">
+        <output id="frame-readout" for="frame-scrub">001 / 160 · 0.00s</output>
+      </div>
+    </section>
+    <footer class="review-footer"><p>Clear island skies, gentle beach wash and softly swaying palm crowns. No grass or clouds. This is the same background presentation used by the local game.</p><p id="scope-note">Installed upright cabinet-and-rod artwork with WAGER left, black FAST SPIN center and matching AUTOSPIN right; sample 1.00 shown here. The right crank is the game's Spin control. Wind crank on this page previews its cosmetic motion only. This page has no gameplay or wager requests; expanded view checks the 6 × 6 opening.</p></footer>
+  </main>
+  <script type="module" src="./preview.mjs"></script>
+</body>
+</html>

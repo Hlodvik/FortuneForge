@@ -12,5 +12,6 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <ProjectReference Include="../../server/FortuneForge.Games.OceanOdyssey.Server/FortuneForge.Games.OceanOdyssey.Server.csproj" />
+    <EmbeddedResource Include="Fixtures/prismfall-*-pending.json" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

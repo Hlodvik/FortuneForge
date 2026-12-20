@@ -1,9 +1,17 @@
 import {Application,Container,Graphics,Sprite,Text,BlurFilter,BLEND_MODES,Matrix} from 'pixi.js';
 import {loadNativeResources} from './native-resources.mjs';
 import {createAudio} from './audio.mjs';
+import {withGameMusicSettings} from './music.mjs';
+import {createIslandBackground} from './environment.mjs';
+import {createOpeningScreen} from './opening-screen.mjs';
+import {createCabinet} from './cabinet.mjs';
+import {createPrizePanel,createPrizeLabel} from './prize-panel.mjs';
+import {createCollectionClock} from './collection-clock.mjs';
+import {createInformationPanel,INFORMATION_PANEL_SIZE} from './information-panel.mjs';
+import {ENGLISH} from './language.mjs';
 import {createNativeParticles} from './native-particles.mjs';
 import {createSceneEffects} from './scene-effects.mjs';
-import {cellPosition,computeLayout,symbolPresentation,recoveryDisplayBoard,FEATURE_ORDER,FEATURE_SKINS,featureCombination,featureIntroPositions,classifyWin,formatMinor,NATIVE_GEMS,groupGemTokens,advanceGemPile,gemFlight,gemPresentationDuration,restoredGemPiles} from './scene-math.mjs';
+import {cellPosition,computeLayout,symbolPresentation,recoveryDisplayBoard,FEATURE_ORDER,featureCombination,featureIntroPositions,classifyWin,formatMinor,NATIVE_GEMS,groupGemTokens,advanceGemPile,gemFlight,gemPresentationDuration,restoredGemPiles,COLUMN_SPACING_SCALE,REEL_GRID_WIDTH,SYMBOL_SIZE} from './scene-math.mjs';
 import {validAccountScope,GAME_ID,TOKEN_FEATURES} from '../../shared/contract.mjs';
 import {createReelRing,cosmeticStripSymbol,SPIN_PRESENTATION,TURBO_ANIMATION_RATE} from './spin-motion.mjs';
 
@@ -17,17 +25,20 @@ export async function createScene(element,{mediaManifest,presentationStorage,onP
   if(!element || !mediaManifest)throw TypeError('Scene requires a mount element and original media manifest');
   const abort=new AbortController();
   const getConfig=async id=>{const response=await fetch(mediaManifest.configs[id].url,{signal:abort.signal});if(!response.ok)throw Error(`Original configuration ${id}: ${response.status}`);return response.json()};
-  const [native,settings,soundSettings,english]=await Promise.all([loadNativeResources(mediaManifest,{onProgress,signal:abort.signal}),getConfig('gameSettings'),getConfig('soundSettings'),getConfig('helpEnglish')]);
+  const [native,settings,soundSettings]=await Promise.all([loadNativeResources(mediaManifest,{onProgress,signal:abort.signal}),getConfig('gameSettings'),getConfig('soundSettings')]);
+  const english=ENGLISH;
   let impactFont;
   if(mediaManifest.fonts?.LocalImpact?.[0]){impactFont=new FontFace('LocalImpact',`url("${mediaManifest.fonts.LocalImpact[0].url}")`);await impactFont.load();document.fonts.add(impactFont);}
   const app=new Application({width:Math.max(1,element.clientWidth),height:Math.max(1,element.clientHeight),backgroundAlpha:0,antialias:true,resolution:Math.min(2,globalThis.devicePixelRatio||1),autoDensity:true,autoStart:false});
   app.view.className='power-combo-canvas';app.view.setAttribute('aria-hidden','true');element.appendChild(app.view);
   app.view.style.cssText='display:block;width:100%;height:100%;position:absolute;inset:0;pointer-events:none;';
-  const audio=createAudio(mediaManifest,{soundSettings,onError:error=>onCue('audio-error',{message:error.message})});
+  const audio=createAudio(mediaManifest,{soundSettings:mediaManifest.music?withGameMusicSettings(soundSettings):soundSettings,onError:error=>onCue('audio-error',{message:error.message})});
   const particles=createNativeParticles(native);
   const sceneEffects=createSceneEffects(native,{onCue:(event,detail)=>{onCue(event,detail);if(event==='collector-trail-start')void audio.dispatch('collectSpinsBy')}});
-  const stage=new Container(),background=new Container(),world=new Container(),reelGroup=new Container(),area=new Container(),reelSpace=new Container(),reels=new Container(),effects=new Container(),frameLayer=new Container(),screenEffects=new Container(),hud=new Container(),overlay=new Container();
-  app.stage.addChild(stage);stage.addChild(background,world,screenEffects,hud,overlay);world.addChild(reelGroup);reelGroup.addChild(area);area.addChild(reelSpace,frameLayer);reelSpace.addChild(reels,effects);
+  const stage=new Container(),background=new Container(),world=new Container(),reelGroup=new Container(),reelSpace=new Container(),reels=new Container(),effects=new Container(),frameLayer=new Container(),screenEffects=new Container(),hud=new Container(),overlay=new Container();
+  app.stage.addChild(stage);stage.addChild(background,world,screenEffects,hud,overlay);world.addChild(reelGroup);reelGroup.addChild(reelSpace,frameLayer);reelSpace.addChild(reels,effects);
+  // The backdrop, mask, landings and highlights all use the same column pitch.
+  reelSpace.scale.x=COLUMN_SPACING_SCALE;
   const actors=new Set(),animations=new Set(),bindings=[],transients=new Set(),disposedFilters=new WeakSet();
   function disposeFilter(filter){if(!disposedFilters.has(filter)){disposedFilters.add(filter);filter.destroy();}}
   let generation=0,destroyed=false,layout,board=[],feature=null,wagerMinor=20,rows=4,spinning=false,spinElapsed=0,presenting=false,introVisible=false,continueGate=null,skip=false,spinSerial=0,anticipatingReel=null,activeOnboarding=null,summaryCounting=false,summaryActive=false;
@@ -87,18 +98,17 @@ export async function createScene(element,{mediaManifest,presentationStorage,onP
   function text(value,size=60){const t=new Text(value,{fontFamily:'LocalImpact, Impact, sans-serif',fontSize:size,fill:0xffffff,stroke:0x281345,strokeThickness:4,align:'center',lineJoin:'round'});t.anchor.set(.5);return t}
   function amount(parent,value,options={}){const number=native.number(formatMinor(value),options);parent.addChild(number);return number}
   function replaceAmount(holder,value,options={}){clearContainer(holder);amount(holder,value,options)}
-  const mgTexture=native.sprite('maingameBackground'),fsTexture=native.sprite('fsBackground');background.addChild(mgTexture,fsTexture);
-  const mgAnimation=actor(background,'mgBackgroundSpine',null,'landscape_idle'),fsAnimation=actor(background,'fsBackgroundSpine',null,'landscape_idle');
+  const islandBackground=createIslandBackground({textures:native.textures});background.addChild(islandBackground.display);
   const reelBG=actor(reelSpace,'reelAreaBG','regular','6x4');reelSpace.setChildIndex(reelBG,0);
   const excitementBack=actor(reelSpace,'reelExcitementBack',null,'bg_excitement_loop_6x4'),excitementFront=actor(reelSpace,'reelExcitementFront',null,'bg_excitement_loop_6x4');
   reelSpace.setChildIndex(excitementBack,1);excitementBack.visible=excitementFront.visible=false;
-  const frame=actor(frameLayer,'reelAreaFrame','maingame','landscape_6x4');
+  const frame=actor(frameLayer,'reelAreaFrame','maingame','landscape_6x4');frame.alpha=0;
+  const cabinet=createCabinet({textures:native.textures});frameLayer.addChild(cabinet.display);
   const pots=new Container();frameLayer.addChild(pots);bind(pots,frame,'chests',{scale:false});
-  const potActors=new Map(FEATURE_ORDER.map((id,i)=>{const p=actor(pots,'treasureChest',FEATURE_SKINS[id],'idle_1');p.x=(i-1)*325;return [id,p]}));
-  const jackpots=actor(world,'jackpotPanel',null,'landscape_idle');
-  function jackpotCue(prize,phase){const clip=`${layout.orientation}_${prize}_${phase}`;play(jackpots,clip,false);jackpots.state.addAnimation(0,`${layout.orientation}_idle`,true,0);onCue('jackpot',{prize,phase})}
-  const jackpotNumbers=new Map(['mini','minor','major','mega'].map(id=>{const holder=new Container();holder.zIndex=10000;jackpots.addChild(holder);bind(holder,jackpots,`${id}_numbers`);return[id,holder]}));
-  const modals=actor(world,'spineModals',null,'modals_cycle');
+  const potActors=new Map(FEATURE_ORDER.map((id,i)=>{const p=createCollectionClock(id,{native});actors.add(p);pots.addChild(p);play(p,'idle_1',true);p.position.set((i-1)*325,85);return [id,p]}));
+  const prizePanel=createPrizePanel({textures:native.textures}),jackpots=prizePanel.display;hud.addChild(jackpots);
+  function jackpotCue(prize,phase){prizePanel.cue(prize,phase);onCue('jackpot',{prize,phase})}
+  const modals=createInformationPanel({native,...INFORMATION_PANEL_SIZE});hud.addChild(modals);
   const logo=native.sprite('logo_us');world.addChild(logo);
   const gemTrailLayer=new Container(),gemFlightLayer=new Container();world.addChild(gemTrailLayer,gemFlightLayer);
   const winCounter=new Container();frameLayer.addChild(winCounter);bind(winCounter,frame,'initial_win_countup',{scale:false});
@@ -108,37 +118,51 @@ export async function createScene(element,{mediaManifest,presentationStorage,onP
   const fsTotalLabel=text(english.common_totalWin,28);fsTotalLabel.y=-24;fsTotal.addChild(fsTotalLabel);
   const fsTotalNumber=new Container();fsTotalNumber.y=25;fsTotal.addChild(fsTotalNumber);
   const mask=new Graphics();reelSpace.addChild(mask);reels.mask=mask;
-  const spinButton=actor(hud,'uiSpinButton','spin_button','idle'),spinTracer=actor(hud,'uiSpinButtonTracer',null,'static');
-  const toolbar=new Map();
-  for(const [id,base,icon]of [['auto','uiButtonIconBaseTexture','uiButtonIconAutoPlayTexture'],['bet','uiButtonIconBaseTexture','uiButtonIconBetTexture'],['turbo','uiButtonIconBaseTexture','uiButtonIconQuickSpinTexture'],['menu','uiMenuBarIconBaseTexture','uiMenuBarIconOpenTexture'],['sound','uiMenuBarIconBaseTexture','uiMenuBarIconSoundTexture']]){
-    const c=new Container(),b=native.sprite(base),s=native.sprite(icon);c.addChild(b,s);hud.addChild(c);toolbar.set(id,{container:c,base:b,icon:s});
+  let fittedReelY;
+  function syncFrameGeometry(){
+    syncBindings();
+    if(!layout)return;
+    if(layout.expansion!==cabinet.expansion)applyLayout(layout.width,layout.height);
+    // A shake can move the assembly between layout passes.
+    if(fittedReelY===reelGroup.y)return;
+    fittedReelY=reelGroup.y;
+    cabinet.fitControlsToViewport(layout.width,layout.height);
+    const cabinetControls=cabinet.getLayout();
+    for(const id of ['spin','auto','bet','betMinus','betPlus','turbo'])layout.rects[id]=cabinetControls[id];
+    layout.cabinetControls=cabinetControls;layout.controlVisuals={...layout.rects};
+    onCue('layout',layout);onLayout(layout);
   }
   function theme(nextFeature,nextRows=rows){
     feature=nextFeature??null;rows=nextRows;
     frame.skeleton.setToSetupPose();frame.skeleton.setSkinByName(feature?'freespins':'maingame');frame.skeleton.setSlotsToSetupPose();
     play(frame,`${layout?.orientation??'landscape'}_${rows===6?'6x6':'6x4'}`,true);play(reelBG,rows===6?'6x6':'6x4',false);
-    fsTexture.visible=fsAnimation.visible=!!feature;mgTexture.visible=mgAnimation.visible=!feature;
-    fsCounter.visible=fsTotal.visible=!!feature;modals.visible=!feature;
+    cabinet.setExpansion(rows===6?1:0);
+    fsCounter.visible=fsTotal.visible=!!feature;modals.visible=true;
     for(const[id,pot]of potActors)play(pot,`idle_${potLevels.get(id)}`,true);
     if(feature){clearContainer(fsCounterNumber);fsCounterNumber.addChild(native.number(String(feature.remaining),{small:true,scale:.65}));replaceAmount(fsTotalNumber,feature.totalWinMinor,{small:true,maxWidth:400,scale:.8});}
-    syncBindings();
+    syncFrameGeometry();
   }
   function cellKey(c,r){return `${c}:${r}`}
+  function symbolHolder(column,row=0) {
+    const holder=new Container();
+    holder.position.copyFrom(cellPosition(column,row,rows));
+    holder.scale.x=1/COLUMN_SPACING_SCALE;
+    return holder;
+  }
   function buildCell(cell,c,r,land=false,register=true){
-    const holder=new Container(),spec=symbolPresentation(cell),a=actor(holder,spec.id,spec.skin,land?'land':'idle');
+    const holder=symbolHolder(c,r),spec=symbolPresentation(cell),a=actor(holder,spec.id,spec.skin,land?'land':'idle');
     if(cell.symbol>=20&&cell.symbol<=22)a.scale.set(150/242);
-    const p=cellPosition(c,r,rows);holder.position.set(p.x,0);holder.y=p.y;
     addCellValue(holder,cell);
     if(register)cells.set(cellKey(c,r),{holder,actor:a,cell,column:c,row:r});return holder;
   }
   function addCellValue(holder,cell){
     if(cell.symbol===30&&(cell.prize||Number.isSafeInteger(cell.moneyMinor))){
-      const number=cell.prize?native.sprite(cell.prize):native.number(formatMinor(cell.moneyMinor??0),{small:true,maxWidth:130,scale:.65});
-      number.y=cell.prize?0:8;if(cell.prize){number.width=number.height=140;}holder.addChild(number);
+      const number=cell.prize?createPrizeLabel(cell.prize,{width:132,height:42}):native.number(formatMinor(cell.moneyMinor??0),{small:true,maxWidth:130,scale:.65});
+      number.y=cell.prize?48:8;holder.addChild(number);
     }
   }
   function buildStripCell(cell,c){
-    const holder=new Container();holder.x=(c-2.5)*160;paintStripCell(holder,cell);return holder;
+    const holder=symbolHolder(c);paintStripCell(holder,cell);return holder;
   }
   function paintStripCell(holder,cell){clearContainer(holder);const id=cell.symbol===30&&cell.prize?'sym_30_jackpot':`sym_${String(cell.symbol).padStart(2,'0')}`;holder.addChild(native.sprite(id));addCellValue(holder,cell);}
   function renderColumn(c,data,land=false){
@@ -166,39 +190,47 @@ export async function createScene(element,{mediaManifest,presentationStorage,onP
     try{await animate(profile.stopSpacingMs,t=>{column.y=-travel*(1-t)**2;filter.blurY=12*(1-t);},token);}finally{if(!column.destroyed&&column.filters?.includes(filter)){column.filters=null;column.y=0;}disposeFilter(filter);}
   }
   function renderBoard(next,land=false){
-    board=next;rows=next[0]?.length??4;reels.y=effects.y=rows===6?-160:0;mask.y=reels.y;mask.clear().beginFill(0xffffff).drawRect(-480,-rows*80,960,rows*160).endFill();
+    board=next;rows=next[0]?.length??4;reels.y=effects.y=rows===6?-SYMBOL_SIZE:0;mask.y=reels.y;
+    mask.clear().beginFill(0xffffff).drawRect(-REEL_GRID_WIDTH/2,-rows*SYMBOL_SIZE/2,REEL_GRID_WIDTH,rows*SYMBOL_SIZE).endFill();
     next.forEach((column,c)=>renderColumn(c,column,land));
   }
   function idleSymbols(){for(const cell of cells.values())play(cell.actor,'idle',true)}
+  function applyLayout(width,height){
+    const resized=layout?.width!==width||layout?.height!==height;
+    const previousRowY=layout?.lowerRow.y;
+    layout=computeLayout(width,height,cabinet.expansion);
+    const {cx,cy,scale,reel,headerPixelHeight,lowerRow}=layout;
+    world.position.set(cx,cy);world.scale.set(scale);
+    reelGroup.position.set(reel.x,reel.y);reelGroup.scale.set(reel.scale);
+    fittedReelY=undefined;
+    logo.scale.set(headerPixelHeight/(logo.texture.orig.height*scale));
+    logo.position.set(reel.x,(-cy+8+headerPixelHeight/2)/scale);
+    const {cards,guide}=lowerRow;
+    if(resized||Math.abs(previousRowY-lowerRow.y)>.001){
+      prizePanel.layout({cards});
+      modals.scale.set(guide.width/INFORMATION_PANEL_SIZE.width);
+      modals.position.set(guide.x+guide.width/2,guide.y+guide.height/2);
+    }
+  }
   function resize(){
     if(destroyed)return;
-    const width=Math.max(1,element.clientWidth),height=Math.max(1,element.clientHeight);app.renderer.resize(width,height);layout=computeLayout(width,height);
-    world.position.set(layout.cx,layout.cy);world.scale.set(layout.scale);
-    reelGroup.position.set(layout.reel.x,layout.reel.y);reelGroup.scale.set(layout.reel.scale);
-    const ratio=width/height,interpolate=(a,b,from,to)=>from+(to-from)*Math.max(0,Math.min(1,(ratio-a)/(b-a)));
-    const bgScale=layout.scale*(layout.portrait?interpolate(.4,.45,2.5,2):interpolate(2.2,3.2,2,3));
-    const bgOffset=layout.portrait?interpolate(.4,.45,100,0):100+interpolate(2.2,3.2,0,200);
-    for(const a of [mgTexture,fsTexture,mgAnimation,fsAnimation]){a.position.set(width/2,height-800*bgScale+bgOffset*layout.scale);a.scale.set(bgScale);}
-    play(mgAnimation,`${layout.orientation}_idle`,true);play(fsAnimation,`${layout.orientation}_idle`,true);
-    logo.position.set(layout.portrait?0:-850,layout.portrait?-layout.worldHeight/2+145:-480);logo.scale.set(layout.portrait?1.7:1.2);
-    jackpots.position.set(layout.jackpot.x,layout.jackpot.y);jackpots.scale.set(layout.jackpot.scale);play(jackpots,`${layout.orientation}_idle`,true);
-    modals.position.set(layout.portrait?0:-850,layout.portrait?600:280);modals.scale.set(layout.portrait?1.2:1);
-    const s=layout.rects.spin;for(const a of [spinButton,spinTracer]){a.position.set(s.x+s.width/2,s.y+s.height/2);a.scale.set(s.width/298)}
-    for(const [id,item]of toolbar){const r=layout.rects[id];item.container.position.set(r.x+r.width/2,r.y+r.height/2);item.container.scale.set(r.width/(id==='menu'||id==='sound'?68:179));}
-    theme(feature,rows);layoutIntro();onCue('layout',layout);onLayout(layout);app.renderer.render(app.stage);
+    const width=Math.max(1,element.clientWidth),height=Math.max(1,element.clientHeight);
+    app.renderer.resize(width,height);applyLayout(width,height);
+    islandBackground.resize(width,height);
+    theme(feature,rows);app.renderer.render(app.stage);
   }
   const observer=new ResizeObserver(resize);observer.observe(element);
   function restoreBackground(){if(!background.destroyed){background.parent?.removeChild(background);stage.addChildAt(background,0)}summaryActive=summaryCounting=false;}
-  function cancel(){generation++;motionClockRunning=false;if(continueGate){continueGate.resolve(false);continueGate=null}for(const a of animations){a.resolve(false)}animations.clear();particles.clear();sceneEffects.clear();for(let c=0;c<columns.length;c++)resetColumn(c);for(const a of [...transients])remove(a);removeIntroPair(true);clearContainer(winCounter);restoreBackground();spinning=false;anticipatingReel=activeOnboarding=null;presenting=false;reelGroup.y=layout?.reel.y??0;excitementBack.visible=excitementFront.visible=false;cue('spinComplete');}
-  function updateJackpots(prizes){const p=prizes??{mini:15,minor:40,major:200,mega:5000};for(const[id,holder]of jackpotNumbers)replaceAmount(holder,Math.round((p[id]??0)*wagerMinor),{jackpot:true,maxWidth:id==='mega'?570:id==='major'?470:380,scale:1})}
+  function cancel(){generation++;motionClockRunning=false;if(continueGate){continueGate.resolve(false);continueGate=null}for(const a of animations){a.resolve(false)}animations.clear();particles.clear();sceneEffects.clear();for(let c=0;c<columns.length;c++)resetColumn(c);for(const a of [...transients])remove(a);removeOpening(true);clearContainer(winCounter);restoreBackground();spinning=false;anticipatingReel=activeOnboarding=null;presenting=false;reelGroup.y=layout?.reel.y??0;excitementBack.visible=excitementFront.visible=false;cue('spinComplete');}
+  function updateJackpots(prizes,currency){prizePanel.setValues(prizes,wagerMinor,currency)}
   function showState(state,{preserveAudio=false}={}){
     const themeKey=current=>current?`FS:${featureCombination(current.active)}`:'BASIC',keepAudio=preserveAudio&&themeKey(feature)===themeKey(state.feature);
-    cancel();if(!keepAudio)audio.reset();restorePiles(state);wagerMinor=state.wagerMinor??wagerMinor;renderBoard(recoveryDisplayBoard(state.board,state.feature));theme(state.feature,rows);updateJackpots(state.moneyPrizes);
+    cancel();if(!keepAudio)audio.reset();restorePiles(state);wagerMinor=state.wagerMinor??wagerMinor;renderBoard(recoveryDisplayBoard(state.board,state.feature));theme(state.feature,rows);updateJackpots(state.moneyPrizes,state.currency);
     if(!keepAudio){if(state.feature){cue('freespinAmbience');freeSpinLayers(state.feature)}else cue('PostInitGame.enter');}resize();onCue('audio-theme',{preserved:keepAudio});onCue('state',{rows,feature:state.feature});return Promise.resolve();
   }
   function freeSpinLayers(current){if(current.active.length>=2)cue('freespinAmbience2');if(current.active.length>=3)cue('freespinAmbience3')}
   function startSpin(){
-    if(spinning||destroyed||!board.length)return;sceneEffects.clear();spinSerial++;spinning=motionClockRunning=true;skip=false;spinElapsed=0;spinMode=controls.turbo?'fast':'normal';spinStopTimes=[];clearContainer(winCounter);idleSymbols();play(spinButton,'pressSpin',false);play(spinTracer,'spin',true);cue('jftw-spinButton');cue('spinStart');
+    if(spinning||destroyed||!board.length)return;sceneEffects.clear();spinSerial++;spinning=motionClockRunning=true;skip=false;spinElapsed=0;spinMode=controls.turbo?'fast':'normal';spinStopTimes=[];clearContainer(winCounter);idleSymbols();cabinet.setControls({busy:true});cue('jftw-spinButton');cue('spinStart');
     board.forEach((column,c)=>startMotionColumn(c,column));onCue('reel-motion-start',{mode:spinMode,...SPIN_PRESENTATION[spinMode]});
     if(feature)cue('fsCountDown');
   }
@@ -206,11 +238,8 @@ export async function createScene(element,{mediaManifest,presentationStorage,onP
     const before=controls;controls={...controls,...next};audio.setEnabled(controls.sound);audio.setMusicEnabled(controls.music!==false);audio.setEffectsEnabled(controls.effects!==false);
     if(Number.isSafeInteger(next.wagerMinor)&&next.wagerMinor>0&&next.wagerMinor!==wagerMinor){wagerMinor=next.wagerMinor;updateJackpots();}
     if(controls.busy&&!before.busy)startSpin();
-    spinButton.alpha=controls.busy?.75:1;
-    const skin=controls.auto?'autoplay_stop':'spin_button';if(spinButton.skeleton.skin?.name!==skin){spinButton.skeleton.setSkinByName(skin);spinButton.skeleton.setSlotsToSetupPose();}
-    for(const [id,key,toggled]of [['auto','uiButtonIconAutoPlay','auto'],['turbo','uiButtonIconQuickSpin','turbo'],['sound','uiMenuBarIconSound','sound']]){
-      const item=toolbar.get(id),active=controls[toggled];item.icon.texture=native.textures.get(`${key}${active?'Toggled':''}Texture`);
-    }
+    cabinet.setControls({busy:controls.busy,auto:controls.auto,fast:controls.turbo});
+    modals.setControls({reducedMotion:controls.reducedMotion,paused:controls.busy});
     if(next.intro!==undefined)showIntro(next.intro);
   }
   async function landRound(round,token){
@@ -239,7 +268,7 @@ export async function createScene(element,{mediaManifest,presentationStorage,onP
       if(round.money.collectors.length && c===4){cue('collectSpinsBy');}
       if(c<5&&!await wait(delay,token))return false;
     }
-    board=round.board;spinning=false;for(const column of columns)delete column.landed;play(spinButton,'releaseSpin',false);play(spinTracer,'static',false);cue('spinComplete');await Promise.all([wait(profile.settleMs,token),...settles]);if(!valid(token))return false;motionClockRunning=false;onCue('reel-motion-complete',{mode:spinMode,elapsed:spinElapsed,stops:spinStopTimes});idleSymbols();return true;
+    board=round.board;spinning=false;for(const column of columns)delete column.landed;cabinet.setControls({busy:false});cue('spinComplete');await Promise.all([wait(profile.settleMs,token),...settles]);if(!valid(token))return false;motionClockRunning=false;onCue('reel-motion-complete',{mode:spinMode,elapsed:spinElapsed,stops:spinStopTimes});idleSymbols();return true;
   }
   async function collectMoney(round,token){
     if(!round.money.awardMinor)return;
@@ -333,13 +362,14 @@ export async function createScene(element,{mediaManifest,presentationStorage,onP
     for(const id of FEATURE_ORDER.filter(f=>active.includes(f))){
       activeOnboarding=id;const [start,end]=FEATURE_CUES[id];cue(start);onCue('feature-onboarding',{feature:id,rows});
       if(id==='giantReels'){
-        const ms=play(frame,`${layout.orientation}_extension`,false);play(reelBG,'extension',false);await wait(ms,token);if(!valid(token))return;
+        const ms=play(frame,`${layout.orientation}_extension`,false);play(reelBG,'extension',false);
+        await animate(ms,t=>cabinet.setExpansion(Math.max(0,Math.min(1,(t*ms/1000-.3333)))),token,{scaleWithTurbo:false});if(!valid(token))return;
         // Before the next server outcome exists, the spinning strip repeats only already visible symbols.
         if(rows===4)renderBoard(board.map(column=>[column[0],...column,column.at(-1)]));theme(feature,6);
       }else if(id==='multiCollect'){
-        const a=transientActor(frameLayer,'multipleCollectOnboarding',null,rows===6?'6x6':'6x4');await wait(duration('multipleCollectOnboarding',rows===6?'6x6':'6x4'),token);remove(a);
+        const a=transientActor(frameLayer,'multipleCollectOnboarding',null,rows===6?'6x6':'6x4');a.scale.x=COLUMN_SPACING_SCALE;await wait(duration('multipleCollectOnboarding',rows===6?'6x6':'6x4'),token);remove(a);
       }else{
-        const a=transientActor(frameLayer,'goldenReelOnboarding',null,`${rows===6?'6x6':'6x4'}_reel_1`);await wait(duration('goldenReelOnboarding',`${rows===6?'6x6':'6x4'}_reel_1`),token);remove(a);
+        const a=transientActor(frameLayer,'goldenReelOnboarding',null,`${rows===6?'6x6':'6x4'}_reel_1`);a.scale.x=COLUMN_SPACING_SCALE;await wait(duration('goldenReelOnboarding',`${rows===6?'6x6':'6x4'}_reel_1`),token);remove(a);
       }
       cue(end);if(!valid(token))return;await activatePile(id,token);activeOnboarding=null;if(!valid(token))return;
     }
@@ -415,38 +445,69 @@ export async function createScene(element,{mediaManifest,presentationStorage,onP
       feature=round.featureAfter;
       if(!feature&&round.rows===6)renderBoard(round.board.map(column=>column.slice(1,5)));
       theme(feature,feature?.active.includes('giantReels')?6:feature?round.rows:4);onCue('round-complete',{requestId:round.requestId,rows,feature:round.featureAfter});return true;
-    }finally{if(valid(token)){presenting=false;controls.busy=false;play(spinButton,'idle',true);play(spinTracer,'static',false);}}
+    }finally{if(valid(token)){presenting=false;controls.busy=false;cabinet.setControls({busy:false});}}
   }
-  let intro,introDimmer,introClosing=false;
-  function removeIntroPair(clearVisible=false){remove(intro);remove(introDimmer);intro=introDimmer=null;if(clearVisible){introVisible=false;introClosing=false;}}
-  function layoutIntro(){if(!intro)return;introDimmer.clear().beginFill(0x000000).drawRect(0,0,layout.width,layout.height).endFill();intro.position.set(layout.cx,layout.cy);intro.scale.set(layout.scale);const splash=intro.children[0],originalLogo=intro.children[1],prompt=intro.children[2];play(splash,layout.portrait?'iphone_X':'desktop',true);splash.scale.set(layout.portrait?1.2:1);originalLogo.position.set(0,layout.portrait?-850:-520);originalLogo.scale.set(layout.portrait?2.5:1.5);prompt.position.set(0,layout.portrait?1000:550);}
-  async function showIntro(visible=true){
-    if(visible&&!intro){introVisible=true;introDimmer=new Graphics();introDimmer.alpha=.68;overlay.addChild(introDimmer);intro=new Container();overlay.addChild(intro);actor(intro,'featureSplash',null,layout.portrait?'iphone_X':'desktop',true);intro.addChild(native.sprite('logo_us'),text(english.common_pressAnywhereToContinue,50));layoutIntro();onCue('intro',{visible:true});}
-    else if(!visible&&intro&&!introClosing){introClosing=true;const token=generation;try{if(!await wait(1000,token))return;if(!await transitionFlash(()=>removeIntroPair(),token))return;await initialGemOnboarding(token);if(valid(token)){introVisible=false;onCue('intro',{visible:false});}}finally{if(valid(token))introClosing=false;}}
+
+  let intro, introClosing=false;
+  function removeOpening(reset=false) {
+    intro?.destroy();
+    intro=null;
+    world.alpha=hud.alpha=1;
+    if(reset)introVisible=introClosing=false;
+  }
+  async function showIntro(visible=true) {
+    if(visible) {
+      if(introVisible)return;
+      intro=createOpeningScreen(element,mediaManifest);
+      introVisible=true;
+      world.alpha=hud.alpha=0;
+      onCue('intro',{visible:true});
+      return;
+    }
+    if(!intro||introClosing)return;
+    introClosing=true;
+    const token=generation;
+    try {
+      const finished=await animate(360,t=>{
+        intro.fade(t);
+        world.alpha=hud.alpha=t;
+      },token,{scaleWithTurbo:false});
+      if(!finished||!valid(token))return;
+      removeOpening();
+      await initialGemOnboarding(token);
+      if(valid(token)){introVisible=false;onCue('intro',{visible:false});}
+    } finally { if(valid(token))introClosing=false; }
   }
   function ticker(){
     if(destroyed)return;const delta=Math.min(80,app.ticker.deltaMS);
     for(const a of actors)if(a.visible&&a.parent)a.update(delta/1000);
+    islandBackground.update(delta,{reducedMotion:controls.reducedMotion});
+    cabinet.update(delta,controls.reducedMotion);prizePanel.tick(delta,controls.reducedMotion);
+    modals.update(delta);
     particles.update(delta);
     sceneEffects.update(delta);
     for(const item of [...animations]){if(!valid(item.token)){animations.delete(item);item.resolve(false);continue}item.elapsed+=delta;const p=Math.min(1,item.elapsed/item.total);item.draw(p);if(p===1){animations.delete(item);item.resolve(true)}}
     if(motionClockRunning)spinElapsed+=delta;if(spinning)updateReelMotion(delta);
-    const phantom=boneMatrix(frame,'phantom_root');area.position.set(phantom.tx,phantom.ty);area.scale.set(Math.hypot(phantom.a,phantom.b),Math.hypot(phantom.c,phantom.d));syncBindings();
+    syncFrameGeometry();
   }
   app.ticker.add(ticker);resize();setControls({});app.start();
   const unlock=()=>void audio.unlock();element.addEventListener('pointerdown',unlock,{passive:true});globalThis.addEventListener('keydown',unlock,{passive:true});
   cue('PostInitGame.enter');
-  function destroy(){if(destroyed)return;cancel();destroyed=true;abort.abort();observer.disconnect();element.removeEventListener('pointerdown',unlock);globalThis.removeEventListener('keydown',unlock);audio.destroy();particles.destroy();sceneEffects.destroy();app.stop();app.destroy(true,{children:true,texture:false,baseTexture:false});actors.clear();transients.clear();bindings.length=0;cells.clear();columns.length=0;native.destroy();if(impactFont)document.fonts.delete(impactFont);}
+  function destroy(){if(destroyed)return;cancel();destroyed=true;abort.abort();observer.disconnect();element.removeEventListener('pointerdown',unlock);globalThis.removeEventListener('keydown',unlock);audio.destroy();particles.destroy();sceneEffects.destroy();islandBackground.destroy();cabinet.destroy();prizePanel.destroy();app.stop();app.destroy(true,{children:true,texture:false,baseTexture:false});actors.clear();transients.clear();bindings.length=0;cells.clear();columns.length=0;native.destroy();if(impactFont)document.fonts.delete(impactFont);}
   const boundsOf=(object,local=false)=>{if(!object||object.destroyed)return null;const b=local?object.getLocalBounds():object.getBounds();return {x:b.x,y:b.y,width:b.width,height:b.height};};
   function diagnosticSnapshot(){return {
     rows,feature,spinning,presenting,summaryActive,displayWagerMinor:wagerMinor,actors:actors.size,bindings:bindings.length,transients:transients.size,particles:particles.activeCount,particleTextures:particles.textureCounts,
+    environment:islandBackground.diagnostics,
+    cabinet:cabinet.diagnostics,
+    informationPanel:modals.diagnostics,
+    presentationLayout:{cabinetFit:layout?.reel.scale,lowerRow:layout?.lowerRow},
     renderedBoard:board.map(column=>column.map(cell=>({...cell}))),
     reelMotion:{mode:spinMode,...SPIN_PRESENTATION[spinMode],elapsed:spinElapsed,stops:spinStopTimes,columns:Array.from({length:6},(_,c)=>({...((motionColumns[c]&&motionSnapshot(motionColumns[c]))??motionSnapshots[c]??{moving:false,positions:[]}),columnY:columns[c]?.y??0}))},
-    geometry:{logo:boundsOf(logo),cabinet:boundsOf(frame),cabinetLocal:boundsOf(frame,true),glass:boundsOf(mask),jackpots:boundsOf(jackpots),jackpotsLocal:boundsOf(jackpots,true),controls:{spin:boundsOf(spinButton),spinTracer:boundsOf(spinTracer),...Object.fromEntries([...toolbar].map(([id,item])=>[id,boundsOf(item.container)]))}},
+    geometry:{logo:boundsOf(logo),cabinet:boundsOf(cabinet.display),cabinetLocal:boundsOf(cabinet.display,true),glass:boundsOf(mask),jackpots:boundsOf(jackpots),jackpotsLocal:boundsOf(jackpots,true),controls:layout?.controlVisuals},
     gemFlights:{aboveCabinet:gemFlightLayer.parent===world&&world.getChildIndex(gemFlightLayer)>world.getChildIndex(reelGroup),masked:!!gemFlightLayer.mask||!!gemTrailLayer.mask||!!world.mask},
-    openingDimmer:{visible:!!introDimmer&&!introDimmer.destroyed,alpha:introDimmer?.alpha??0,bounds:boundsOf(introDimmer),logoBounds:boundsOf(intro?.children[1]),cardsAlpha:intro?.alpha??0,behindCards:!!introDimmer&&!!intro&&introDimmer.parent===intro.parent&&intro.parent?.getChildIndex(introDimmer)<intro.parent?.getChildIndex(intro)},
+    openingDimmer:intro?.diagnostics??{visible:false,alpha:0,bounds:null,logoBounds:null,cardsAlpha:0,behindCards:false},
     tokenBounds:[...cells.values()].filter(item=>item.cell.symbol>=20&&item.cell.symbol<=22).map(item=>({column:item.column,row:item.row,symbol:item.cell.symbol,bounds:boundsOf(item.actor)})),
-    gemPiles:Object.fromEntries(FEATURE_ORDER.map(id=>[id,{...pileSnapshot()[id],clip:potActors.get(id).state.getCurrent(0)?.animation.name}])),fx:sceneEffects.diagnostics,loadedSpines:native.skeletons.size,nativeClips:[...actors].filter(actor=>actor.visible&&actor.parent).map(actor=>({id:actor.nativeId,clip:actor.state.getCurrent(0)?.animation.name})),audioActive:audio.activeCount,audioLoops:audio.activeLoops,audioCategories:audio.categories,
+    collectionAnchors:Object.fromEntries(FEATURE_ORDER.map(id=>[id,{...pileSnapshot()[id],...potActors.get(id).collectionTiming}])),fx:sceneEffects.diagnostics,loadedSpines:native.skeletons.size,nativeClips:[...actors].filter(actor=>actor.visible&&actor.alpha>0&&actor.parent).map(actor=>({id:actor.nativeId,clip:actor.state.getCurrent(0)?.animation.name})),audioActive:audio.activeCount,audioLoops:audio.activeLoops,audioCategories:audio.categories,
   };}
   return {showState,presentRound,setControls,resize,destroy,showIntro,unlockAudio:()=>audio.unlock(),playMenuSound:()=>audio.dispatch('MenuButton'),quickStop,continue:continuePresentation,skipPresentation:quickStop,get layout(){return layout},get presenting(){return presenting},get introVisible(){return introVisible},get diagnostics(){return diagnosticSnapshot();}};
 }

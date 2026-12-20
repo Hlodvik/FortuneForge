@@ -51,7 +51,6 @@ const GOLD_FOUNDRY_SLOT_GAME = requireGame('gold-foundry')
 const CROOKED_ROAD_SLOT_GAME = requireGame('crooked-road')
 const ROBOT_REVOLUTION_SLOT_GAME = requireGame('robot-revolution')
 const PHANTOM_MANOR_SLOT_GAME = requireGame('phantom-manor')
-const OCEAN_ODYSSEY_SLOT_GAME = requireGame('ocean-odyssey')
 const DRAGON_HOARD_SLOT_GAME = requireGame('dragon-hoard')
 const CANDY_CARNIVAL_SLOT_GAME = requireGame('candy-carnival')
 const NEON_NIGHTS_SLOT_GAME = requireGame('neon-nights')
@@ -87,8 +86,8 @@ describe('slot game manifests', () => {
 
   it('retains native package metadata without inventing legacy gameplay descriptors', () => {
     expect(ALL_SLOT_GAME_MANIFESTS).toHaveLength(19)
-    expect(NATIVE_SLOT_GAME_MANIFESTS.map(game => game.id)).toEqual(['cipher-protocol'])
-    expect(LEGACY_SLOT_GAME_MANIFESTS).toHaveLength(18)
+    expect(NATIVE_SLOT_GAME_MANIFESTS.map(game => game.id)).toEqual(['cipher-protocol', 'ocean-odyssey'])
+    expect(LEGACY_SLOT_GAME_MANIFESTS).toHaveLength(17)
     const legacyRoutes = createSlotExperienceRouteMap(LEGACY_SLOT_GAME_MANIFESTS)
     for (const game of NATIVE_SLOT_GAME_MANIFESTS) {
       expect(game.clientKind).toBe('native')
@@ -153,7 +152,7 @@ describe('slot game manifests', () => {
       expect(game.experience.rules.initialReels.flat(), game.id).not.toContain('8')
     }
     expect([...paylineCounts].sort((left, right) => left - right)).toEqual([
-      10, 14, 16, 19, 20, ...Array(13).fill(23),
+      10, 14, 16, 19, 20, ...Array(12).fill(23),
     ])
     for (const game of LEGACY_SLOT_GAME_MANIFESTS) {
       const patternIds = game.experience.help.paylinePatternIds ??
@@ -266,7 +265,7 @@ describe('slot game manifests', () => {
       [PHARAOHS_ASCENT_SLOT_GAME, null, 'divine-offering'],
     ] as const
 
-    expect(LEGACY_SLOT_GAME_MANIFESTS).toHaveLength(18)
+    expect(LEGACY_SLOT_GAME_MANIFESTS).toHaveLength(17)
     for (const [game, actorName, presentation] of newGames) {
       expect(game.routes.play).toBe('/slots/pharaohs-ascent')
       expect(game.routes.demo).toBeNull()
@@ -354,9 +353,9 @@ describe('slot game manifests', () => {
     expect(symbols.definitions.RAND_1).toBeUndefined()
   })
 
-  it('registers eight second-wave games with complete distinct themed contracts', () => {
-    expect(SECOND_WAVE_SLOT_GAMES).toHaveLength(8)
-    expect(new Set(SECOND_WAVE_SLOT_GAMES.map((game) => game.id)).size).toBe(8)
+  it('retains seven second-wave games with legacy themed contracts', () => {
+    expect(SECOND_WAVE_SLOT_GAMES).toHaveLength(7)
+    expect(new Set(SECOND_WAVE_SLOT_GAMES.map((game) => game.id)).size).toBe(7)
 
     for (const game of SECOND_WAVE_SLOT_GAMES) {
       expect(game.routes.play).toBe(game.id === 'robot-revolution' ? '/slots/sunstone-eclipse' : `/slots/${game.id}`)
@@ -410,7 +409,7 @@ describe('slot game manifests', () => {
       !STANDALONE_SLOT_GAME_IDS.has(game.id) && game.id !== 'wukong-journey-to-the-west' && game.id !== 'pirates-fortune',
     )
 
-    expect(themedGames).toHaveLength(12)
+    expect(themedGames).toHaveLength(11)
     for (const game of themedGames) {
       const narrative = game.experience.outcomeNarrative
       expect(narrative, `${game.id} is missing outcome copy`).toBeDefined()
@@ -466,7 +465,7 @@ describe('slot game manifests', () => {
       .map((game) => game.experience.features.specialRound)
 
     expect(features.every(Boolean)).toBe(true)
-    expect(new Set(features.map((feature) => feature?.id)).size).toBe(13)
+    expect(new Set(features.map((feature) => feature?.id)).size).toBe(12)
     for (const feature of features) {
       expect(feature?.title).toBeTruthy()
       expect(feature?.earnLabel).toBeTruthy()
@@ -577,10 +576,9 @@ describe('slot game manifests', () => {
     }
   })
 
-  it('gives three more themed games distinct special rounds through the shared showcase contract', () => {
+  it('gives Phantom Manor and Midnight Vault distinct special rounds through the shared showcase contract', () => {
     const featured = [
       [PHANTOM_MANOR_SLOT_GAME, 'phantom-midnight-seance', 'phantom-manor-audio-v1', 18, 3, 5, false],
-      [OCEAN_ODYSSEY_SLOT_GAME, 'ocean-pearl-voyage', 'ocean-odyssey-audio-v1', 28, 4, 6, true],
       [DRAGON_HOARD_SLOT_GAME, 'dragon-ember-siege', 'dragon-hoard-audio-v1', 30, 3, 10, true],
     ] as const
 
@@ -645,13 +643,13 @@ describe('slot game manifests', () => {
     const featured = [
       PHARAOHS_ASCENT_SLOT_GAME, GODS_OF_OLYMPUS_SLOT_GAME,
       PIRATES_FORTUNE_SLOT_GAME, ROYAL_DRAW_SLOT_GAME,
-      ROBOT_REVOLUTION_SLOT_GAME, PHANTOM_MANOR_SLOT_GAME, OCEAN_ODYSSEY_SLOT_GAME,
+      ROBOT_REVOLUTION_SLOT_GAME, PHANTOM_MANOR_SLOT_GAME,
       DRAGON_HOARD_SLOT_GAME, CANDY_CARNIVAL_SLOT_GAME,
       NORDIC_LEGENDS_SLOT_GAME,
     ]
 
-    expect(featured.filter((game) => game.experience.features.energy)).toHaveLength(3)
-    expect(featured.filter((game) => !game.experience.features.moneyGrab)).toHaveLength(7)
+    expect(featured.filter((game) => game.experience.features.energy)).toHaveLength(2)
+    expect(featured.filter((game) => !game.experience.features.moneyGrab)).toHaveLength(6)
     expect(featured.filter((game) => !game.experience.features.collections)).toHaveLength(4)
     expect([...new Set(featured.map((game) => game.experience.features.specialRound?.earnStyle))].sort())
       .toEqual(['altar', 'buckets', 'cards', 'gates'])

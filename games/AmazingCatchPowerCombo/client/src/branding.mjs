@@ -1,11 +1,10 @@
 import { withFishSymbols } from './fish-symbols.mjs';
+import artwork from './config/original-art-assets.json' with { type: 'json' };
 
 export const GAME_DISPLAY_NAME = 'REEL RICHES';
 
 export const GAME_LOGO = Object.freeze({
-  path: 'branding/reel-riches-logo-v2.png',
-  width: 2169, height: 725, bytes: 1732339,
-  sha256: '6ecc7f118da1efc4122b890f8ed5e675bd29f5e8535af7b979a6aaef736f0569',
+  ...artwork.gameLogo,
   logicalSize: Object.freeze({ width: 494, height: 165 }),
 });
 

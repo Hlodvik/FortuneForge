@@ -41,7 +41,7 @@ export const SLOT_ROUTE_DEFINITIONS: readonly SlotRouteDefinition[] = SLOT_ROUTE
 }))
 
 export const SECOND_WAVE_SLOT_GAME_IDS = [
-  'neon-nights', 'ocean-odyssey', 'crooked-road', 'candy-carnival',
+  'neon-nights', 'crooked-road', 'candy-carnival',
   'phantom-manor', 'nordic-legends', 'robot-revolution', 'dragon-hoard',
 ] as const
 

@@ -1,0 +1,36 @@
+{
+  "status": "Approved for local installation on 2026-12-17; no deployment authorized.",
+  "tool": "Built-in image_gen",
+  "artwork": [
+    {
+      "file": "../../../client/public/art/environment/island-landscape-v1.png",
+      "dimensions": [
+        1672,
+        941
+      ],
+      "sha256": "2113a3092cd205ff5096598cfbf53d24085815ec30cd84abb54f0a58fdba74cf",
+      "prompt": "Use case: precise-object-edit. Edit target: attached original tropical island lagoon game background. Preserve this image's island palms, cloudless blue sky, turquoise water, distant islands, sunlight, broad sandy beach and the exact polished painterly 2.5D style and 16:9 landscape composition. Remove EVERY patch of grass from the lower left and lower right corners; replace all grass and its root/shadow fragments with natural clean pale-gold sand and a few small smooth beach stones at the very outer edges only. No grass, reeds, cattails or other green ground cover anywhere along the bottom. Keep the palm trees and tropical plants at the upper outside edges. Keep quiet open center for game artwork. The shore water/sand boundary should remain a shallow U, center around83 percent down andouteredges around70 percent down, with narrow irregular foam and wet sand to support a separate gentle shoreline-wash animation. Keep skyclear: no clouds. No interface, cabinet, fish, gems, buttons, logo, text, people, boats, winter or watermarks. The only requested edit is removal of foreground grass. Full-bleed landscape16:9."
+    },
+    {
+      "file": "../../../client/public/art/environment/island-portrait-v1.png",
+      "dimensions": [
+        1122,
+        1402
+      ],
+      "sha256": "a473181df37cf36b0a9d6a0368dcfedc95c1235780c2a48691ac9598dbd86acc",
+      "prompt": "Use case: stylized-concept. Reference image: the attached ORIGINAL tropical island lagoon artwork, use it to match the setting, sunlight and polished painterly2.5D rendering. Create its PORTRAIT 4:5 game background companion (about1024wide by1280high), not a center crop. Preserve recognizably the same turquoise tropical lagoon, warm sandy beach, small distant lush islands and clear cloudless blue sky. Frame BOTH sides with leaning coconut palms and tropical foliage near the outside uppercorners, while leaving the central65 percent quiet andopen for a fishing-reel cabinet. Maintain the horizon about47 percent down; the water/shoreline edge follows a gentle U, centeraround83 percent down, outeredgesaround70 percent down. Bottom18 percent atcenter is clean warm sand with a slightly darker wet-sand edge and narrow broken foam. Absolutely NO GRASS, reeds, cattails, flowers orgreen ground cover at the bottom. No clouds, mountainlake, conifers, snow, ice, boat, person, buildings, fish, gems, UI, cabinet, buttons, logo, words orwatermark. Keep palms clearly visible atportrait dimensions. Full bleed; 4:5portrait orientation."
+    }
+  ],
+  "directions": [
+    "No grass or clouds",
+    "Gentle water/foam washing the beach",
+    "Subtle palm sway",
+    "Keep runtime cabinet scale and position unchanged"
+  ],
+  "supersedes": [
+    "Grass foreground layer",
+    "Painted foreground grass patches",
+    "Cloud layer",
+    "Freshwater lake concept"
+  ]
+}

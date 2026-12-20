@@ -44,7 +44,7 @@ it('retains the server sources that produced the independently exported guide co
     expect(hashSource(current), `Re-export actual engine evidence after changing ${path}`).toBe(expected)
   }
   expect(fixture.games).toHaveLength(16)
-  expect(audited).toHaveLength(9)
+  expect(audited).toHaveLength(8)
 })
 
 it('retains source identity across checkout line endings while detecting changed text', () => {

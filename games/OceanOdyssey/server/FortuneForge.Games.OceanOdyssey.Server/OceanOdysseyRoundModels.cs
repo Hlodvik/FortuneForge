@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using FortuneForge.Games.Abstractions.Auditing;
 using FortuneForge.Games.Abstractions.Wallet;
 using FortuneForge.Games.Slots;
@@ -6,7 +7,8 @@ using FortuneForge.Games.Slots.Runtime;
 
 namespace FortuneForge.Games.OceanOdyssey.Server;
 
-public sealed record OceanOdysseyRoundRequest(string OperationId, long WagerPoints, bool UseFreeSpin, bool UseSpecialBoost = false)
+public sealed record OceanOdysseyRoundRequest(string OperationId, long WagerPoints, bool UseFreeSpin, bool UseSpecialBoost = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? EngineVersion = null)
     : IClassicSlotRoundRequest
 {
     public static bool IsValidOperationId(string? operationId) => IClassicSlotRoundRequest.IsValidOperationId(operationId);
@@ -18,6 +20,19 @@ public sealed record OceanOdysseyRoundStateReply(int FreeSpinsRemaining, long? F
     int SpecialPointsBalance, long EnergyBalance, IReadOnlyList<OceanOdysseySealCollection> SealCollections,
     OceanOdysseyRoundRequest? PendingOperation = null, decimal? SlotsCreditsBalance = null)
 {
+    // Attach active rules only to the current state read, never to a frozen settlement.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PrismfallRules? Rules { get; init; }
+    // Lost settlement replies may require older rules even when there is no pending server operation.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PrismfallRules? V3Rules => Rules is null ? null : PrismfallEngine.RulesFor(PrismfallEngine.SevenLineEngineVersion);
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PrismfallRules? LegacyRules => Rules is null ? null : PrismfallEngine.RulesFor(PrismfallEngine.PreviousEngineVersion);
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? EngineVersion => Rules is null ? null : PrismfallEngine.EngineVersion;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public decimal? PointValueInCents => Rules?.PointValueInCents;
+
     internal static OceanOdysseyRoundStateReply From(ClassicSlotRoundState state, OceanOdysseyRoundRequest? pending = null,
         long? balanceCents = null)
     {
@@ -35,15 +50,23 @@ public sealed record OceanOdysseyRoundStateReply(int FreeSpinsRemaining, long? F
 }
 
 internal sealed record OceanOdysseyPreparedRound(Guid AdmissionId, string AccountId, OceanOdysseyRoundRequest Request,
-    ClassicSlotRoundState Before, OceanOdysseyRoundEngineResult Engine, ClassicSlotActiveRoundProgress Progress,
+    ClassicSlotRoundState Before,
+    [property: JsonPropertyName("engine")] OceanOdysseyRoundEngineResult? HistoricalEngine,
+    [property: JsonPropertyName("progress")] ClassicSlotActiveRoundProgress? HistoricalProgress,
     string OutcomeSha256, long WagerCents, long PayoutCents, bool SpendsLegacy, DateTime StartedAtUtc,
     GameRequestObservation? Observation) : IClassicSlotPreparedRound<OceanOdysseyRoundRequest>
 {
+    // Leave the original field names, ordering and hashes intact for uncompleted Ocean Odyssey operations.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PrismfallSpin? Prismfall { get; init; }
+    internal OceanOdysseyRoundEngineResult Engine => HistoricalEngine ?? throw new GameWalletUnavailableException();
+    internal ClassicSlotActiveRoundProgress Progress => HistoricalProgress ?? throw new GameWalletUnavailableException();
     internal ClassicSlotSpinOutcome Outcome => Engine.Outcome;
-    Guid IClassicSlotPreparedRound<OceanOdysseyRoundRequest>.SpinId => Outcome.SpinId;
-    DateTime IClassicSlotPreparedRound<OceanOdysseyRoundRequest>.GeneratedAtUtc => Outcome.Audit.GeneratedAtUtc;
+    internal ClassicSlotRoundState After => Prismfall is null ? Progress.After : Before;
+    Guid IClassicSlotPreparedRound<OceanOdysseyRoundRequest>.SpinId => Prismfall?.SpinId ?? Outcome.SpinId;
+    DateTime IClassicSlotPreparedRound<OceanOdysseyRoundRequest>.GeneratedAtUtc => Prismfall?.GeneratedAtUtc ?? Outcome.Audit.GeneratedAtUtc;
     ClassicSlotRoundState IClassicSlotPreparedRound<OceanOdysseyRoundRequest>.StateBefore => Before;
-    ClassicSlotRoundState IClassicSlotPreparedRound<OceanOdysseyRoundRequest>.StateAfter => Progress.After;
+    ClassicSlotRoundState IClassicSlotPreparedRound<OceanOdysseyRoundRequest>.StateAfter => After;
     public bool ImportedLegacyState { get; init; }
 }
 
@@ -60,7 +83,7 @@ public sealed class OceanOdysseyRoundConflictException(string message, OceanOdys
     public OceanOdysseyRoundRequest? PendingRequest { get; } = pendingRequest;
 }
 
-public sealed class OceanOdysseyRoundPausedException() : InvalidOperationException("New Ocean Odyssey rounds are temporarily paused.");
+public sealed class OceanOdysseyRoundPausedException() : InvalidOperationException("New Prismfall rounds are temporarily paused.");
 
 public sealed class OceanOdysseyRoundCooldownException(TimeSpan remaining) : InvalidOperationException("Wait for the previous spin to finish.")
 {

@@ -325,8 +325,14 @@ their saved wager and mode, and the game imports its seal and energy progress.
 Resolve unsettled host admissions before switching. Pause new starts with
 `RoyalDraw:AllowNewPaidRounds` while keeping recovery available.
 
-Pharaoh’s Ascent and Ocean Odyssey use release IDs `pharaohs-ascent` and
+Pharaoh’s Ascent and Prismfall use release IDs `pharaohs-ascent` and
 `ocean-odyssey` and runtime IDs `pharaohs-ascent-v1` and `ocean-odyssey-v1`.
+Prismfall retains the Ocean Odyssey IDs and paid route `/slots/ocean-odyssey`
+for account history and recovery. Before publishing the client, verify that the
+selected worker accepts `prismfall-v4` for new paid spins and can recover
+`prismfall-v1`, `prismfall-v2` and `prismfall-v3` rounds with their original
+rules and point values. The state endpoint supplies all three rule sets for
+recovery, including the seven-line `v3Rules` for interrupted v3 settlements.
 Their gateway switches are `Slots:PharaohsAscentWorkerRoundsEnabled` and
 `Slots:OceanOdysseyWorkerRoundsEnabled`. The workers use `LegacySlotLedger`,
 `AllowLegacyFreeGames`, and `AllowAccountBalanceRead`. Pause new paid starts

@@ -1,0 +1,93 @@
+{
+  "goldFish": {
+    "path": "art/collections/gold-fish-v1.png",
+    "width": 1254,
+    "height": 1254,
+    "bytes": 1171076,
+    "sha256": "040862694e68d6c5adb021b961a2e8de2251e5beae8510f42204450f2567a34f"
+  },
+  "platinumFish": {
+    "path": "art/collections/platinum-fish-v1.png",
+    "width": 1254,
+    "height": 1254,
+    "bytes": 1169146,
+    "sha256": "dd5a481065acbc8d5f3a5caf2c5c6ca4e036543518f75259293fa362c46ba2fa"
+  },
+  "diamondFish": {
+    "path": "art/collections/diamond-fish-v1.png",
+    "width": 1254,
+    "height": 1254,
+    "bytes": 934261,
+    "sha256": "3877c23a73eff8560249fa5ce85dca522a9b96118d7331a735f59f2cfd9e06b7"
+  },
+  "fishingRod": {
+    "path": "art/symbols/rod-collector-v2.png",
+    "width": 1254,
+    "height": 1254,
+    "bytes": 419084,
+    "sha256": "84df1e15746e7df000fa820ed799f6d641a79a6e0f8b96167b8a1be4e9a52bc8"
+  },
+  "rankGlyphs": {
+    "path": "art/symbols/rank-glyph-atlas-v2.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 1882787,
+    "sha256": "ad37322ed9275fbc90c9f9c614314e8fa88f3e7b88d41fecd437959766df4e50"
+  },
+  "gameLogo": {
+    "path": "branding/reel-riches-logo-v3.png",
+    "width": 2169,
+    "height": 725,
+    "bytes": 1201941,
+    "sha256": "5e61070373bb346e8eaa4692ec0cbb1290422e980fb9790054e0e9eda907cc8c"
+  },
+  "starfishWild": {
+    "path": "art/symbols/starfish-wild-v1.png",
+    "width": 1254,
+    "height": 1254,
+    "bytes": 897969,
+    "sha256": "01631b39bdf4b9499bb74117f69440138a797ed36d2366cb2c70d5f82a3faa0a"
+  },
+  "prizeFrame": {
+    "path": "art/ui/prize-panel-v2.png",
+    "width": 2172,
+    "height": 724,
+    "bytes": 1949962,
+    "sha256": "282ac765903f2f52b9d9b55c8aae924a518dbbaa789e70e40ec12b6574a824d9"
+  },
+  "informationFrame": {
+    "path": "art/ui/information-panel-v1.png",
+    "width": 1774,
+    "height": 887,
+    "bytes": 1748857,
+    "sha256": "41f0e332ea685ab5a5b35f2fb812d7b58e62a829cbf08aaa19d38cb030dfb984"
+  },
+  "numberGlyphs": {
+    "path": "art/symbols/number-glyph-atlas-v1.png",
+    "width": 1254,
+    "height": 1254,
+    "bytes": 1351021,
+    "sha256": "fbe82c7534f906d22b1002faf28ec84689a824e67eb7bb23e13c43e2e4ae4a23"
+  },
+  "menuFrame": {
+    "path": "art/ui/menu-frame-v1.png",
+    "width": 1448,
+    "height": 1086,
+    "bytes": 2044641,
+    "sha256": "3077532d74c8065f119e32429b8998e7353bb72ae84dd7f708fbc5e4b0388163"
+  },
+  "cabinetAssembly": {
+    "path": "art/cabinet/reel-riches-cabinet-rod-v4.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 1683502,
+    "sha256": "4ea896bb2a1e0568e22b38bbd2e3256edb5689bee360d213061387056195366a"
+  },
+  "spinCrank": {
+    "path": "art/cabinet/reel-riches-spin-crank-v3.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 812209,
+    "sha256": "aa0fbfa50b2dcb1bd5d18e8ce7ec77e07965f385425be544f45bd8f22c3d68f8"
+  }
+}

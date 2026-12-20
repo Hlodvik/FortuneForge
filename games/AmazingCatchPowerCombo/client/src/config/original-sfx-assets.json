@@ -1,0 +1,58 @@
+{
+  "click": {
+    "file": "click-v1.wav",
+    "duration": 0.085,
+    "sampleRate": 44100,
+    "bytes": 7542,
+    "sha256": "f3216d4258a3e4b9e966ce742e1ea3c132eece96dda5d8f8f2613f507029edb9"
+  },
+  "reel": {
+    "file": "reel-v1.wav",
+    "duration": 0.48,
+    "sampleRate": 44100,
+    "bytes": 42380,
+    "sha256": "5c54fa2ee0c88ef9ee4dbe2c06c860861a2d7f2bf039da8415853ec88bfa0337"
+  },
+  "stop": {
+    "file": "stop-v1.wav",
+    "duration": 0.17,
+    "sampleRate": 44100,
+    "bytes": 15038,
+    "sha256": "6a9d99d7c5d63e7adfbc724aa3533cdd30a7572bd44210dc54531654d7447dbd"
+  },
+  "land": {
+    "file": "land-v1.wav",
+    "duration": 0.28,
+    "sampleRate": 44100,
+    "bytes": 24740,
+    "sha256": "46bc0956bcdf396f822c4d9bd00242d24509577d5bb5440f5b9da3ed3383e080"
+  },
+  "collect": {
+    "file": "collect-v1.wav",
+    "duration": 0.58,
+    "sampleRate": 44100,
+    "bytes": 51200,
+    "sha256": "592b2cd8356e9891d05e07d26106f7dab18b73a3dfb26fa245c7a6b8345cd916"
+  },
+  "feature": {
+    "file": "feature-v1.wav",
+    "duration": 0.95,
+    "sampleRate": 44100,
+    "bytes": 83834,
+    "sha256": "d68ba8e900d435cf1c49b47a3dc45f19f094c38ce0ac94ab413e82a8e23b73c6"
+  },
+  "win": {
+    "file": "win-v1.wav",
+    "duration": 0.82,
+    "sampleRate": 44100,
+    "bytes": 72368,
+    "sha256": "93e3ef0d7411d55bc59019beab72140057617cbb5bd7c01912a30c134d103608"
+  },
+  "count": {
+    "file": "count-v1.wav",
+    "duration": 0.36,
+    "sampleRate": 44100,
+    "bytes": 31796,
+    "sha256": "f96c6e57e08a2e76325bb20a583959e1f69fb4c5043d20f8b7e6cec2e0e0ffe3"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "status": "Cabinet and connected-control housing art preview only; not installed into the game.",
+  "tool": "Built-in image_gen",
+  "file": "cabinet-controls-v3.png",
+  "dimensions": [
+    1402,
+    1122
+  ],
+  "bytes": 1405909,
+  "sha256": "8c1b4eabda0cf0ee60d8e0baf0cd5a103e75e03e331cff66d6e080e8c448574e",
+  "prompt": "Use case: precise-object-edit. Edit target: the attached original teal-and-brass fishing-reel cabinet frame. The owner now wants a connected lower control housing underneath this exact frame. Preserve the existing central reel opening, upper rail, polished brushed brass trim and petrol-teal reel side housings, front orthographic viewpoint, warm dimensional2.5D game-art rendering. Keep the core cabinet and the reel-window size unchanged; EXTEND THE CANVAS DOWNWARD to add a compact shallow lower section physically joined to the bottom frame, rather than shrinking the original cabinet to squeeze the extension in. The lower housing is the same teal anodized metal with a gently curved brass edge, flowing naturally into the reel's side housings. It contains ONLY these three controls in one carefullyspaced row: LEFT a smaller dark round AUTOPLAY button with subtle paired circular arrows and legible label \"AUTOPLAY\"; CENTER a prominent dark teal round SPIN button with a clean white clockwise arrow and label \"SPIN\"; RIGHT a recessed rounded wager control showing \"WAGER\" over \"$1.00\" in clear readable lettering with very small minus/plus adjustments integrated into that same control. Treat the $1.00 as an illustrative placeholder on a design concept. Center SPIN should be clearly largest, but no button may overlap or intrude into the reel window. The housing must feel connected to the fishing-reel body, not a floating toolbar. No other buttons, unused circles, blank informationwindows, balance orwin panels, decorative fish, gemstones, danglingcontrols, side crank/spinner/handle. The center reel opening is an EMPTY TRANSPARENT HOLE; preserve its dimensions relative to the coreframe. Genuine alpha transparency both inside the opening and outside the complete cabinet, no painted checkerboard, no scene or shadow plane. Entire frame and new lower section visible with modest margins. Tall landscape aspect ratio around1.25:1, allowing the canvas to grow beneath the previous frame. This is an original cabinet ART PREVIEW only, not a functioning game. No brandlogo or watermark. Exact visible words ONLY: \"AUTOPLAY\", \"SPIN\", \"WAGER\", \"$1.00\".",
+  "reference": "cabinet.png (the original simplified cabinet proposal)",
+  "layout": {
+    "left": "AUTOPLAY",
+    "center": "SPIN",
+    "right": "WAGER / sample $1.00 with minus and plus"
+  },
+  "constraints": [
+    "Keep core frame/window size relative to background",
+    "Extend connected section downward; do not squeeze entire cabinet shorter",
+    "No external crank or extra blank control mounts"
+  ],
+  "runtimeInstalled": false
+}

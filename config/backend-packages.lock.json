@@ -6274,30 +6274,30 @@
     {
       "gameId": "ocean-odyssey",
       "runtimeGameId": "ocean-odyssey-v1",
-      "releaseId": "4077d535-a216-4276-bb9f-46b5cf01afb6",
-      "sourceSha": "28921541f8e9a20d7df729869743d1d66a6f8f93",
+      "releaseId": "ec651656-c507-4e45-b84b-064840e143fb",
+      "sourceSha": "15eaace1ce78b4c85394e5f4d08571df61d989d9",
       "entry": "FortuneForge.Games.PackagedGame.Server.dll",
       "moduleType": "FortuneForge.Games.PackagedGame.Server.GameBackendPackage",
       "files": [
         {
           "path": "FortuneForge.Games.Abstractions.dll",
-          "size": 132608,
-          "sha256": "943600c9a01f923a8e84befeedf3bcb977fac8191a0d846ddad033f04d2e6138"
+          "size": 134656,
+          "sha256": "ca241009cd0aa2f0d70dac6ae5b5d00b27935a45b7225a771317b290f841c75a"
         },
         {
           "path": "FortuneForge.Games.Abstractions.pdb",
-          "size": 31728,
-          "sha256": "45e417f6f7bf858352def8120c7d78108fcd674552ddce4a7b667702611bed38"
+          "size": 32224,
+          "sha256": "2093be538da52bf3299841870e34224a06dbea2b1df247c97618cf20f03389ff"
         },
         {
           "path": "FortuneForge.Games.Hosting.dll",
           "size": 99840,
-          "sha256": "6d2beee0b585c9ecf82d7ba5a6bf2b90a73f58636545877ea100f72771814fb3"
+          "sha256": "dbc962ffd6b1aad9666755edeee49f2b7f1d33b1166322b1e7cdee0a8d6ae77d"
         },
         {
           "path": "FortuneForge.Games.Hosting.pdb",
           "size": 39124,
-          "sha256": "4fb548a7af99a8eaa202b23b717aca4d2d30e208bb072205eb49961489103c5e"
+          "sha256": "fee7676812c9db7a421272e4f4c41b1325eabbdb240fdcf6538eadb6d5fdb6a7"
         },
         {
           "path": "FortuneForge.Games.OceanOdyssey.Server.deps.json",
@@ -6306,13 +6306,13 @@
         },
         {
           "path": "FortuneForge.Games.OceanOdyssey.Server.dll",
-          "size": 102912,
-          "sha256": "f15325f28d9babdfaf5dd02a225fd558ff59e0dd9fdc1f847a0fde723aa636cd"
+          "size": 125440,
+          "sha256": "c7ff60c0704dc1b76ca4758faaa4bf015dc8085b5184c4d9f71cd7adff37db55"
         },
         {
           "path": "FortuneForge.Games.OceanOdyssey.Server.pdb",
-          "size": 37324,
-          "sha256": "ddba80792254beb84dbd8194cbbf56ee50c2464446ec19d28f62ebc01e52478a"
+          "size": 41604,
+          "sha256": "065a8223730b8143b1202170005aefb1ed6c78f9c8a0d72e11e741f080eb6652"
         },
         {
           "path": "FortuneForge.Games.OceanOdyssey.Server.runtimeconfig.json",
@@ -6321,13 +6321,13 @@
         },
         {
           "path": "FortuneForge.Games.OceanOdyssey.dll",
-          "size": 6656,
-          "sha256": "c49203c24c72cd93e528977c348de773e38ab638e56ab38c681b5081d187e27e"
+          "size": 40448,
+          "sha256": "f7317fcf428b2694f12bf3e96ec05a9ff6101ba4b3c604597e1195c6d9266cd9"
         },
         {
           "path": "FortuneForge.Games.OceanOdyssey.pdb",
-          "size": 12316,
-          "sha256": "209b81ad0c6773e7ece89a85f78f4bb45411122e0438bb424df71f703e6c138a"
+          "size": 16760,
+          "sha256": "d159bd89fa347e39b937780a2a6e26014107b280c50b375da05c8b35a08b8752"
         },
         {
           "path": "FortuneForge.Games.PackagedGame.Server.deps.json",
@@ -6337,12 +6337,12 @@
         {
           "path": "FortuneForge.Games.PackagedGame.Server.dll",
           "size": 24576,
-          "sha256": "bb22e3d1dd42c4aed56720633edb3611d87ef21b955cfbe19edbd3e58c174817"
+          "sha256": "368033090f278f4760958501e3d426dd633719479b103e91d83bdc651099368f"
         },
         {
           "path": "FortuneForge.Games.PackagedGame.Server.pdb",
           "size": 26948,
-          "sha256": "17be85cf3c2050440527f85ac7b6f3c15210faa29f384ed9ed8b7437ad75882f"
+          "sha256": "0151754fef57db1ca0877847e2614395dda53b3239e4ce824ca7ec6d2ca2b1c4"
         },
         {
           "path": "FortuneForge.Games.PackagedGame.Server.runtimeconfig.json",
@@ -6357,32 +6357,32 @@
         {
           "path": "FortuneForge.Games.Slots.Contracts.dll",
           "size": 40960,
-          "sha256": "6a054dbee4d5ce72d3e90b0c067e04df605944cf014366abff5f24a18ffb0407"
+          "sha256": "cda0ad7f28ea030554dc9f4a38eee420401b6fb8a96d772bc2afa92008e621e9"
         },
         {
           "path": "FortuneForge.Games.Slots.Contracts.pdb",
-          "size": 19000,
-          "sha256": "9821b984518c89baed8f34b5f7bb5c29e36b6cd690c6d93073732ee49549be21"
+          "size": 18996,
+          "sha256": "96ada332ca23ea665930883d78283557893ffbb346ce815b2cb4fca96d1048a3"
         },
         {
           "path": "FortuneForge.Games.Slots.Persistence.dll",
-          "size": 63488,
-          "sha256": "3287175d31a6b2cb161b37ed661cd3b67245d03c28afd2e3056f4dc40ffb1357"
+          "size": 67072,
+          "sha256": "29fe54e5afaf76c53b02898935f533f53f0cff6be713626ba9e469a7b8cb1e25"
         },
         {
           "path": "FortuneForge.Games.Slots.Persistence.pdb",
-          "size": 21980,
-          "sha256": "7aed667705155b577bb4d8693e251255f83c324eb41a9f85c2e31a237657b591"
+          "size": 22664,
+          "sha256": "233b6c797b1fcc258dd1ef8fbdc5a3d6fbe1a800d96fadc150524b945b39c010"
         },
         {
           "path": "FortuneForge.Games.Slots.Runtime.dll",
-          "size": 115200,
-          "sha256": "278fb5632b3e4f24ca6fa3b6d6b60b9e5931b0059e4a408ba7507e7f48ea21d9"
+          "size": 117760,
+          "sha256": "92200ee50dc4e37c74b2baf14d50d70645c9db24f38c8ad7c6c8ea43bb484e21"
         },
         {
           "path": "FortuneForge.Games.Slots.Runtime.pdb",
-          "size": 30708,
-          "sha256": "95b0d970ec0167a10cfe78d774b521081a0a11da61ad8f1495e4ac571f001150"
+          "size": 31244,
+          "sha256": "dc1619b067954005ad29b3f0433b768c0d2d67b03344dbcb1cff898fcf099316"
         },
         {
           "path": "Google.Api.CommonProtos.dll",
@@ -6482,7 +6482,7 @@
         {
           "path": "release.json",
           "size": 343,
-          "sha256": "bc5a9a704980c9abdcad2f350889dfb6db8a63b6cd7081f43f6397c94c9f350b"
+          "sha256": "333813d47415b83f7418fa3331e03c23fec085e4fa341595f917ba3324e67c65"
         },
         {
           "path": "runtimes/win/lib/net7.0/System.Management.dll",
